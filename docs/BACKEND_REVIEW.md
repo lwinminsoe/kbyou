@@ -50,7 +50,7 @@ auth.users ─1:1─ profiles ─1:1─ private_identity (student_id)      ─1:
 | moderation_audit | moderators | — | — | — | every `mod_*` RPC |
 
 Storage: `avatars` and `covers` are **public buckets**: anyone who has an object URL can download it, **without signing in**. The app only shows them to signed-in users, but the files themselves are not access-controlled. Object paths are `<uploader uid>/<random uuid>.<ext>`, so a URL reveals the uploader's user id (not their name or student ID). Writes are limited to the uploader's own folder; JPEG/PNG/WebP ≤ 3 MB (avatars) / 5 MB (covers). Don't upload anything you would not put on a public notice board.
-`chat-attachments` **private**; read only through `can_read_attachment(path)` (member of the group AND message not hidden, or moderator); upload only for chat members under `<group>/<uid>/…`;
+`chat-attachments` **private**; read only through `can_read_attachment(path)` (member of the group AND message not hidden, or a moderator **only when that message has been reported** — migration 6; moderators cannot browse private chat files otherwise). A message can be reported only by a member of that chat; upload only for chat members under `<group>/<uid>/…`;
 allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB. The app requests **5-minute** signed URLs on each render. Limitation: a signed URL already issued cannot be revoked, so after a message is hidden or a member is removed, a link they already hold keeps working for at most 5 minutes.
 
 ## Invariants worth attacking

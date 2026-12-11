@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link, useParams } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { clsx } from 'clsx'
-import { ArrowLeft, Paperclip, SendHorizontal, Users, FileText, RotateCw, Flag, Info, Loader2 } from 'lucide-react'
+import { ArrowLeft, Paperclip, SendHorizontal, Users, RotateCw, Flag, Info, Loader2 } from 'lucide-react'
+import { AttachmentView, type Attachment } from '../components/Attachment'
 import { ReportDialog } from '../components/ReportDialog'
 import { useToast } from '../components/toast'
 import { Avatar, Badge, ErrorNote, Spinner } from '../components/ui'
@@ -11,17 +12,15 @@ import type { Message } from '../lib/domain'
 import { clockTime, longDate } from '../lib/format'
 import { must, useAsync } from '../lib/hooks'
 import { useI18n } from '../lib/i18n'
+import { trapTab } from '../lib/a11y'
 import { errorMessage, supabase } from '../lib/supabase'
 
-type Attachment = { id: string; storage_path: string; file_name: string; mime_type: string; size_bytes: number }
 type Msg = Message & { message_attachments?: Attachment[] }
 type Pending = { tempId: string; body: string; state: 'sending' | 'failed'; error?: string }
 type Member = { user_id: string; role: string; person: { id: string; display_name: string; avatar_path: string | null; is_demo: boolean } }
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'video/mp4', 'video/webm']
 const MAX_BYTES = 20 * 1024 * 1024
-// Signed links cannot be revoked once issued, so keep them short-lived; each render requests a fresh one.
-const SIGNED_URL_SECONDS = 300
 
 export default function ChatRoom() {
   const { groupId = '' } = useParams()
@@ -39,7 +38,19 @@ export default function ChatRoom() {
   const listRef = useRef<HTMLDivElement>(null)
   const infoButtonRef = useRef<HTMLButtonElement>(null)
   const closeInfoRef = useRef<HTMLButtonElement>(null)
-  const closeInfo = () => { setShowInfo(false); infoButtonRef.current?.focus() }
+  // Focus returns after the panel is gone: while it is open on a phone the button sits in an inert region.
+  const restoreFocus = useRef(false)
+  const closeInfo = () => { restoreFocus.current = true; setShowInfo(false) }
+  useEffect(() => { if (!showInfo && restoreFocus.current) { restoreFocus.current = false; infoButtonRef.current?.focus() } }, [showInfo])
+  // On phones the panel covers the whole screen, so it behaves as a modal dialog and the chat behind it is inert.
+  const [wide, setWide] = useState(() => typeof matchMedia === 'undefined' || matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 768px)')
+    const on = () => setWide(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  const overlay = showInfo && !wide
   // Opening the panel moves focus into it (on phones it covers the whole screen).
   useEffect(() => { if (showInfo) closeInfoRef.current?.focus() }, [showInfo])
 
@@ -140,7 +151,7 @@ export default function ChatRoom() {
   return (
     <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-5.75rem)] flex-col md:mx-0 md:-mt-10 md:h-[calc(100dvh-4rem)] md:py-6">
       <div className="flex min-h-0 flex-1 overflow-hidden md:rounded-card md:bg-paper md:ring-1 md:ring-line">
-        <section className="flex min-w-0 flex-1 flex-col" aria-label={tx('Messages', 'ข้อความ')}>
+        <section className="flex min-w-0 flex-1 flex-col" aria-label={tx('Messages', 'ข้อความ')} inert={overlay}>
           <header className="flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
             <Link to="/app/chats" aria-label={tx('Back to chats', 'กลับไปหน้าแชท')} className="flex size-10 items-center justify-center rounded-full hover:bg-sand md:hidden"><ArrowLeft className="size-5" /></Link>
             <div className="min-w-0 flex-1">
@@ -189,8 +200,9 @@ export default function ChatRoom() {
                           <span className="mt-0.5 flex items-center gap-2 px-1 text-[11px] text-ink-3">
                             <time dateTime={m.created_at}>{clockTime(m.created_at, lang)}</time>
                             {!mine && (
-                              <button type="button" onClick={() => setReportMsg(m.id)} className="opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label={tx('Report message', 'รายงานข้อความ')}>
-                                <Flag className="size-3" />
+                              <button type="button" onClick={() => setReportMsg(m.id)} aria-label={tx(`Report message from ${sender?.display_name ?? 'former member'}`, `รายงานข้อความจาก ${sender?.display_name ?? 'อดีตสมาชิก'}`)}
+                                className="-my-1.5 inline-flex size-7 items-center justify-center rounded-full text-ink-3 hover:bg-sand hover:text-danger">
+                                <Flag className="size-3.5" aria-hidden />
                               </button>
                             )}
                           </span>
@@ -242,7 +254,7 @@ export default function ChatRoom() {
         </section>
 
         {showInfo && (
-          <aside id="group-info" aria-label={tx('Group info', 'ข้อมูลกลุ่ม')} onKeyDown={(e) => { if (e.key === 'Escape') closeInfo() }} className="fixed inset-0 z-40 overflow-y-auto bg-paper p-5 md:static md:z-auto md:w-72 md:border-l md:border-line">
+          <aside id="group-info" aria-label={tx('Group info', 'ข้อมูลกลุ่ม')} role={overlay ? 'dialog' : undefined} aria-modal={overlay || undefined} onKeyDown={(e) => { if (e.key === 'Escape') closeInfo(); else if (overlay) trapTab(e) }} className="fixed inset-0 z-40 overflow-y-auto bg-paper p-5 md:static md:z-auto md:w-72 md:border-l md:border-line">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">{tx('Group info', 'ข้อมูลกลุ่ม')}</h2>
               <button type="button" ref={closeInfoRef} onClick={closeInfo} className="min-h-11 rounded-full px-4 text-sm font-semibold hover:bg-sand">{tx('Close', 'ปิด')}</button>
@@ -265,22 +277,5 @@ export default function ChatRoom() {
       </div>
       {reportMsg !== null && <ReportDialog open onClose={() => setReportMsg(null)} targetType="message" targetId={String(reportMsg)} label={tx('message', 'ข้อความ')} />}
     </div>
-  )
-}
-
-/** Private files are shown through short-lived signed URLs, never public links. */
-function AttachmentView({ a }: { a: Attachment }) {
-  const { tx } = useI18n()
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    supabase.storage.from('chat-attachments').createSignedUrl(a.storage_path, SIGNED_URL_SECONDS).then(({ data }) => setUrl(data?.signedUrl ?? null))
-  }, [a.storage_path])
-  if (!url) return <span className="mb-1 block text-[13px] opacity-70">{tx('Loading', 'กำลังโหลด')} {a.file_name}…</span>
-  if (a.mime_type.startsWith('image/')) return <img src={url} alt={a.file_name} className="mb-1.5 max-h-72 rounded-xl" loading="lazy" />
-  if (a.mime_type.startsWith('video/')) return <video src={url} controls className="mb-1.5 max-h-72 rounded-xl" />
-  return (
-    <a href={url} target="_blank" rel="noreferrer" className="mb-1.5 flex items-center gap-2 rounded-xl bg-sand px-3 py-2 text-ink underline-offset-2 hover:underline">
-      <FileText className="size-4" />{a.file_name} <span className="text-[12px] text-ink-3">({Math.ceil(a.size_bytes / 1024)} KB)</span>
-    </a>
   )
 }

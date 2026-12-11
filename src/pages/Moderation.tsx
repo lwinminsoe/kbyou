@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import { EyeOff, Eye, KeyRound, Check, X, BadgeCheck } from 'lucide-react'
+import { AttachmentView, type Attachment } from '../components/Attachment'
 import { useToast } from '../components/toast'
 import { Avatar, Badge, Button, Empty, ErrorNote, Field, Input, PageHeader, Select, Spinner } from '../components/ui'
 import { must, useAsync } from '../lib/hooks'
 import { relativeTime, longDate } from '../lib/format'
 import { memberLabel, useI18n } from '../lib/i18n'
+import { rovingKeyDown } from '../lib/a11y'
 import { errorMessage, supabase } from '../lib/supabase'
 
 type Tab = 'reports' | 'activities' | 'organizers' | 'identity' | 'audit'
@@ -18,15 +20,15 @@ export default function Moderation() {
   return (
     <div>
       <PageHeader title={t('nav.moderation')} sub={tx('Every action here is recorded in the audit log. AI flagging is not enabled; all decisions are made by people.', 'ทุกการกระทำที่นี่ถูกบันทึกไว้ ไม่มีการใช้ AI ตัดสิน ทุกการตัดสินใจทำโดยคน')} />
-      <div role="tablist" aria-label={t('nav.moderation')} className="-mx-4 mb-8 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
+      <div role="tablist" aria-label={t('nav.moderation')} onKeyDown={rovingKeyDown} className="-mx-4 mb-8 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
         {tabs.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+          <button key={id} type="button" role="tab" id={`mod-tab-${id}`} aria-selected={tab === id} aria-controls="mod-panel" tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}
             className={`relative min-h-12 shrink-0 px-4 font-semibold whitespace-nowrap ${tab === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
             {label}{tab === id && <motion.span layoutId="mod-tab" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-brand" />}
           </button>
         ))}
       </div>
-      <div role="tabpanel">
+      <div role="tabpanel" id="mod-panel" aria-labelledby={`mod-tab-${tab}`}>
         {tab === 'reports' && <Reports />}
         {tab === 'activities' && <Activities />}
         {tab === 'organizers' && <Organizers />}
@@ -36,6 +38,21 @@ export default function Moderation() {
     </div>
   )
 }
+
+type Tx = (en: string, th: string) => string
+const REASONS: Record<string, [string, string]> = {
+  spam: ['Spam', 'สแปม'], harassment: ['Harassment', 'การคุกคาม'], inappropriate: ['Inappropriate', 'ไม่เหมาะสม'],
+  unsafe: ['Safety concern', 'ไม่ปลอดภัย'], impersonation: ['Impersonation', 'แอบอ้างตัวตน'], other: ['Other', 'อื่นๆ'],
+}
+const reasonLabel = (r: string, tx: Tx) => (REASONS[r] ? tx(...REASONS[r]) : r)
+const AUDIT: Record<string, [string, string]> = {
+  hide_message: ['hide message', 'ซ่อนข้อความ'], unhide_message: ['unhide message', 'เลิกซ่อนข้อความ'],
+  hide_activity: ['hide activity', 'ซ่อนกิจกรรม'], unhide_activity: ['unhide activity', 'เลิกซ่อนกิจกรรม'],
+  reveal_student_id: ['reveal student id', 'ดูรหัสนักศึกษา'], resolve_report: ['resolve report', 'จัดการรายงาน'],
+  university_approval: ['university approval', 'การอนุมัติของมหาวิทยาลัย'], verify_organizer: ['verify organizer', 'ยืนยันผู้จัด'],
+  unverify_organizer: ['unverify organizer', 'ยกเลิกการยืนยันผู้จัด'], verify_identity: ['verify identity', 'ยืนยันตัวตน'], unverify_identity: ['unverify identity', 'ยกเลิกการยืนยันตัวตน'],
+}
+const auditLabel = (a: string, tx: Tx) => (AUDIT[a] ? tx(...AUDIT[a]) : a.replaceAll('_', ' '))
 
 type ReportRow = { id: string; target_type: string; target_id: string; reason: string; details: string | null; status: string; created_at: string; reporter: { display_name: string } | null }
 
@@ -53,7 +70,10 @@ function Reports() {
     ])
     const msgs = await Promise.all(rows.filter((r) => r.target_type === 'message').map(async (r) => {
       const res = await supabase.rpc('mod_get_message', { p_message: Number(r.target_id) })
-      return [r.target_id, res.data?.[0]] as const
+      const msg = res.data?.[0]
+      // Files of reported messages are readable by moderators as evidence (and only then).
+      const files = msg ? (await supabase.from('message_attachments').select('id, storage_path, file_name, mime_type, size_bytes').eq('message_id', msg.id)).data ?? [] : []
+      return [r.target_id, msg ? { ...msg, files: files as Attachment[] } : undefined] as const
     }))
     return {
       rows,
@@ -90,8 +110,8 @@ function Reports() {
           return (
             <li key={r.id} className="rounded-card bg-paper ring-1 ring-line p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="danger" className="capitalize">{r.reason}</Badge>
-                <Badge className="capitalize">{r.target_type}</Badge>
+                <Badge tone="danger">{reasonLabel(r.reason, tx)}</Badge>
+                <Badge>{({ activity: tx('Activity', 'กิจกรรม'), user: tx('Person', 'บุคคล'), message: tx('Message', 'ข้อความ') } as Record<string, string>)[r.target_type] ?? r.target_type}</Badge>
                 <span className="text-[13px] text-ink-3">{tx('by', 'โดย')} {r.reporter?.display_name ?? '—'} · {relativeTime(r.created_at, lang)}</span>
               </div>
               <div className="mt-3">
@@ -100,7 +120,8 @@ function Reports() {
                 {r.target_type === 'message' && (msg ? (
                   <blockquote className="border-l-[3px] border-line pl-3">
                     <p className="text-[13px] text-ink-3">{msg.sender_name} · {msg.activity_title}{msg.is_hidden ? tx(' · hidden', ' · ซ่อนแล้ว') : ''}</p>
-                    <p>{msg.body || tx('(attachment)', '(ไฟล์แนบ)')}</p>
+                    {msg.files.length > 0 && <div className="mt-2 flex max-w-sm flex-col">{msg.files.map((a) => <AttachmentView key={a.id} a={a} />)}</div>}
+                    {msg.body ? <p>{msg.body}</p> : !msg.files.length && <p className="text-ink-3">{tx('(attachment)', '(ไฟล์แนบ)')}</p>}
                   </blockquote>
                 ) : <span className="text-ink-3">{tx('Message not found', 'ไม่พบข้อความ')}</span>)}
               </div>
@@ -309,7 +330,7 @@ function Audit() {
       {data!.map((a) => (
         <li key={a.id} className="flex flex-wrap gap-x-3 px-4 py-3 text-[15px]">
           <span className="font-semibold">{a.moderator.display_name}</span>
-          <span className="text-ink-2">{a.action.replaceAll('_', ' ')}</span>
+          <span className="text-ink-2">{auditLabel(a.action, tx)}</span>
           {a.note && <span className="text-ink-3">“{a.note}”</span>}
           <span className="ml-auto text-[13px] text-ink-3">{relativeTime(a.created_at, lang)}</span>
         </li>

@@ -11,6 +11,7 @@ import { must, useAsync } from '../lib/hooks'
 import { useI18n } from '../lib/i18n'
 import { score, signalsFor } from '../lib/recommend'
 import { supabase } from '../lib/supabase'
+import { rovingKeyDown } from '../lib/a11y'
 
 type When = 'all' | 'today' | 'tomorrow' | 'week'
 
@@ -58,16 +59,19 @@ export default function Explore() {
   const filtering = cats.length > 0 || when !== 'all' || query.trim() !== ''
   // Next few things starting within 48 hours: a quick, time-led list.
   const soon = useMemo(() => (data?.activities ?? [])
-    .filter((a) => new Date(a.starts_at).getTime() - Date.now() < 48 * 3600e3 && a.id !== picks[0]?.id)
+    .filter((a) => new Date(a.starts_at).getTime() - Date.now() < 48 * 3600e3 && a.id !== picks[0]?.id && a.id !== picks[1]?.id)
     .slice(0, 4), [data, picks])
+  // Without filters the editorial block above already shows these; don't repeat them in the grid.
+  const shown = useMemo(() => new Set(filtering ? [] : [picks[0]?.id, picks[1]?.id, ...soon.map((a) => a.id)]), [filtering, picks, soon])
+  const rest = useMemo(() => filtered.filter((a) => !shown.has(a.id)), [filtered, shown])
   const firstName = profile?.display_name.replace(/\s*\(.*\)$/, '').split(' ')[0]
   const toggleCat = (c: Category) => setCats((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]))
 
   return (
     <div>
-      <header className="mb-8 md:mb-10">
+      <header className="mb-6 md:mb-8">
         <div>
-          <h1 className="text-[clamp(2.75rem,7vw,5.25rem)] leading-[0.9] font-extrabold">
+          <h1 className="text-[clamp(2.25rem,7vw,5.25rem)] leading-[0.9] font-extrabold">
             {firstName ? <>{tx(`Hey ${firstName},`, `สวัสดี ${firstName}`)}<br /></> : null}{tx('what are you up for?', 'วันนี้อยากทำอะไรดี?')}
           </h1>
           <p className="mt-4 max-w-xl text-[17px] text-ink-2">
@@ -75,6 +79,36 @@ export default function Explore() {
           </p>
         </div>
       </header>
+
+      {/* Search and filters come first, so typing never moves them. */}
+      <section aria-label={tx('Filter activities', 'ตัวกรองกิจกรรม')} className="-mx-4 mb-8 px-4 py-3 md:sticky md:top-16 md:z-20 md:-mx-8 md:bg-ivory/92 md:px-8 md:backdrop-blur-md">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative sm:w-72 sm:shrink-0">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <label htmlFor="q" className="sr-only">{tx('Search activities', 'ค้นหากิจกรรม')}</label>
+            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('Search badminton, Thai, board games…', 'ค้นหา แบดมินตัน ภาษาไทย บอร์ดเกม…')}
+              className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-paper pr-10 pl-10 text-[15px] placeholder:text-ink-3 hover:border-ink-3 focus:border-brand focus:outline-none" />
+            {query && <button type="button" onClick={() => setQuery('')} aria-label={tx('Clear search', 'ล้างคำค้นหา')} className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-sand"><X className="size-4" /></button>}
+          </div>
+          <div role="radiogroup" aria-label={tx('When', 'เมื่อไร')} onKeyDown={rovingKeyDown} className="flex w-full shrink-0 rounded-full border-[1.5px] border-line bg-paper p-1 sm:w-auto">
+            {(['all', 'today', 'tomorrow', 'week'] as When[]).map((w) => (
+              <button key={w} type="button" role="radio" aria-checked={when === w} tabIndex={when === w ? 0 : -1} onClick={() => setWhen(w)}
+                className="relative min-h-9 flex-1 rounded-full px-2 text-[13px] font-semibold whitespace-nowrap min-[400px]:px-3.5 min-[400px]:text-sm">
+                {when === w && <motion.span layoutId="when-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                <span className={`relative ${when === w ? 'text-paper' : 'text-ink-2'}`}>{t(`when.${w}`)}</span>
+              </button>
+            ))}
+          </div>
+          </div>
+          <div className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0">
+            {CATEGORIES.map((c) => (
+              <Chip key={c.id} selected={cats.includes(c.id)} onClick={() => toggleCat(c.id)} className="shrink-0"
+                icon={<c.icon className="size-4" aria-hidden />}>{t(`cat.${c.id}`)}</Chip>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {loading && <Spinner label={t('common.loading')} />}
       {error && <ErrorNote message={error} onRetry={reload} />}
@@ -111,40 +145,11 @@ export default function Explore() {
         </section>
       )}
 
-      {/* Filters */}
-      <section aria-label={tx('Filter activities', 'ตัวกรองกิจกรรม')} className="-mx-4 mb-8 px-4 py-3 md:sticky md:top-16 md:z-20 md:-mx-8 md:bg-ivory/92 md:px-8 md:backdrop-blur-md">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative sm:w-72 sm:shrink-0">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
-            <label htmlFor="q" className="sr-only">{tx('Search activities', 'ค้นหากิจกรรม')}</label>
-            <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('Search badminton, Thai, board games…', 'ค้นหา แบดมินตัน ภาษาไทย บอร์ดเกม…')}
-              className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-paper pr-10 pl-10 text-[15px] placeholder:text-ink-3 hover:border-ink-3 focus:border-brand focus:outline-none" />
-            {query && <button type="button" onClick={() => setQuery('')} aria-label={tx('Clear search', 'ล้างคำค้นหา')} className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-sand"><X className="size-4" /></button>}
-          </div>
-          <div role="radiogroup" aria-label={tx('When', 'เมื่อไร')} className="flex shrink-0 rounded-full border-[1.5px] border-line bg-paper p-1">
-            {(['all', 'today', 'tomorrow', 'week'] as When[]).map((w) => (
-              <button key={w} type="button" role="radio" aria-checked={when === w} onClick={() => setWhen(w)}
-                className="relative min-h-9 flex-1 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap">
-                {when === w && <motion.span layoutId="when-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-                <span className={`relative ${when === w ? 'text-paper' : 'text-ink-2'}`}>{t(`when.${w}`)}</span>
-              </button>
-            ))}
-          </div>
-          </div>
-          <div className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0">
-            {CATEGORIES.map((c) => (
-              <Chip key={c.id} selected={cats.includes(c.id)} onClick={() => toggleCat(c.id)} className="shrink-0"
-                icon={<c.icon className="size-4" aria-hidden />}>{t(`cat.${c.id}`)}</Chip>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {data && (
+      {data && (filtering || rest.length > 0 || !picks[0]) && (
         <section aria-labelledby="all">
           <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 id="all" className="text-[28px] leading-none font-extrabold md:text-[34px]">{filtering ? tx('Matching activities', 'กิจกรรมที่ตรงกัน') : tx('Coming up at KBU', 'เร็วๆ นี้ที่ ม.เกษมบัณฑิต')}</h2>
+            <h2 id="all" className="text-[28px] leading-none font-extrabold md:text-[34px]">{filtering ? tx('Matching activities', 'กิจกรรมที่ตรงกัน') : picks[0] ? tx('More at KBU', 'กิจกรรมอื่นที่ ม.เกษมบัณฑิต') : tx('Coming up at KBU', 'เร็วๆ นี้ที่ ม.เกษมบัณฑิต')}</h2>
             <p className="text-sm text-ink-3 tabular" aria-live="polite">{tx(`${filtered.length} ${filtered.length === 1 ? 'activity' : 'activities'}`, `${filtered.length} กิจกรรม`)}</p>
           </div>
           {filtered.length === 0 ? (
@@ -154,7 +159,7 @@ export default function Explore() {
           ) : (
             <motion.div layout className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
-                {filtered.map((a) => (
+                {rest.map((a) => (
                   <ActivityCard key={a.id} a={a} signals={signalsFor(a, prefs, data.goingMap.get(a.id) ?? 0)} />
                 ))}
               </AnimatePresence>

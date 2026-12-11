@@ -15,7 +15,8 @@ export function PhotoImg({ photo, src, sizes = '100vw', eager = false, className
   const [state, setState] = useState<'loading' | 'loaded' | 'error'>('loading')
   const url = src ?? (photo ? photoSrc(photo) : null)
   return (
-    <div className={clsx('relative h-full w-full overflow-hidden bg-peach', className)} data-photo-state={url ? state : 'error'}>
+    // `relative` only when the caller has not positioned it (e.g. `absolute inset-0` backgrounds), otherwise it would win.
+    <div className={clsx(!/\b(absolute|fixed|sticky)\b/.test(className ?? '') && 'relative', 'h-full w-full overflow-hidden bg-peach', className)} data-photo-state={url ? state : 'error'}>
       {url && state !== 'error' && (
         <img
           src={url}

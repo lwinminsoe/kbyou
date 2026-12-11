@@ -123,7 +123,7 @@ export default function ActivityForm() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title={editing ? tx('Edit activity', 'แก้ไขกิจกรรม') : tx('Start something', 'เริ่มกิจกรรมใหม่')} sub={editing ? undefined : tx('Anyone at KBU can host. People ask to join, and you choose who comes.', 'ทุกคนใน ม.เกษมบัณฑิตเป็นผู้จัดได้ คนอื่นขอเข้าร่วม แล้วคุณเลือกเองว่าใครได้มา')} />
-      <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[1fr_320px]">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
           <Field label={tx('Activity name', 'ชื่อกิจกรรม')} htmlFor="title" error={errors.title}>
             <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} aria-invalid={!!errors.title} placeholder={tx('e.g. Sunday morning futsal', 'เช่น ฟุตซอลเช้าวันอาทิตย์')} />
@@ -139,7 +139,7 @@ export default function ActivityForm() {
             {errors.category && <p role="alert" className="mt-1.5 text-[13px] font-medium text-danger">{errors.category}</p>}
           </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={tx('Starts', 'เริ่ม')} htmlFor="start" error={errors.start}>
               <Input id="start" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} aria-invalid={!!errors.start} />
             </Field>
@@ -156,7 +156,7 @@ export default function ActivityForm() {
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={6} aria-invalid={!!errors.description} />
           </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={tx('Participant limit', 'จำนวนผู้เข้าร่วมสูงสุด')} htmlFor="capacity" error={errors.capacity} hint={tx('Not counting you.', 'ไม่นับตัวคุณ')}>
               <Input id="capacity" type="number" inputMode="numeric" min={2} max={500} value={capacity} onChange={(e) => setCapacity(e.target.value)} aria-invalid={!!errors.capacity} />
             </Field>

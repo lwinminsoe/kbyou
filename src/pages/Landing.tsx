@@ -11,14 +11,19 @@ export default function Landing() {
   const { session } = useAuth()
   const { tx, lang } = useI18n()
   const reduce = useReducedMotion()
-  const cta = session ? '/app' : '/auth'
+  const cta = session ? '/app' : '/auth?mode=signup'
   const ease = [0.16, 1, 0.3, 1] as const
 
   const steps = [
     { title: tx('Discover', 'ค้นพบ'), body: tx('Activities picked for your interests, languages and free time — with the reason we picked each one.', 'กิจกรรมที่เลือกตามความสนใจ ภาษา และเวลาว่างของคุณ พร้อมบอกเหตุผลที่เลือก') },
     { title: tx('Connect', 'เชื่อมต่อ'), body: tx('Buddy suggestions explain what you share. Both people say yes before a connection exists — or match with someone going to the same activity.', 'คำแนะนำบัดดี้บอกว่าคุณมีอะไรเหมือนกัน ต้องตอบตกลงทั้งสองฝ่าย หรือจับคู่กับคนที่ไปกิจกรรมเดียวกัน') },
-    { title: tx('Join', 'เข้าร่วม'), body: tx('Ask to join and the organizer approves. Only then does the group chat open, so you know who you’ll meet.', 'ขอเข้าร่วม ผู้จัดอนุมัติ แล้วแชทกลุ่มจึงเปิด คุณจะรู้ว่าจะเจอใครก่อนไปถึง') },
+    { title: tx('Join', 'เข้าร่วม'), body: tx('Ask to join and the organizer approves — so every group is people who chose to be there.', 'ขอเข้าร่วมแล้วผู้จัดอนุมัติ ทุกกลุ่มจึงเป็นคนที่ตั้งใจมาด้วยกัน') },
+    { title: tx('Communicate', 'พูดคุย'), body: tx('A private group chat opens once you’re in. Say hi, share the map, agree where to meet.', 'แชทกลุ่มส่วนตัวเปิดเมื่อคุณได้รับอนุมัติ ทักทาย แชร์แผนที่ นัดจุดเจอกัน') },
+    { title: tx('Participate', 'ไปร่วมจริง'), body: tx('Show up knowing who you’ll meet. The plan stays in My plans, with reminders when things change.', 'ไปถึงโดยรู้ว่าจะเจอใคร แผนอยู่ใน “แผนของฉัน” พร้อมแจ้งเตือนเมื่อมีการเปลี่ยนแปลง') },
   ]
+  // Scroll reveals: one gentle rise, once. MotionConfig reducedMotion="user" turns the movement off.
+  const rise = (i = 0) => ({ initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-10% 0px' }, transition: { duration: 0.7, delay: i * 0.08, ease } })
+  const lines = lang === 'th' ? ['มากกว่า', 'เพื่อนร่วมชั้น'] : ['More than', 'classmates.']
   const trust = [
     tx('Student IDs stay private — never on profiles, search, chat or buddy matching.', 'รหัสนักศึกษาเป็นความลับ ไม่แสดงในโปรไฟล์ การค้นหา แชท หรือการจับคู่บัดดี้'),
     tx('Organizers approve every participant. Official university approval is a separate status only moderators set.', 'ผู้จัดอนุมัติผู้เข้าร่วมทุกคน การอนุมัติจากมหาวิทยาลัยเป็นสถานะแยกที่ผู้ดูแลเท่านั้นกำหนด'),
@@ -30,8 +35,8 @@ export default function Landing() {
   return (
     <div className="overflow-x-clip">
       {/* Hero: the one bold, orange moment */}
-      <section className="relative bg-brand text-ink">
-        <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 md:px-8">
+      <section className="relative flex flex-col bg-brand text-ink lg:min-h-[min(100svh,920px)]">
+        <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-5 py-5 md:px-8">
           <Wordmark onBrand />
           <nav className="flex items-center gap-2">
             <LangToggle className="hidden border-ink/25 sm:flex" />
@@ -42,18 +47,22 @@ export default function Landing() {
           </nav>
         </header>
 
-        <div className="relative mx-auto grid max-w-7xl gap-4 px-5 pt-4 md:px-8 lg:grid-cols-[1.15fr_1fr] lg:pt-10">
-          <div className="relative z-10 pb-8 lg:pb-24">
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 px-5 pt-4 md:px-8 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:pt-6">
+          <div className="relative z-10 pb-8 lg:self-center lg:pb-16">
             <LangToggle className="mb-6 w-fit border-ink/25 sm:hidden" />
-            <motion.h1 initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}
-              className="text-[clamp(4.25rem,13vw,10.5rem)] leading-[0.84] font-extrabold">
-              {lang === 'th' ? <>มากกว่า<br />เพื่อนร่วมชั้น</> : <>More than<br />classmates.</>}
-            </motion.h1>
-            <motion.p initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15, ease }}
+            <h1 className="text-[clamp(3.75rem,13vw,10.5rem)] leading-[0.84] font-extrabold" aria-label={lines.join(' ')}>
+              {lines.map((l, i) => (
+                // Each line rises out of its own mask, one after the other.
+                <span key={l} className="block overflow-hidden pb-[0.06em]" aria-hidden>
+                  <motion.span className="block" initial={reduce ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.1 + i * 0.12, ease }}>{l}</motion.span>
+                </span>
+              ))}
+            </h1>
+            <motion.p initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.4, ease }}
               className="mt-7 max-w-[36ch] text-[19px] leading-relaxed font-medium">
               {tx('Discover activities. Meet your people. Make university life yours.', 'ค้นพบกิจกรรม เจอเพื่อนที่ใช่ ทำให้ชีวิตมหาวิทยาลัยเป็นของคุณ')}
             </motion.p>
-            <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-9 flex flex-wrap items-center gap-4">
+            <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55, ease }} className="mt-9 flex flex-wrap items-center gap-4">
               <Link to={cta} className="group inline-flex min-h-14 items-center gap-2 rounded-full bg-ink px-7 text-lg font-semibold text-paper hover:bg-[#2c2622]">
                 {tx('Find your people', 'หาเพื่อนของคุณ')} <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
               </Link>
@@ -62,7 +71,7 @@ export default function Landing() {
           </div>
 
           {/* Photography framed in brand shapes: an arch (the rising sun) and a circle meeting it. */}
-          <div className="relative min-h-[420px] sm:min-h-[520px]" aria-hidden>
+          <div className="relative min-h-[420px] sm:min-h-[520px] lg:h-full lg:min-h-[600px]" aria-hidden>
             <motion.div className="absolute bottom-0 left-[4%] h-[92%] w-[62%] overflow-hidden rounded-t-[999px] bg-ink"
               initial={reduce ? false : { y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease }}>
               <PhotoImg photo={PHOTOS.study} sizes="(min-width:1024px) 30vw, 60vw" eager />
@@ -83,7 +92,7 @@ export default function Landing() {
       <main>
         {/* Life at KBU, together — what people actually do */}
         <section className="mx-auto max-w-7xl px-5 pt-20 md:px-8 lg:pt-28" aria-labelledby="strip-h">
-          <h2 id="strip-h" className="max-w-3xl text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.92] font-extrabold">{tx('Something for every kind of you.', 'มีกิจกรรมสำหรับคุณทุกแบบ')}</h2>
+          <motion.h2 {...rise()} id="strip-h" className="max-w-3xl text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.92] font-extrabold">{tx('Something for every kind of you.', 'มีกิจกรรมสำหรับคุณทุกแบบ')}</motion.h2>
           <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
             {[
               [PHOTOS.badminton, tx('Sport after class', 'กีฬาหลังเลิกเรียน')],
@@ -91,19 +100,19 @@ export default function Landing() {
               [PHOTOS.painting, tx('Creative workshops', 'เวิร์กช็อปสร้างสรรค์')],
               [PHOTOS.volunteers, tx('Volunteering', 'จิตอาสา')],
             ].map(([ph, label], i) => (
-              <li key={i} className={i % 2 ? 'md:mt-12' : ''}>
+              <motion.li key={i} {...rise(i)} className={i % 2 ? 'md:mt-12' : ''}>
                 <div className="aspect-[3/4] overflow-hidden rounded-[18px] bg-peach">
                   <PhotoImg photo={ph as typeof PHOTOS.study} alt={(ph as typeof PHOTOS.study).alt} sizes="(min-width:768px) 25vw, 50vw" imgClassName="hover:scale-[1.04]" />
                 </div>
                 <p className="mt-3 font-poster text-[22px] leading-tight font-extrabold">{label as string}</p>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </section>
-        <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-32">
-          <h2 className="text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.92] font-extrabold">
+        <section className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-32">
+          <motion.h2 {...rise()} className="text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.92] font-extrabold">
             {tx('The activities exist. Going alone is the hard part.', 'กิจกรรมมีอยู่แล้ว ที่ยากคือการไปคนเดียว')}
-          </h2>
+          </motion.h2>
           <div className="flex flex-col gap-5 text-lg leading-relaxed text-ink-2 lg:pt-4">
             <p>{tx('Students tend to stay inside their own faculty, year and friend group. Activity news is spread across different chats and pages. And for many — especially international students — turning up alone, unsure of the language, is enough to stay home.',
               'นักศึกษามักอยู่แต่ในคณะ ชั้นปี และกลุ่มเพื่อนของตัวเอง ข่าวกิจกรรมกระจายอยู่ตามแชทและเพจต่างๆ และสำหรับหลายคน — โดยเฉพาะนักศึกษาต่างชาติ — การไปคนเดียวโดยไม่มั่นใจเรื่องภาษา ก็พอจะทำให้เลือกอยู่บ้าน')}</p>
@@ -112,24 +121,25 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Discover → Connect → Join is a real sequence, so it is numbered */}
-        <section className="border-y border-line bg-paper">
-          <ol className="mx-auto grid max-w-7xl md:grid-cols-3">
+        {/* Discover → Connect → Join → Communicate → Participate is a real sequence, so it is numbered */}
+        <section className="border-y border-line bg-paper" aria-labelledby="journey-h">
+          <h2 id="journey-h" className="sr-only">{tx('How KBYOU works', 'KBYOU ทำงานอย่างไร')}</h2>
+          <ol className="mx-auto grid max-w-7xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((s, i) => (
-              <li key={i} className="flex flex-col gap-3 border-line px-5 py-12 not-first:border-t md:px-8 md:py-16 md:not-first:border-t-0 md:not-first:border-l">
-                <span className="font-poster text-[88px] leading-[0.8] font-extrabold text-brand" aria-hidden>{i + 1}</span>
-                <h3 className="font-poster text-[40px] leading-none font-extrabold">{s.title}</h3>
-                <p className="max-w-[34ch] text-[17px] leading-relaxed text-ink-2">{s.body}</p>
-              </li>
+              <motion.li key={i} {...rise(i)} className="flex flex-col gap-3 border-line px-5 py-10 not-first:border-t sm:even:border-l sm:last:col-span-2 md:px-7 lg:py-14 lg:not-first:border-t-0 lg:not-first:border-l lg:last:col-span-1">
+                <span className="font-poster text-[64px] leading-[0.8] font-extrabold text-brand tabular" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="font-poster text-[30px] leading-none font-extrabold xl:text-[34px]">{s.title}</h3>
+                <p className="max-w-[34ch] text-[16px] leading-relaxed text-ink-2">{s.body}</p>
+              </motion.li>
             ))}
           </ol>
         </section>
 
         <section className="bg-ink text-paper">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-[1fr_1.2fr] lg:py-28">
-            <h2 className="text-[clamp(2.25rem,5vw,3.75rem)] leading-[0.95] font-extrabold">{tx('Built to feel safe enough to say yes.', 'ออกแบบให้ปลอดภัยพอที่จะตอบตกลง')}</h2>
+          <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-[1fr_1.2fr] lg:py-28">
+            <motion.h2 {...rise()} className="text-[clamp(2.25rem,5vw,3.75rem)] leading-[0.95] font-extrabold">{tx('Built to feel safe enough to say yes.', 'ออกแบบให้ปลอดภัยพอที่จะตอบตกลง')}</motion.h2>
             <ul className="flex flex-col divide-y divide-paper/15 text-[17px]">
-              {trust.map((x) => <li key={x} className="flex gap-3 py-3.5"><Check className="mt-1 size-5 shrink-0 text-brand" aria-hidden /><span className="text-paper/90">{x}</span></li>)}
+              {trust.map((x, i) => <motion.li key={x} {...rise(i)} className="flex gap-3 py-3.5"><Check className="mt-1 size-5 shrink-0 text-brand" aria-hidden /><span className="text-paper/90">{x}</span></motion.li>)}
             </ul>
           </div>
         </section>

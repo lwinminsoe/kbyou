@@ -49,7 +49,15 @@ No Studio code was copied and Studio was not modified or launched.
 | # | Decision | Why | Revisit if |
 |---|---|---|---|
 | D27 | Direction: editorial campus-lifestyle structure (A) + expressive social moments (B) only in Buddies/connection | Think Twice: A scores higher on credibility, usability and Thai readability; B adds warmth where people meet | — |
-| D28 | Real photography (Unsplash License) replaces generative covers; hotlinked from `images.unsplash.com` with size/format params | Brief: authentic Asian campus-life imagery, rights-cleared, fast; one approved fetch path (no scraping of internal endpoints) | Team supplies its own KBU photos |
+| D28 | Real photography (Unsplash License) replaces generative covers; self-hosted as optimized WebP in `public/photos/` (superseded the original hotlinking: no third-party runtime dependency) | Brief: authentic Asian campus-life imagery, rights-cleared, fast; one approved fetch path (no scraping of internal endpoints) | Team supplies its own KBU photos |
 | D29 | Three card variants (feature / grid / row) instead of one card everywhere | Reverse Thinking: identical card grids read as generated | — |
 | D30 | Demo account panel removed from sign-in; demo access only via private credentials file | Brief; avoids exposing test accounts | — |
 | D31 | Text over photos always sits on a dark scrim (≥ 0.72 opacity where text sits) | Axe cannot check text-on-image contrast; scrim guarantees it | — |
+
+## Release candidate (final-candidate-1)
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| D32 | Moderators read a private chat file only when its message has been reported; only chat members can report a message | Least privilege: reports are the reason moderators need evidence; browsing private chats is not | A university policy requires broader review access |
+| D33 | Explore: search and filters first, editorial picks below them, grid excludes anything already featured | Codex QA: filters were below the fold and moved when typing; duplicates read as filler | — |
+| D34 | Tablet (768–1023 px) header uses icon-only Create/Moderation with accessible names | Moderator header overflowed at 768 px; labels return at ≥1024/1280 px | — |
+| D35 | Release gates run each browser phase on a freshly reset local DB (`npm run release:check`) | Smoke journeys change demo data; order-dependent results are not evidence | — |

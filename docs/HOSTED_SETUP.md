@@ -15,6 +15,9 @@ Store the database password in your password manager.
 ! npx supabase db push
 ```
 `db push` applies `supabase/migrations/*` only (no seed).
+Before linking, confirm the project ref shown in the dashboard URL matches the project you intend to use —
+`.env.hosted.local` and earlier notes may still name an older project. `supabase migration list` after linking must
+show 6 migrations, local and remote identical (latest `20261211000006_attachment_moderation_scope`).
 
 ## 3. Load demo data (dashboard → SQL Editor)
 1. Paste and run `supabase/seed.sql`.
@@ -36,6 +39,11 @@ Protection (all free on Hobby, per Vercel docs checked 2026-12-11):
 - Teammates: create **one Shareable Link** (Hobby allows one per account) from the deployment's Share menu and send it privately.
   Revoke by switching it back to "Only people with access". Password Protection is Pro-only — not used.
 - Inside the app, teammates still need a demo account (private credentials). Data is never public: every table denies `anon`.
+
+## 6. Verify the hosted deployment
+`node scripts/hosted-verify.mjs <project-ref>` (reads `.env.hosted.local` + `demo-credentials.hosted.local.md`, prints PASS/FAIL only):
+anon reads nothing, wrong password refused, demo sign-in, seeded data visible, migration 6 present, a write persists across
+sessions (restored afterwards). Then sign in through the protected Vercel URL in a browser.
 
 ## Rollback
 Each deploy is immutable in Vercel (promote a previous one). Database: migrations are additive; `git` tag `phase02-stable` marks the reviewed state.

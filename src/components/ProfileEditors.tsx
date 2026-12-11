@@ -91,7 +91,7 @@ export function AboutFields({ d, set, errors = {}, userId }: Props & { userId: s
           <Input id="sid" value={d.student_id} onChange={(e) => set({ student_id: e.target.value })} maxLength={20} autoComplete="off" aria-invalid={!!errors.student_id} />
         </Field>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={tx('Faculty', 'คณะ')} htmlFor="fac">
           <Select id="fac" value={d.faculty} onChange={(e) => set({ faculty: e.target.value })}>
             <option value="">{tx('Prefer not to say', 'ไม่ระบุ')}</option>
@@ -204,7 +204,7 @@ export function IcebreakerFields({ d, set }: Props) {
       <p className="rounded-[10px] bg-peach-soft px-4 py-3 text-sm text-ink">
         {tx('Just for fun. MBTI and star signs are conversation starters, not science — KBYOU never uses them to rank or match people.', 'แค่สนุกๆ MBTI และราศีเป็นแค่หัวข้อเปิดบทสนทนา ไม่ใช่วิทยาศาสตร์ — KBYOU ไม่เคยใช้ข้อมูลนี้จัดอันดับหรือจับคู่ใคร')}
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Field label="MBTI" htmlFor="mbti">
             <Select id="mbti" value={d.mbti} onChange={(e) => set({ mbti: e.target.value, share_mbti: !!e.target.value && d.share_mbti })}>

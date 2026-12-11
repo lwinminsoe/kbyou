@@ -8,6 +8,7 @@ import { ACTIVITY_SELECT, isPast, type ActivityWithOrganizer } from '../lib/doma
 import { dayStamp } from '../lib/format'
 import { must, useAsync } from '../lib/hooks'
 import { useI18n } from '../lib/i18n'
+import { rovingKeyDown } from '../lib/a11y'
 import { supabase } from '../lib/supabase'
 
 type Tab = 'going' | 'pending' | 'organizing' | 'past'
@@ -55,10 +56,10 @@ export default function MyPlans() {
   return (
     <div>
       <PageHeader title={t('nav.plans')} sub={tx("Everything you're going to, waiting on, or hosting.", 'ทุกกิจกรรมที่คุณจะไป กำลังรอ หรือเป็นผู้จัด')} />
-      <div role="tablist" aria-label={t('nav.plans')} className="-mx-4 mb-8 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
+      <div role="tablist" aria-label={t('nav.plans')} onKeyDown={rovingKeyDown} className="-mx-4 mb-8 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
         {tabs.map((x) => (
-          <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="plans-panel" onClick={() => setTab(x.id)}
-            className={`relative min-h-12 shrink-0 px-4 text-[15px] font-semibold whitespace-nowrap ${tab === x.id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
+          <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} tabIndex={tab === x.id ? 0 : -1} aria-controls="plans-panel" onClick={() => setTab(x.id)}
+            className={`relative min-h-12 shrink-0 px-3 text-[15px] font-semibold whitespace-nowrap sm:px-4 ${tab === x.id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
             {x.label}{x.count != null && <span className="ml-1.5 tabular text-ink-3">{x.count}</span>}
             {tab === x.id && <motion.span layoutId="plans-tab" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-brand" />}
           </button>

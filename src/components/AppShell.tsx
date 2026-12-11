@@ -46,12 +46,12 @@ export function AppShell() {
     <div className="min-h-dvh pb-28 md:pb-0">
       <a href="#main" className="skip-link">{tx('Skip to content', 'ข้ามไปยังเนื้อหา')}</a>
       <header className="sticky top-0 z-30 border-b border-line/70 bg-ivory/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 md:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:px-6 lg:gap-6 lg:px-8">
           <Link to="/app" aria-label="KBYOU home"><Wordmark /></Link>
-          <nav aria-label={tx('Main', 'เมนูหลัก')} className="hidden flex-1 items-center gap-1 md:flex">
+          <nav aria-label={tx('Main', 'เมนูหลัก')} className="hidden min-w-0 flex-1 items-center gap-0.5 md:flex lg:gap-1">
             {nav.filter((n) => !n.create).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}
-                className={({ isActive }) => clsx('relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors',
+                className={({ isActive }) => clsx('relative rounded-full px-3 py-2 text-[15px] font-medium whitespace-nowrap transition-colors lg:px-4',
                   isActive ? 'text-ink' : 'text-ink-2 hover:text-ink')}>
                 {({ isActive }) => (<>
                   {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-peach" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
@@ -60,14 +60,14 @@ export function AppShell() {
               </NavLink>
             ))}
             {isModerator && (
-              <NavLink to="/app/moderation" className={({ isActive }) => clsx('flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium', isActive ? 'bg-peach text-ink' : 'text-ink-2 hover:text-ink')}>
-                <ShieldCheck className="size-4" aria-hidden />{t('nav.moderation')}
+              <NavLink to="/app/moderation" className={({ isActive }) => clsx('flex min-h-10 items-center gap-1.5 rounded-full px-3 py-2 text-[15px] font-medium whitespace-nowrap lg:px-4', isActive ? 'bg-peach text-ink' : 'text-ink-2 hover:text-ink')}>
+                <ShieldCheck className="size-4" aria-hidden /><span className="sr-only xl:not-sr-only">{t('nav.moderation')}</span>
               </NavLink>
             )}
           </nav>
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <Link to="/app/create" className="hidden min-h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-brand-light md:inline-flex">
-              <Plus className="size-4" aria-hidden />{t('nav.create')}
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0 lg:gap-2">
+            <Link to="/app/create" className="hidden min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full bg-brand px-3 text-[15px] font-semibold whitespace-nowrap text-ink transition-colors hover:bg-brand-light md:inline-flex lg:px-4">
+              <Plus className="size-4" aria-hidden /><span className="sr-only lg:not-sr-only">{t('nav.create')}</span>
             </Link>
             <Link to="/app/notifications" aria-label={`${t('nav.notifications')}${unread ? tx(`, ${unread} unread`, ` ยังไม่อ่าน ${unread} รายการ`) : ''}`}
               className="relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-sand hover:text-ink">

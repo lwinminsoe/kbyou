@@ -111,8 +111,8 @@ export function ActivityCard({ a, signals = [], variant = 'grid' }: { a: Activit
           <Cover id={a.id} category={a.category} title={a.title} coverPath={a.cover_path} ratio={1} sizes="80px" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-poster text-[21px] leading-tight font-extrabold">
-            <Link to={href} className="after:absolute after:inset-0 rounded-sm focus-visible:outline-2 focus-visible:outline-brand-deep group-hover:text-brand-deep">{a.title}</Link>
+          <h3 className="font-poster text-[21px] leading-tight font-extrabold">
+            <Link to={href} className="block truncate after:absolute after:inset-0 rounded-sm focus-visible:outline-2 focus-visible:outline-brand-deep group-hover:text-brand-deep">{a.title}</Link>
           </h3>
           <p className="truncate text-[14px] text-ink-2">{a.location}</p>
         </div>

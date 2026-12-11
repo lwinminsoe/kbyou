@@ -120,9 +120,9 @@ export default function ActivityDetail() {
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px] lg:gap-14">
         <div className="min-w-0">
-          <dl className="grid gap-x-8 gap-y-5 border-b border-line pb-7 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-8 gap-y-5 border-b border-line pb-7 sm:grid-cols-2">
             <Fact icon={CalendarDays} label={tx('Date', 'วันที่')}>{longDate(a.starts_at, lang)}</Fact>
             <Fact icon={Clock} label={tx('Time', 'เวลา')}>{timeRange(a.starts_at, a.ends_at, lang)}</Fact>
             <Fact icon={MapPin} label={tx('Location', 'สถานที่')}>{a.location}</Fact>
@@ -143,7 +143,7 @@ export default function ActivityDetail() {
               {buddies.length === 0 ? (
                 <p className="mt-4 text-[15px] text-ink-3">{mine?.looking_for_buddy ? tx('No one else has asked for a buddy yet. We’ll show them here when they do.', 'ยังไม่มีใครขอหาเพื่อนไปด้วย จะแสดงที่นี่เมื่อมีคนขอ') : tx('You didn’t ask to be matched for this activity, so others can’t see you here.', 'คุณไม่ได้ขอให้จับคู่สำหรับกิจกรรมนี้ คนอื่นจึงไม่เห็นคุณที่นี่')}</p>
               ) : (
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {buddies.map((b) => (
                     <li key={b.id} className="flex items-center gap-3 rounded-card bg-paper p-3 ring-1 ring-line">
                       <Avatar path={b.avatar_path} name={b.display_name} size={44} />
@@ -151,7 +151,7 @@ export default function ActivityDetail() {
                         <p className="truncate font-semibold">{b.display_name}</p>
                         <p className="truncate text-[13px] text-ink-3">{b.is_going ? tx('Going', 'ไปแน่นอน') : tx('Asked to join', 'ขอเข้าร่วมแล้ว')}{b.shared_categories.length + b.shared_languages.length > 0 ? tx(' · has things in common with you', ' · มีเรื่องเหมือนกันกับคุณ') : ''}</p>
                       </div>
-                      {b.id !== me && <Button size="sm" variant="secondary" busy={busyId === b.id} onClick={() => connect(b)}>{tx('Go together', 'ไปด้วยกัน')}</Button>}
+                      {b.id !== me && <Button size="sm" variant="secondary" className="shrink-0" busy={busyId === b.id} onClick={() => connect(b)}>{tx('Go together', 'ไปด้วยกัน')}</Button>}
                     </li>
                   ))}
                 </ul>

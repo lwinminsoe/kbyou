@@ -24,6 +24,15 @@ async function user(n, meta = {}) {
   return { c, id: data.user.id }
 }
 
+async function signInDemo(email) {
+  const md = readFileSync(new URL('../demo-credentials.local.md', import.meta.url), 'utf8')
+  const pw = md.split('\n').map((l) => l.split('|').map((x) => x.trim())).find((c) => c[2] === email)[3].replaceAll('`', '')
+  const c = createClient(URL_, KEY, { auth: { persistSession: false } })
+  const { error } = await c.auth.signInWithPassword({ email, password: pw })
+  if (error) throw error
+  return c
+}
+
 async function test(name, fn) {
   try { await fn(); passed++; results.push(`PASS  ${name}`) } catch (e) { failed++; results.push(`FAIL  ${name}\n      ${e.message}`) }
 }
@@ -125,10 +134,11 @@ await test('approve: 5 concurrent approvals on capacity 2 → exactly 2 approved
   assert.equal(parts.data.length, 2)
 })
 
-let approvedPerson, pendingPerson
+let approvedPerson, pendingPerson, stayingPerson
 await test('chat: approved participant can read and post; others cannot', async () => {
   const approved = await org.c.from('activity_join_requests').select('user_id').eq('activity_id', activityId).eq('status', 'approved')
   approvedPerson = people.find((p) => p.id === approved.data[0].user_id)
+  stayingPerson = people.find((p) => p.id === approved.data[1].user_id) // still a member after approvedPerson leaves
   pendingPerson = people.find((p) => !approved.data.some((a) => a.user_id === p.id))
   const post = await approvedPerson.c.from('messages').insert({ group_id: groupId, sender_id: approvedPerson.id, body: 'hello group' }).select('id').single()
   assert.ifError(post.error)
@@ -155,7 +165,7 @@ await test('chat: leaving revokes chat access and frees a place', async () => {
 })
 
 
-await test('release #10: hiding a message revokes members\' access to its attachment (moderators keep it)', async () => {
+await test('release #10: hiding a reported message revokes members\' access to its attachment (moderators keep it)', async () => {
   const path = `${groupId}/${org.id}/${run}-note.png`
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
   const up = await org.c.storage.from('chat-attachments').upload(path, png, { contentType: 'image/png' })
@@ -165,10 +175,9 @@ await test('release #10: hiding a message revokes members\' access to its attach
   const before = await org.c.storage.from('chat-attachments').createSignedUrl(path, 60)
   assert.ifError(before.error)
 
-  const md = readFileSync(new URL('../demo-credentials.local.md', import.meta.url), 'utf8')
-  const modPw = md.split('\n').map((l) => l.split('|').map((x) => x.trim())).find((c) => c[2] === 'mod@demo.kbyou.app')[3].replaceAll('`', '')
-  const mod = createClient(URL_, KEY, { auth: { persistSession: false } })
-  assert.ifError((await mod.auth.signInWithPassword({ email: 'mod@demo.kbyou.app', password: modPw })).error)
+  const mod = await signInDemo('mod@demo.kbyou.app')
+  // A member reports the message; the moderator hides it and keeps the file as evidence.
+  assert.ifError((await stayingPerson.c.from('reports').insert({ reporter_id: stayingPerson.id, target_type: 'message', target_id: String(sent.data), reason: 'inappropriate' })).error)
   assert.ifError((await mod.rpc('mod_hide_message', { p_message: sent.data, p_hidden: true })).error)
 
   const row = await org.c.from('message_attachments').select('id').eq('storage_path', path)
@@ -179,6 +188,33 @@ await test('release #10: hiding a message revokes members\' access to its attach
   assert.ok(dl.error, 'members cannot download the hidden file')
   const modUrl = await mod.storage.from('chat-attachments').createSignedUrl(path, 60)
   assert.ifError(modUrl.error)
+})
+
+await test('release #13: moderators read a chat file only after its message is reported; reports need chat access', async () => {
+  const mod = await signInDemo('mod@demo.kbyou.app')
+  const path = `${groupId}/${org.id}/${run}-evidence.png`
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  assert.ifError((await org.c.storage.from('chat-attachments').upload(path, png, { contentType: 'image/png' })).error)
+  const sent = await org.c.rpc('send_attachment', { p_group: groupId, p_path: path, p_name: 'evidence.png', p_mime: 'image/png', p_size: png.length })
+  assert.ifError(sent.error)
+
+  const early = await mod.storage.from('chat-attachments').createSignedUrl(path, 60)
+  assert.ok(early.error, 'moderator cannot browse unreported private files')
+  const earlyRow = await mod.from('message_attachments').select('id').eq('storage_path', path)
+  assert.equal(earlyRow.data.length, 0, 'moderator cannot list unreported attachment rows')
+
+  const sneaky = await outsider.c.from('reports').insert({ reporter_id: outsider.id, target_type: 'message', target_id: String(sent.data), reason: 'other' })
+  assert.ok(sneaky.error, 'a non-member cannot report a message from someone else\'s chat')
+  const bogus = await outsider.c.from('reports').insert({ reporter_id: outsider.id, target_type: 'message', target_id: 'abc', reason: 'other' })
+  assert.ok(bogus.error, 'malformed message ids are rejected')
+
+  const member = stayingPerson
+  const rep = await member.c.from('reports').insert({ reporter_id: member.id, target_type: 'message', target_id: String(sent.data), reason: 'inappropriate' })
+  assert.ifError(rep.error)
+  const later = await mod.storage.from('chat-attachments').createSignedUrl(path, 60)
+  assert.ifError(later.error)
+  const row = await mod.from('message_attachments').select('file_name').eq('message_id', sent.data)
+  assert.equal(row.data?.[0]?.file_name, 'evidence.png', 'moderator sees the reported file as evidence')
 })
 
 await test('privacy: users only see their own student ID', async () => {
@@ -372,11 +408,13 @@ await test('review P0-7: an update cannot move an activity into the past or beyo
   assert.ifError(ok.error)
 })
 
-// Cleanup: cancel every activity this run created so it never shows on Explore.
-const leftovers = await org.c.from('activities').select('id').eq('organizer_id', org.id).eq('status', 'published')
-for (const a of leftovers.data ?? []) {
-  const { error } = await org.c.rpc('cancel_activity', { p_activity: a.id, p_reason: 'integration test cleanup' })
-  if (error) results.push(`WARN  cleanup failed for ${a.id}: ${error.message}`)
+// Cleanup: cancel every activity any test user created so it never shows on Explore.
+for (const u of [org, outsider, ...people]) {
+  const leftovers = await u.c.from('activities').select('id').eq('organizer_id', u.id).eq('status', 'published')
+  for (const a of leftovers.data ?? []) {
+    const { error } = await u.c.rpc('cancel_activity', { p_activity: a.id, p_reason: 'integration test cleanup' })
+    if (error) results.push(`WARN  cleanup failed for ${a.id}: ${error.message}`)
+  }
 }
 
 console.log(results.join('\n'))

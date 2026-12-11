@@ -224,3 +224,24 @@ test('accessibility: no serious or critical axe violations on primary screens', 
   console.log(report.join('\n') || 'axe: no serious/critical violations')
   expect(report, report.join('\n')).toEqual([])
 })
+
+test('photos: served locally (no Unsplash requests) and failed images fall back to the brand mark', async ({ page }) => {
+  const external: string[] = []
+  page.on('request', (r) => { if (/unsplash\.com/.test(r.url())) external.push(r.url()) })
+  await page.route(/unsplash\.com/, (r) => r.abort())
+  await signIn(page, 'mali@demo.kbyou.app')
+  await settle(page)
+  const loaded = await page.locator('[data-photo-state="loaded"]').count()
+  expect(loaded).toBeGreaterThan(3)
+  expect(external).toEqual([])
+
+  // Every local photo fails → each shows the branded fallback, never a broken image.
+  await page.route('**/photos/*.webp', (r) => r.abort())
+  await page.goto('/app/buddies')
+  await page.goto('/app')
+  await settle(page)
+  expect(await page.locator('[data-photo-state="error"]').count()).toBeGreaterThan(3)
+  expect(await page.locator('[data-photo-state="loaded"]').count()).toBe(0)
+  const broken = await page.locator('img').evaluateAll((imgs) => imgs.filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0 && !(i as HTMLImageElement).src.startsWith('data:')).length)
+  expect(broken).toBe(0)
+})

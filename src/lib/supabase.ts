@@ -44,6 +44,7 @@ const TH_ERRORS: [string, string][] = [
   ['You are sending messages too quickly', 'คุณส่งข้อความเร็วเกินไป รอสักครู่'],
   ['This activity was cancelled', 'กิจกรรมนี้ถูกยกเลิก แชทอ่านได้อย่างเดียว'],
   ['Report limit reached', 'ส่งรายงานครบจำนวนสำหรับวันนี้แล้ว'],
+  ['You can only report messages in your own chats', 'รายงานได้เฉพาะข้อความในแชทของคุณ'],
   ['Moderator access required', 'ต้องเป็นผู้ดูแลเท่านั้น'],
   ['Give a reason', 'กรุณาระบุเหตุผล (อย่างน้อย 5 ตัวอักษร) การเข้าถึงจะถูกบันทึก'],
   ['That student ID is already registered', 'รหัสนักศึกษานี้ถูกใช้กับบัญชีอื่นแล้ว'],

@@ -79,7 +79,7 @@ export default function Buddies() {
           {data.incoming.length > 0 && (
             <section aria-labelledby="incoming">
               <h2 id="incoming" className="mb-4 text-2xl font-bold">{tx('Want to connect with you', 'อยากเป็นบัดดี้กับคุณ')} <span className="text-ink-3 tabular">({data.incoming.length})</span></h2>
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <AnimatePresence initial={false}>
                   {data.incoming.map(({ req, card }) => (
                     <PersonTile key={req.id} c={card!} note={[req.activity ? tx(`Go together: ${req.activity.title}`, `ไปด้วยกัน: ${req.activity.title}`) : tx('General buddy request', 'คำขอเป็นบัดดี้ทั่วไป'), req.message ? `“${req.message}”` : ''].filter(Boolean).join(' — ')}
@@ -103,7 +103,7 @@ export default function Buddies() {
             {data.suggestions.length === 0 ? (
               <Empty title={tx('No suggestions yet', 'ยังไม่มีคำแนะนำ')} body={tx('Add more interests and languages in your profile, or join an activity — people you meet there show up here.', 'เพิ่มความสนใจและภาษาในโปรไฟล์ หรือเข้าร่วมกิจกรรม — คนที่คุณเจอจะแสดงที่นี่')} />
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <AnimatePresence initial={false}>
                   {data.suggestions.map((c) => (
                     <PersonTile key={c.id} c={c} onReport={() => setReport(c)} onBlock={() => block(c)}>
@@ -120,7 +120,7 @@ export default function Buddies() {
             {data.buddies.length === 0 ? (
               <Empty title={tx('No buddies yet', 'ยังไม่มีบัดดี้')} body={tx("When someone accepts your request — or you both ask each other — you'll see them here.", 'เมื่อมีคนตอบรับคำขอของคุณ หรือต่างฝ่ายต่างขอกัน จะแสดงที่นี่')} />
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {data.buddies.map(({ match, card }) => (
                   <PersonTile key={card!.id} c={card!} note={match.activity ? tx(`Connected through ${match.activity.title}`, `เชื่อมต่อผ่าน ${match.activity.title}`) : tx('General buddy', 'บัดดี้ทั่วไป')}
                     onReport={() => setReport(card!)} onBlock={() => block(card!)}>

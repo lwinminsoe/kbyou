@@ -55,7 +55,7 @@ const KEYWORDS: [RegExp, Photo][] = [
   [/coffee|café|cafe|กาแฟ/i, PHOTOS.cafe],
   [/study|exam|midterm|ติว/i, PHOTOS.study],
   [/food|street|อาหาร/i, PHOTOS.nightmarket],
-  [/zine|paint|draw|art|workshop/i, PHOTOS.painting],
+  [/zine|paint|draw|\bart(s|ist)?\b|workshop/i, PHOTOS.painting], // whole word: "Mario Kart" is not art
   [/clean|volunteer|จิตอาสา/i, PHOTOS.volunteers],
   [/photo|selfie|walk/i, PHOTOS.selfie],
   [/game|mario|board/i, PHOTOS.gaming],

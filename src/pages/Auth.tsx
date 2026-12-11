@@ -9,6 +9,7 @@ import { SESSION_ENDED_KEY, useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import type { MemberType } from '../lib/domain'
 import { errorMessage, supabase } from '../lib/supabase'
+import { rovingKeyDown } from '../lib/a11y'
 
 
 export default function AuthPage() {
@@ -17,7 +18,7 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/app'
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
+  const [mode, setMode] = useState<'signin' | 'signup'>(() => (new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'signin'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -60,7 +61,7 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel: real campus-life photography with the promise set on it */}
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col">
         <PhotoImg photo={PHOTOS.cafe} sizes="50vw" eager className="absolute inset-0 bg-ink" />
@@ -100,9 +101,9 @@ export default function AuthPage() {
                 <h1 className="text-[2.5rem] leading-tight font-extrabold">{mode === 'signin' ? tx('Welcome back', 'ยินดีต้อนรับกลับมา') : tx('Join KBYOU', 'เข้าร่วม KBYOU')}</h1>
                 <p className="mt-2 text-ink-2">{mode === 'signin' ? tx('Sign in to see what is happening around campus.', 'เข้าสู่ระบบเพื่อดูว่ามีอะไรเกิดขึ้นในมหาวิทยาลัย') : tx('For KBU students, teachers and staff.', 'สำหรับนักศึกษา อาจารย์ และบุคลากร ม.เกษมบัณฑิต')}</p>
 
-                <div role="tablist" aria-label={tx('Account', 'บัญชี')} className="mt-8 flex rounded-full border-[1.5px] border-line bg-paper p-1">
+                <div role="tablist" aria-label={tx('Account', 'บัญชี')} onKeyDown={rovingKeyDown} className="mt-8 flex rounded-full border-[1.5px] border-line bg-paper p-1">
                   {(['signin', 'signup'] as const).map((m) => (
-                    <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => { setMode(m); setError(null) }}
+                    <button key={m} role="tab" type="button" aria-selected={mode === m} tabIndex={mode === m ? 0 : -1} onClick={() => { setMode(m); setError(null) }}
                       className="relative min-h-10 flex-1 rounded-full text-[15px] font-semibold">
                       {mode === m && <motion.span layoutId="auth-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
                       <span className={`relative ${mode === m ? 'text-paper' : 'text-ink-2'}`}>{m === 'signin' ? tx('Sign in', 'เข้าสู่ระบบ') : tx('Create account', 'สร้างบัญชี')}</span>

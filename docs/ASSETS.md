@@ -10,7 +10,7 @@
 | Colour palette (orange `#F45C19`, ink, ivory, peach) | Team design proposal | Not official KBU brand codes | Whole UI |
 | KBU club names and venues | https://oia.kbu.ac.th/clubs-activities/ — Office of International Affairs, Kasem Bundit University, retrieved 2026-12-11 | Factual names, attributed in app footer, activity detail and seed | Club list, demo venues |
 
-Photos are hotlinked from Unsplash's CDN (`images.unsplash.com`, free photos only — Unsplash+ uses `plus.unsplash.com` and is not used) with size/format parameters; nothing is bundled. They are illustrative and never presented as KBU students. No avatars of real people. All demo people/activities are synthetic and labelled.
+Photos are **self-hosted**: optimized WebP copies (600 px and 1400 px) in `public/photos/<key>-<width>.webp`, served with the app — no request goes to Unsplash at runtime (verified by a browser test that blocks `unsplash.com`). Free Unsplash photos only (Unsplash+ is not used). They are illustrative and never presented as KBU students. While loading, a warm placeholder shows; if a file fails, a branded half-sun fallback replaces it (browser-tested). Title keywords pick a relevant photo (`src/lib/photos.ts`, unit-tested); per-photo focal points keep faces/action in frame.
 User-uploaded avatars/covers are the uploader's responsibility (upload UI says "if you have rights to use it").
 
 ## Photo credits (Unsplash License)

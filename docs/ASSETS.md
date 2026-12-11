@@ -5,12 +5,12 @@
 | Bricolage Grotesque (variable) | Fontsource `@fontsource-variable/bricolage-grotesque` (Mathieu Triay) | SIL OFL 1.1 | Display type |
 | Anuphan (variable) | Fontsource `@fontsource-variable/anuphan` (Cadson Demak) | SIL OFL 1.1 | UI type, Thai + Latin |
 | Lucide icons | `lucide-react` | ISC | All icons (single set, one stroke weight) |
-| Activity photos (default covers, landing, auth, buddies) | Unsplash — see table below | [Unsplash License](https://unsplash.com/license): free use, no permission needed; not sold unaltered or used to build a competing photo service | Illustrative only — not KBU students |
+| Activity photos (default covers, landing, auth, buddies) | Unsplash, see table below | [Unsplash License](https://unsplash.com/license): free use, no permission needed; not sold unaltered or used to build a competing photo service | Illustrative only, not KBU students |
 | KBYOU mark (two half-suns) | Original SVG (`SunMark`, `public/favicon.svg`) | Team-owned | Logo, hero, buddy-connection motion |
 | Colour palette (orange `#F45C19`, ink, ivory, peach) | Team design proposal | Not official KBU brand codes | Whole UI |
-| KBU club names and venues | https://oia.kbu.ac.th/clubs-activities/ — Office of International Affairs, Kasem Bundit University, retrieved 2026-12-11 | Factual names, attributed in app footer, activity detail and seed | Club list, demo venues |
+| KBU club names and venues | https://oia.kbu.ac.th/clubs-activities/, Office of International Affairs, Kasem Bundit University, retrieved 2026-12-11 | Factual names, attributed in app footer, activity detail and seed | Club list, demo venues |
 
-Photos are **self-hosted**: optimized WebP copies (600 px and 1400 px) in `public/photos/<key>-<width>.webp`, served with the app — no request goes to Unsplash at runtime (verified by a browser test that blocks `unsplash.com`). Free Unsplash photos only (Unsplash+ is not used). They are illustrative and never presented as KBU students. While loading, a warm placeholder shows; if a file fails, a branded half-sun fallback replaces it (browser-tested). Title keywords pick a relevant photo (`src/lib/photos.ts`, unit-tested); per-photo focal points keep faces/action in frame.
+Photos are **self-hosted**: optimized WebP copies (600 px and 1400 px) in `public/photos/<key>-<width>.webp`, served with the app, no request goes to Unsplash at runtime (verified by a browser test that blocks `unsplash.com`). Free Unsplash photos only (Unsplash+ is not used). They are illustrative and never presented as KBU students. While loading, a warm placeholder shows; if a file fails, a branded half-sun fallback replaces it (browser-tested). Title keywords pick a relevant photo (`src/lib/photos.ts`, unit-tested); per-photo focal points keep faces/action in frame.
 User-uploaded avatars/covers are the uploader's responsibility (upload UI says "if you have rights to use it").
 
 ## Photo credits (Unsplash License)

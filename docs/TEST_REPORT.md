@@ -1,4 +1,4 @@
-# Test report — final-candidate-1 (2026-12-11)
+# Test report: final-candidate-1 (2026-12-11)
 
 Produced by `npm run release:check` on the committed code: every browser phase starts from a fresh
 `npx supabase db reset` + `npm run demo:credentials` on the **local, disposable** database (the script refuses to run if
@@ -13,12 +13,12 @@ Desktop 1440×900; mobile Pixel 7 390×844 (touch, mobile UA); responsive sweep 
 | Dev-only auth hook absent from bundle | **pass** (0 files) |
 | Unit (recommendation signals, photo selection) | **7/7** |
 | DB integration + RLS denial (real API, throwaway users) | **35/35** |
-| Browser — desktop suites (screens, moderator, attachments, keyboard, two-account approval + live chat, reduced motion, axe, photos offline/fallback, session recovery, responsive) | **20/20 (7.4 min)** |
-| Browser — smoke journeys, desktop (sign-in, registration + approval, group chat + report, moderation hide, buddy matching) | **5/5** |
-| Browser — mobile suites (screens, Group Info modal + focus trap, sticky join, axe WCAG 2.2 AA incl. target size) | **8/8** |
-| Browser — smoke journeys, mobile | **5/5** |
+| Browser, desktop suites (screens, moderator, attachments, keyboard, two-account approval + live chat, reduced motion, axe, photos offline/fallback, session recovery, responsive) | **20/20 (7.4 min)** |
+| Browser, smoke journeys, desktop (sign-in, registration + approval, group chat + report, moderation hide, buddy matching) | **5/5** |
+| Browser, mobile suites (screens, Group Info modal + focus trap, sticky join, axe WCAG 2.2 AA incl. target size) | **8/8** |
+| Browser, smoke journeys, mobile | **5/5** |
 
-Accessibility: axe WCAG 2.1 AA on 11 desktop screens and WCAG 2.2 AA (incl. target size) on 13 mobile screens — 0 serious/critical.
+Accessibility: axe WCAG 2.1 AA on 11 desktop screens and WCAG 2.2 AA (incl. target size) on 13 mobile screens, 0 serious/critical.
 
 ## Regression tests added for this candidate
 
@@ -26,7 +26,7 @@ Accessibility: axe WCAG 2.1 AA on 11 desktop screens and WCAG 2.2 AA (incl. targ
 |---|---|---|
 | #13 Moderators could read every private chat file | Only files of reported messages; only chat members can report a message (migration 6) | `release #13` (DB), smoke moderation |
 | Codex: report control hover-only on touch, 12 px | Always visible, 28 px, named with sender | smoke group chat (mobile), mobile axe target-size |
-| Codex: Group Info focus not trapped on phones | Modal dialog on phones, chat inert, Tab trapped, Esc restores focus (focus restore was broken while inert — fixed) | `mobile.spec` Group Info |
+| Codex: Group Info focus not trapped on phones | Modal dialog on phones, chat inert, Tab trapped, Esc restores focus (focus restore was broken while inert, fixed) | `mobile.spec` Group Info |
 | Codex: date filter clipped at 320 px; moderator nav overflow at 768 px | Compact date control; tablet header uses named icon buttons | `responsive.spec` (320 px, moderator, Thai, sign-up) |
 | Joined activity scrolled sideways on phones | Explicit single grid column on all responsive grids | smoke registration overflow assertion, `responsive.spec` |
 | Codex: Explore filters below the fold / moved while typing / duplicates | Filters first; editorial block above grid; grid excludes featured items | `responsive.spec`, screens |
@@ -38,7 +38,7 @@ Accessibility: axe WCAG 2.1 AA on 11 desktop screens and WCAG 2.2 AA (incl. targ
 | Buddies banner / sign-in photo panel pushed content off screen | Positioned photo backgrounds respected | screens |
 | DB tests left "Plain event" on Explore | Cleanup cancels every test user's activities | `test:db` |
 
-Earlier findings (P0-1…P0-7, release #10–#12) keep their regression tests in `test:db`, `session.spec`, `mobile.spec`.
+Earlier findings (P0-1…P0-7, release #10-#12) keep their regression tests in `test:db`, `session.spec`, `mobile.spec`.
 
 ## Not verified
 - Real phones, Safari/iOS, screen readers (NVDA/VoiceOver).

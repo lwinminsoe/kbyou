@@ -30,27 +30,27 @@ auth.users ─1:1─ profiles ─1:1─ private_identity (student_id)      ─1:
 
 | Table | SELECT | INSERT | UPDATE | DELETE | Writes otherwise via |
 |---|---|---|---|---|---|
-| profiles | all | — (trigger) | own (guard keeps id/is_demo) | — | |
-| private_identity | own | — (trigger) | own | — | `mod_reveal_student_id` (audited) |
-| user_roles | own / moderators | — | — | — | DB admin only |
-| comfort_prefs | own | — (trigger) | own | — | |
-| clubs | all | — | — | — | DB admin |
-| organizers | all | own (verified forced false) | own (verified fields locked) | — | `mod_set_organizer_verified`, `request_organizer_verification` |
-| activities | not hidden, or own, or moderator | own (guard: future start, 5/24h, counters/approval/hidden reset) | own (guard: privileged columns locked, capacity ≥ approved) | — | `cancel_activity`, `mod_*` |
-| activity_join_requests | requester, organizer, moderator | — | — | — | `request_to_join`, `respond_join_request`, `leave_activity`, `remove_participant` |
-| participations | self, fellow members, moderator | — | — | — | same as above |
-| buddy_requests | sender/recipient | — | — | — | `send_buddy_request`, `respond_buddy_request`, `cancel_buddy_request` |
-| buddy_matches | either party | — | — | — | same; `remove_buddy` |
-| chat_groups / chat_members | members | — | — | — | created by `after_activity_insert`, approval, removal |
-| messages | members (hidden only to moderators) | member, as self, no attachment flag, rate-limited 30/min, not cancelled | — | — | `send_attachment`, `mod_hide_message` |
-| message_attachments | members | — | — | — | `send_attachment` (verifies object exists, path = group/sender) |
-| notifications | own | — | — | — | `_notify` (internal), `mark_notifications_read` |
-| reports | reporter / moderators | own (10/24h, status forced open) | — | — | `mod_resolve_report` |
-| blocks | blocker | own | — | own | trigger ends pending requests + match |
-| moderation_audit | moderators | — | — | — | every `mod_*` RPC |
+| profiles | all |, (trigger) | own (guard keeps id/is_demo) | n/a | |
+| private_identity | own |, (trigger) | own | n/a | `mod_reveal_student_id` (audited) |
+| user_roles | own / moderators | n/a | n/a | n/a | DB admin only |
+| comfort_prefs | own |, (trigger) | own | n/a | |
+| clubs | all | n/a | n/a | n/a | DB admin |
+| organizers | all | own (verified forced false) | own (verified fields locked) | n/a | `mod_set_organizer_verified`, `request_organizer_verification` |
+| activities | not hidden, or own, or moderator | own (guard: future start, 5/24h, counters/approval/hidden reset) | own (guard: privileged columns locked, capacity ≥ approved) | n/a | `cancel_activity`, `mod_*` |
+| activity_join_requests | requester, organizer, moderator | n/a | n/a | n/a | `request_to_join`, `respond_join_request`, `leave_activity`, `remove_participant` |
+| participations | self, fellow members, moderator | n/a | n/a | n/a | same as above |
+| buddy_requests | sender/recipient | n/a | n/a | n/a | `send_buddy_request`, `respond_buddy_request`, `cancel_buddy_request` |
+| buddy_matches | either party | n/a | n/a | n/a | same; `remove_buddy` |
+| chat_groups / chat_members | members | n/a | n/a | n/a | created by `after_activity_insert`, approval, removal |
+| messages | members (hidden only to moderators) | member, as self, no attachment flag, rate-limited 30/min, not cancelled | n/a | n/a | `send_attachment`, `mod_hide_message` |
+| message_attachments | members | n/a | n/a | n/a | `send_attachment` (verifies object exists, path = group/sender) |
+| notifications | own | n/a | n/a | n/a | `_notify` (internal), `mark_notifications_read` |
+| reports | reporter / moderators | own (10/24h, status forced open) | n/a | n/a | `mod_resolve_report` |
+| blocks | blocker | own | n/a | own | trigger ends pending requests + match |
+| moderation_audit | moderators | n/a | n/a | n/a | every `mod_*` RPC |
 
 Storage: `avatars` and `covers` are **public buckets**: anyone who has an object URL can download it, **without signing in**. The app only shows them to signed-in users, but the files themselves are not access-controlled. Object paths are `<uploader uid>/<random uuid>.<ext>`, so a URL reveals the uploader's user id (not their name or student ID). Writes are limited to the uploader's own folder; JPEG/PNG/WebP ≤ 3 MB (avatars) / 5 MB (covers). Don't upload anything you would not put on a public notice board.
-`chat-attachments` **private**; read only through `can_read_attachment(path)` (member of the group AND message not hidden, or a moderator **only when that message has been reported** — migration 6; moderators cannot browse private chat files otherwise). A message can be reported only by a member of that chat; upload only for chat members under `<group>/<uid>/…`;
+`chat-attachments` **private**; read only through `can_read_attachment(path)` (member of the group AND message not hidden, or a moderator **only when that message has been reported**: migration 6; moderators cannot browse private chat files otherwise). A message can be reported only by a member of that chat; upload only for chat members under `<group>/<uid>/…`;
 allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB. The app requests **5-minute** signed URLs on each render. Limitation: a signed URL already issued cannot be revoked, so after a message is hidden or a member is removed, a link they already hold keeps working for at most 5 minutes.
 
 ## Invariants worth attacking
@@ -79,4 +79,4 @@ allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB. The app requests **5-min
 
 ## Evidence
 
-`docs/TEST_REPORT.md` — current results (DB integration incl. one regression test per review finding, browser suites, unit, axe).
+`docs/TEST_REPORT.md`: current results (DB integration incl. one regression test per review finding, browser suites, unit, axe).

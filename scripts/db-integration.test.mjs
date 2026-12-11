@@ -174,6 +174,20 @@ await test('roles: users cannot grant themselves moderator', async () => {
   assert.ok(e2)
 })
 
+await test('privacy: people_cards does not reveal overlaps with a non-discoverable stranger', async () => {
+  const { data, error } = await people[0].c.rpc('people_cards', { p_ids: [outsider.id] })
+  assert.ifError(error)
+  assert.equal(data.length, 0)
+})
+
+await test('identity: sign-up metadata cannot mark an account as demo', async () => {
+  const c = createClient(URL_, KEY, { auth: { persistSession: false } })
+  const { data, error } = await c.auth.signUp({ email: `test-${run}-fake-demo@kbyou.test`, password: 'test-password-123', options: { data: { display_name: 'Fake', is_demo: true } } })
+  assert.ifError(error)
+  const p = await c.from('profiles').select('is_demo').eq('id', data.user.id).single()
+  assert.equal(p.data.is_demo, false)
+})
+
 await test('buddies: mutual requests create exactly one connection', async () => {
   const [a, b] = [people[3], people[4]]
   const r1 = await a.c.rpc('send_buddy_request', { p_to: b.id })

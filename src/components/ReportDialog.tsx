@@ -40,7 +40,7 @@ export function ReportDialog({ open, onClose, targetType, targetId, label }: {
       <div className="flex flex-col gap-4">
         <p className="text-sm text-ink-2">{tx('Reports go to KBYOU moderators only. The person you report is not told who reported them.', 'รายงานจะส่งถึงผู้ดูแล KBYOU เท่านั้น ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นผู้รายงาน')}</p>
         <Field label={tx('What is wrong?', 'เกิดอะไรขึ้น?')} htmlFor="reason">
-          <Select id="reason" value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>
+          <Select id="reason" autoFocus value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>
             {REASONS.map(([v, l, lt]) => <option key={v} value={v}>{tx(l, lt)}</option>)}
           </Select>
         </Field>

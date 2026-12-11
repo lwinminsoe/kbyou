@@ -48,6 +48,8 @@
     font-variation-settings: "opsz" 48;
   }
   input, textarea, select { caret-color: var(--color-violet); }
+  /* Thai stacks vowels and tone marks above and below the line: never use tight display leading. */
+  :lang(th) h1, :lang(th) h2, :lang(th) h3 { line-height: 1.25 !important; letter-spacing: 0; }
   :focus-visible {
     outline: 2.5px solid var(--color-violet);
     outline-offset: 2px;

@@ -1,41 +1,58 @@
-# Test report — 2026-12-11
+# Test report — Phase 02 (2026-12-11)
 
-Environment: local Supabase (Docker, Postgres 17), Vite dev server, Chrome desktop. Commit: see `git log`.
+Environment: local Supabase (Docker), Vite dev server, **isolated Playwright Chromium** (fresh throwaway profile per run;
+no personal browser profile or saved credentials). Viewports: desktop 1440×900, mobile Pixel 7 390×844.
 
-## Automated
+## Results
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit (recommendation signals/scoring) | `npm test` | **5/5 pass** |
-| DB integration (real API + RLS, throwaway users) | `npm run test:db` | **21/21 pass** |
-| Type-check + production build | `npm run build` | **pass** (main chunk 632 kB / 194 kB gzip — size warning) |
+| Unit (recommendation signals) | `npm test` | **5/5 pass** |
+| DB integration (real API + RLS) | `npm run test:db` | **23/23 pass** |
+| Browser behaviour (desktop) | `npx playwright test e2e/flows.spec.ts` | **8/8 pass** |
+| Screens, desktop + mobile | `npx playwright test e2e/screens.spec.ts` | **10/10 pass** (34 screenshots) |
+| Accessibility (axe, WCAG 2.1 A/AA) | in flows suite | **0 serious/critical** on 11 screens |
+| Production build | `npm run build` | pass (main chunk 639 kB / 196 kB gzip — size warning) |
 
-Integration coverage: wrong-password rejection; anon denied; create + chat-group creation; past start rejected;
-self-granted university approval / counters stripped; impersonated organizer rejected; duplicate join rejected;
-direct `participations` insert rejected; non-organizer approval rejected; **5 concurrent approvals on capacity 2 →
-exactly 2**; approved member reads/posts chat, pending requester and outsider cannot; spoofed sender rejected;
-leaving revokes chat access and frees a place; student ID owner-only; prefs private; self-assigned moderator
-rejected and moderator RPC denied; mutual buddy requests → exactly one match; blocking removes match and blocks
-new requests; notifications delivered and private; cancellation makes chat read-only. Test cleans up its activities.
+Run order used: `npx supabase db reset` → `npm run demo:credentials` → `npx playwright test` → `npm run test:db`.
 
-## Manual (browser)
+### DB integration coverage
+Wrong password rejected · anon denied · create + chat group · past start rejected · self-approval/counters stripped ·
+impersonated organizer rejected · duplicate join rejected · direct participation insert rejected · non-organizer
+approval rejected · **5 concurrent approvals on capacity 2 → exactly 2** · chat readable/postable only by approved
+members · spoofed sender rejected · leaving revokes chat + frees place · student ID owner-only · prefs private ·
+`people_cards` hides non-discoverable strangers · sign-up metadata cannot set `is_demo` · self-assigned moderator and
+moderator RPC denied · mutual requests → one match · block removes match and prevents requests · notifications private ·
+cancellation makes chat read-only.
 
-| Flow | Result |
+### Browser coverage
+- **Moderator**: non-moderator redirected; resolve report; set university approval (organizer notified); verify organizer;
+  student-ID lookup refused without reason, shown with reason; all three actions appear in the audit log.
+- **Attachments**: image upload appears via signed URL (`/object/sign/…?token=`); the same object is **not** reachable at
+  the public URL; `.txt` rejected with message; attachment persists after reload; non-member sees no group and no files.
+- **Keyboard**: skip link → main; visible focus outline; chips toggle with Space; join dialog opens with Enter, focus
+  goes to the message field, Tab stays inside, Esc closes and returns focus to the trigger; full request → organizer
+  approval → "You're in" without a mouse.
+- **Reduced motion**: `prefers-reduced-motion` honoured; transitions ≈ 0; buddy moment renders in place with no travel.
+- **Thai**: Explore and Activity detail fully in Thai (desktop + mobile).
+
+## Defects found in Phase 02 and fixed
+| Defect | Fix |
 |---|---|
-| Demo sign-in (Mali) → Explore with real data and explainable signals | Pass |
-| New account sign-up → 4-step onboarding → personalized Explore | Pass |
-| Organizer approves request → request leaves queue, member appears, places decrement, toast after DB confirm | Pass |
-| Group chat: history, send, realtime "Live" status, Thai text rendering | Pass |
-| Buddy request accept → BondMoment overlap animation with shared interests | Pass |
-| Mobile 390px Explore (iframe harness) — bottom nav, filters, cards | Pass after fixes |
+| Dialogs put initial focus on Close, so typed text was lost (keyboard users) | Dialog focuses first field after `showModal()` |
+| `<dl>` facts nested `dt/dd` too deep (axe serious) | Flattened markup |
+| Primary action buried below description on phones | Sticky mobile action bar on Activity detail |
+| Thai headings clipped by tight display leading | `:lang(th)` heading line-height 1.25 |
+| Selected check invisible on dark interest tile | Paper badge with ink border |
+| Demo notifications empty | Seeded notifications matching seeded actions |
+| `people_cards` could reveal overlaps for any user id | Migration 3 restricts to discoverable/connected/opted-in |
+| Sign-up metadata could flag an account as demo | Migration 3: `is_demo` never from client |
+| Shared demo password | Unique per-account passwords; plaintext only in git-ignored file |
 
-Bugs found and fixed during QA: filter bar squeezed search (layout), orphan "Picked for you" card, test data leaking
-into Explore (test now cleans up), UTC-anchored seed times (now Asia/Bangkok), moderator shown as buddy suggestion,
-"1 activity/activities" plural, mobile sticky filter too tall.
+## Not verified
+- Real phone hardware and Safari/iOS (only Chromium emulation).
+- Screen-reader walkthrough (NVDA/VoiceOver).
+- Hosted Supabase + Vercel (awaiting Director setup).
+- Chat realtime between two simultaneous browsers was observed in Phase 01; not automated.
 
-## Not yet verified
-- Keyboard-only walk-through of every page; screen-reader pass.
-- Reduced-motion visual check (implemented via `MotionConfig reducedMotion="user"` + CSS media query).
-- Chat attachments upload in the browser (RPC + storage policies implemented; not exercised in UI yet).
-- Moderator dashboard in the browser.
-- Hosted Supabase / Vercel (not authorized yet).
+Screenshots: `docs/screenshots/{desktop|mobile}-NN-*.png` (+ `desktop-18-buddy-moment-reduced-motion.png`).

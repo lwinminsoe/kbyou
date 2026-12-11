@@ -135,7 +135,7 @@ export function InterestFields({ d, set }: Props) {
               </motion.span>
               <span className="font-display text-[17px] leading-tight font-bold">{t(`cat.${c.id}`)}</span>
               {on && (
-                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2.5 right-2.5 flex size-6 items-center justify-center rounded-full bg-ink text-lime">
+                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2.5 right-2.5 flex size-6 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink">
                   <Check className="size-3.5" strokeWidth={3} aria-hidden />
                 </motion.span>
               )}

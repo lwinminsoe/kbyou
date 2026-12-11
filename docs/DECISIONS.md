@@ -25,3 +25,12 @@ Verified installed and used: none of the named Studio skills are installed as Cl
 Their read-only adapted notes in the AI Product Studio knowledge folder (frontend-design, impeccable, ui-ux-pro-max,
 ponytail, ai-slop-cleaner, gsap, OPERATING_PLAYBOOK, CREATIVE_MOTION) were read and applied as principles.
 No Studio code was copied and Studio was not modified or launched.
+
+## Phase 02
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| D16 | Per-account random demo passwords; only bcrypt hashes leave the machine (`demo-passwords.local.sql`) | Director: no shared password; never expose credentials | — |
+| D17 | Inline `tx(en, th)` bilingual copy | Fastest complete Thai coverage with EN/TH side by side for reviewers | Strings need external translators (move to JSON catalogs) |
+| D18 | Playwright headless Chromium with fresh profile for all browser QA | Director: isolated profile, no access to personal credentials | — |
+| D19 | Vercel Hobby with "All Deployments" protection + one Shareable Link; no Password Protection | Free-tier only; docs verified 2026-12-11 | Team upgrades to Pro |
+| D20 | `people_cards` restricted to discoverable / connected / opted-in people | Closed a preference-probing gap found in review | — |

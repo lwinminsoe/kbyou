@@ -97,7 +97,7 @@ export default function ActivityDetail() {
   }
 
   return (
-    <article>
+    <article className="pb-24 lg:pb-0">
       <button type="button" onClick={() => navigate(-1)} className="mb-5 inline-flex min-h-10 items-center gap-1.5 rounded-full pr-3 text-sm font-semibold text-ink-2 hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden />{t('common.back')}
       </button>
@@ -257,6 +257,19 @@ export default function ActivityDetail() {
         </aside>
       </div>
 
+      {/* Phones: keep the primary action reachable without scrolling past the description */}
+      {(canRequest || (inGroup && chatId)) && (
+        <div className="fixed inset-x-0 bottom-16 z-20 border-t border-line bg-paper/96 px-4 py-3 backdrop-blur-sm lg:hidden">
+          {canRequest ? (
+            <Button size="lg" className="w-full" onClick={() => setJoinOpen(true)}>{t('act.requestJoin')}</Button>
+          ) : (
+            <Link to={`/app/chats/${chatId}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-lime font-semibold text-ink">
+              <MessagesSquare className="size-4" aria-hidden />{t('act.openChat')}
+            </Link>
+          )}
+        </div>
+      )}
+
       <JoinDialog open={joinOpen} onClose={() => setJoinOpen(false)} activityId={a.id} title={a.title}
         onDone={() => { setJoinOpen(false); setJustSent(true); reload(true) }} />
       <CancelDialog open={cancelOpen} onClose={() => setCancelOpen(false)} activityId={a.id} onDone={() => { setCancelOpen(false); reload(true) }} />
@@ -270,9 +283,9 @@ type PersonRow = { id: string; display_name: string; avatar_path: string | null;
 
 function Fact({ icon: Icon, label, children }: { icon: typeof Clock; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3">
-      <Icon className="mt-0.5 size-5 shrink-0 text-violet" aria-hidden />
-      <div><dt className="text-[13px] font-semibold text-ink-3">{label}</dt><dd className="text-[15px]">{children}</dd></div>
+    <div className="relative pl-8">
+      <dt className="text-[13px] font-semibold text-ink-3"><Icon className="absolute top-0.5 left-0 size-5 text-violet" aria-hidden />{label}</dt>
+      <dd className="text-[15px]">{children}</dd>
     </div>
   )
 }
@@ -335,7 +348,7 @@ function JoinDialog({ open, onClose, activityId, title, onDone }: { open: boolea
     <Dialog open={open} onClose={onClose} title={tx(`Ask to join ${title}`, `ขอเข้าร่วม ${title}`)}>
       <div className="flex flex-col gap-4">
         <Field label={tx('Say hi to the organizer (optional)', 'ทักทายผู้จัด (ไม่บังคับ)')} htmlFor="join-msg" hint={tx("A line about you helps — e.g. your level, or that you're coming alone.", 'เล่าเกี่ยวกับตัวคุณสักนิด เช่น ระดับฝีมือ หรือบอกว่ามาคนเดียว')}>
-          <Textarea id="join-msg" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={280} />
+          <Textarea id="join-msg" autoFocus value={message} onChange={(e) => setMessage(e.target.value)} maxLength={280} />
         </Field>
         <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line p-3 has-checked:border-violet has-checked:bg-violet-soft/50">
           <input type="checkbox" checked={buddy} onChange={(e) => setBuddy(e.target.checked)} className="mt-1 size-4 accent-violet" />
@@ -362,7 +375,7 @@ function CancelDialog({ open, onClose, activityId, onDone }: { open: boolean; on
       <div className="flex flex-col gap-4">
         <p className="text-ink-2">{tx('Everyone who joined or asked to join will be notified. The group chat becomes read-only. This cannot be undone.', 'ทุกคนที่เข้าร่วมหรือขอเข้าร่วมจะได้รับแจ้ง แชทกลุ่มจะอ่านได้อย่างเดียว และย้อนกลับไม่ได้')}</p>
         <Field label={tx('Reason (shared with participants)', 'เหตุผล (แจ้งให้ผู้เข้าร่วมทราบ)')} htmlFor="cancel-reason">
-          <Textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={280} />
+          <Textarea id="cancel-reason" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} maxLength={280} />
         </Field>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>{tx('Keep it', 'ไม่ยกเลิก')}</Button>

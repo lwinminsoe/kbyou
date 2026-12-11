@@ -36,7 +36,9 @@ begin
   end loop;
 end $$;
 
--- Profiles (rows were created by the auth trigger).
+-- Profiles (rows were created by the auth trigger). Demo flag is set here, never from sign-up metadata.
+update public.profiles set is_demo = true where id::text like '11111111-1111-4111-8111-%';
+
 update public.profiles p set
   faculty = v.faculty, major = v.major, academic_year = v.yr, bio = v.bio, onboarded = true
 from (values
@@ -221,3 +223,13 @@ select g.id, m.sender, m.body, now() - m.ago
 insert into public.reports (reporter_id, target_type, target_id, reason, details) values
   ('11111111-1111-4111-8111-000000000008', 'activity', '22222222-2222-4222-8222-000000000005', 'other',
    'Demo report: is the 150 THB budget mentioned clearly enough? (Synthetic report for testing the moderator queue.)');
+
+-- Notifications that the seeded actions above would have produced (seed writes bypass the RPCs).
+insert into public.notifications (user_id, type, actor_id, activity_id, data, created_at) values
+  ('11111111-1111-4111-8111-000000000001', 'join_request_received', '11111111-1111-4111-8111-000000000007', '22222222-2222-4222-8222-000000000003', '{"title":"Open jam night"}', now() - interval '40 minutes'),
+  ('11111111-1111-4111-8111-000000000001', 'join_request_received', '11111111-1111-4111-8111-000000000004', '22222222-2222-4222-8222-000000000003', '{"title":"Open jam night"}', now() - interval '25 minutes'),
+  ('11111111-1111-4111-8111-000000000001', 'buddy_request_received', '11111111-1111-4111-8111-000000000007', null, '{}', now() - interval '15 minutes'),
+  ('11111111-1111-4111-8111-000000000001', 'join_request_approved', '11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000002', '{"title":"Thai–English coffee exchange"}', now() - interval '3 hours'),
+  ('11111111-1111-4111-8111-000000000008', 'join_request_received', '11111111-1111-4111-8111-000000000002', '22222222-2222-4222-8222-000000000005', '{"title":"Street food walk after class"}', now() - interval '1 hour'),
+  ('11111111-1111-4111-8111-000000000002', 'join_request_approved', '11111111-1111-4111-8111-000000000004', '22222222-2222-4222-8222-000000000004', '{"title":"Board games & Mario Kart"}', now() - interval '2 hours'),
+  ('11111111-1111-4111-8111-000000000008', 'university_approval_changed', '11111111-1111-4111-8111-000000000006', '22222222-2222-4222-8222-000000000009', '{"title":"Welcome mixer for new international students","status":"pending"}', now() - interval '5 hours');

@@ -5,10 +5,36 @@
 | Bricolage Grotesque (variable) | Fontsource `@fontsource-variable/bricolage-grotesque` (Mathieu Triay) | SIL OFL 1.1 | Display type |
 | Anuphan (variable) | Fontsource `@fontsource-variable/anuphan` (Cadson Demak) | SIL OFL 1.1 | UI type, Thai + Latin |
 | Lucide icons | `lucide-react` | ISC | All icons (single set, one stroke weight) |
-| Activity covers | Original, generated in code (`src/components/Cover.tsx`: category pattern + rising half-sun + icon) | Team-owned | Default covers |
+| Activity photos (default covers, landing, auth, buddies) | Unsplash — see table below | [Unsplash License](https://unsplash.com/license): free use, no permission needed; not sold unaltered or used to build a competing photo service | Illustrative only — not KBU students |
 | KBYOU mark (two half-suns) | Original SVG (`SunMark`, `public/favicon.svg`) | Team-owned | Logo, hero, buddy-connection motion |
 | Colour palette (orange `#F45C19`, ink, ivory, peach) | Team design proposal | Not official KBU brand codes | Whole UI |
 | KBU club names and venues | https://oia.kbu.ac.th/clubs-activities/ — Office of International Affairs, Kasem Bundit University, retrieved 2026-12-11 | Factual names, attributed in app footer, activity detail and seed | Club list, demo venues |
 
-No photographs are bundled. No avatars of real people. All demo people/activities are synthetic and labelled.
+Photos are hotlinked from Unsplash's CDN (`images.unsplash.com`, free photos only — Unsplash+ uses `plus.unsplash.com` and is not used) with size/format parameters; nothing is bundled. They are illustrative and never presented as KBU students. No avatars of real people. All demo people/activities are synthetic and labelled.
 User-uploaded avatars/covers are the uploader's responsibility (upload UI says "if you have rights to use it").
+
+## Photo credits (Unsplash License)
+
+| Key | Photographer | Unsplash page | Shows |
+|---|---|---|---|
+| badminton | Muktasim Azlan | https://unsplash.com/photos/rjWfNR_AC5g | Badminton player jumping for a smash on an indoor court |
+| basketball | Lukas Janßen | https://unsplash.com/photos/Y36pAJTt-CY | Friends playing street basketball on a blue court |
+| basketball2 | Tim Mossholder | https://unsplash.com/photos/8BDsISuooUQ | Pickup basketball game by the sea |
+| football | Attareza Naufal | https://unsplash.com/photos/ne_NY-kLJig | Young players in a futsal match on an outdoor court |
+| jam | Vitaly Gariev | https://unsplash.com/photos/FNyAbCkd6Tk | Friends on a rooftop playing guitar and singing |
+| guitar | Vitaly Gariev | https://unsplash.com/photos/iEFhO20U3u8 | Two friends learning guitar together |
+| selfie | Vitaly Gariev | https://unsplash.com/photos/kL58N0MRNY8 | Students taking a selfie in a lecture hall |
+| gaming | Vitaly Gariev | https://unsplash.com/photos/y2sYCmdgaPM | Two friends playing video games on a couch |
+| cafe | Vitaly Gariev | https://unsplash.com/photos/U3BnuvbkW14 | Friends laughing over coffee in a café |
+| talk | Vitaly Gariev | https://unsplash.com/photos/9ZNNeEUM7Q4 | Two people in conversation at an outdoor café table |
+| study | Mimi Thian | https://unsplash.com/photos/54uolC2jjm4 | Two students working together at a laptop |
+| study2 | Vitaly Gariev | https://unsplash.com/photos/QCNJ3xGnFR4 | Students sharing notes and phones in class |
+| painting | Júlia Assis | https://unsplash.com/photos/D9xb8dJYp5E | People painting together at an outdoor art class |
+| studio | Vitaly Gariev | https://unsplash.com/photos/blKU4JXultQ | People painting in a bright art studio |
+| volunteers | Vitaly Gariev | https://unsplash.com/photos/NGdaKKVt4w0 | Smiling volunteers holding bags after a clean-up |
+| cleanup | Vitaly Gariev | https://unsplash.com/photos/U20gjfPjtuI | Volunteers picking up litter in a park |
+| nightmarket | Streets of Food | https://unsplash.com/photos/tzpyIQ7tsHs | Busy night market with street food stalls |
+| streetfood | Vernon Raineil Cenzon | https://unsplash.com/photos/QAkqxrH6mvc | Street food being cooked at a market stall |
+| crowd | jason hu | https://unsplash.com/photos/JSdDBJQlFNg | A large group of students gathered outdoors |
+
+Checked visually before use (contact sheet in the isolated test browser); rejected one blurry image and near-duplicates.

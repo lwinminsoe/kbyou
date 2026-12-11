@@ -1,16 +1,10 @@
 import { Link } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Check } from 'lucide-react'
-import { Cover } from '../components/Cover'
-import { Badge, LangToggle, SunMark, Wordmark } from '../components/ui'
+import { LangToggle, SunMark, Wordmark } from '../components/ui'
+import { PHOTOS, photoSrc } from '../lib/photos'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
-
-const TICKETS = [
-  { id: 'l-1', cat: 'language_exchange' as const, title: ['Thai–English coffee exchange', 'จิบกาแฟ แลกภาษาไทย–อังกฤษ'], day: ['Fri 11', 'ศ. 11'], rot: -6, x: '2%', y: '4%' },
-  { id: 'l-2', cat: 'music' as const, title: ['Open jam night', 'คืนดนตรีแจม'], day: ['Mon 14', 'จ. 14'], rot: 5, x: '44%', y: '0%' },
-  { id: 'l-3', cat: 'sports' as const, title: ['Sunset badminton doubles', 'แบดมินตันคู่ยามเย็น'], day: ['Sat 12', 'ส. 12'], rot: -2, x: '22%', y: '34%' },
-]
 
 export default function Landing() {
   const { session } = useAuth()
@@ -56,8 +50,7 @@ export default function Landing() {
             </motion.h1>
             <motion.p initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15, ease }}
               className="mt-7 max-w-[36ch] text-[19px] leading-relaxed font-medium">
-              {tx('KBYOU — Keep Bonding With You. Find something to do at KBU, someone to go with, and a group that’s expecting you.',
-                'KBYOU — Keep Bonding With You หากิจกรรมทำใน ม.เกษมบัณฑิต หาเพื่อนไปด้วย และกลุ่มที่รอคุณอยู่')}
+              {tx('Discover activities. Meet your people. Make university life yours.', 'ค้นพบกิจกรรม เจอเพื่อนที่ใช่ ทำให้ชีวิตมหาวิทยาลัยเป็นของคุณ')}
             </motion.p>
             <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-9 flex flex-wrap items-center gap-4">
               <Link to={cta} className="group inline-flex min-h-14 items-center gap-2 rounded-full bg-ink px-7 text-lg font-semibold text-paper hover:bg-[#2c2622]">
@@ -67,33 +60,46 @@ export default function Landing() {
             </motion.div>
           </div>
 
-          {/* Two half-suns rise over the horizon and join; activity posters sit in front of them. */}
-          <div className="relative min-h-[380px] sm:min-h-[460px]" role="img" aria-label={tx('Example activities', 'ตัวอย่างกิจกรรม')}>
-            <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax meet" className="absolute inset-x-0 bottom-0 h-[82%] w-full" aria-hidden>
-              <motion.path d="M200 20 A180 180 0 0 0 20 200 L200 200 Z" fill="#FFDCC6"
-                initial={reduce ? false : { x: -46, y: 30 }} animate={{ x: -2, y: 0 }} transition={{ duration: 1.2, ease }} />
-              <motion.path d="M200 20 A180 180 0 0 1 380 200 L200 200 Z" fill="#181818"
-                initial={reduce ? false : { x: 46, y: 30 }} animate={{ x: 2, y: 0 }} transition={{ duration: 1.2, ease }} />
-            </svg>
-            {TICKETS.map((t, i) => (
-              <motion.div key={t.id} className="absolute w-[54%] max-w-[300px] overflow-hidden rounded-card bg-paper shadow-[0_24px_50px_-24px_rgb(24_24_24/0.55)]"
-                style={{ left: t.x, top: t.y }}
-                initial={reduce ? false : { opacity: 0, y: 50, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: t.rot }}
-                transition={{ delay: 0.5 + i * 0.12, duration: 0.9, ease }}>
-                <div className="aspect-[16/9]"><Cover id={t.id} category={t.cat} size="sm" /></div>
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
-                  <span className="truncate font-poster text-[17px] font-extrabold">{tx(t.title[0], t.title[1])}</span>
-                  <span className="shrink-0 text-[12px] font-bold text-brand-deep">{tx(t.day[0], t.day[1])}</span>
-                </div>
-              </motion.div>
-            ))}
-            <span className="absolute right-0 bottom-3 z-10"><Badge className="bg-paper text-ink-2">{tx('Example activities', 'ตัวอย่างกิจกรรม')}</Badge></span>
+          {/* Photography framed in brand shapes: an arch (the rising sun) and a circle meeting it. */}
+          <div className="relative min-h-[420px] sm:min-h-[520px]" aria-hidden>
+            <motion.div className="absolute bottom-0 left-[4%] h-[92%] w-[62%] overflow-hidden rounded-t-[999px] bg-ink"
+              initial={reduce ? false : { y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease }}>
+              <img src={photoSrc(PHOTOS.study, 900, 1200)} srcSet={`${photoSrc(PHOTOS.study, 600, 800)} 600w, ${photoSrc(PHOTOS.study, 900, 1200)} 900w`} sizes="(min-width:1024px) 30vw, 60vw"
+                alt="" className="h-full w-full object-cover" />
+            </motion.div>
+            <motion.div className="absolute right-[2%] bottom-[6%] aspect-square w-[46%] overflow-hidden rounded-full bg-ink ring-[10px] ring-brand"
+              initial={reduce ? false : { x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.2, ease }}>
+              <img src={photoSrc(PHOTOS.jam, 700, 700)} alt="" className="h-full w-full object-cover" />
+            </motion.div>
+            <motion.div className="absolute top-[8%] right-[6%] w-[34%] overflow-hidden rounded-[16px] bg-ink ring-[6px] ring-brand"
+              initial={reduce ? false : { y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.35, ease }}>
+              <img src={photoSrc(PHOTOS.badminton, 500, 360)} alt="" className="aspect-[4/3] h-full w-full object-cover" />
+            </motion.div>
           </div>
         </div>
         <div className="h-[3px] bg-ink" aria-hidden />
       </section>
 
       <main>
+        {/* Life at KBU, together — what people actually do */}
+        <section className="mx-auto max-w-7xl px-5 pt-20 md:px-8 lg:pt-28" aria-labelledby="strip-h">
+          <h2 id="strip-h" className="max-w-3xl text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.92] font-extrabold">{tx('Something for every kind of you.', 'มีกิจกรรมสำหรับคุณทุกแบบ')}</h2>
+          <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+            {[
+              [PHOTOS.badminton, tx('Sport after class', 'กีฬาหลังเลิกเรียน')],
+              [PHOTOS.talk, tx('Language exchange', 'แลกเปลี่ยนภาษา')],
+              [PHOTOS.painting, tx('Creative workshops', 'เวิร์กช็อปสร้างสรรค์')],
+              [PHOTOS.volunteers, tx('Volunteering', 'จิตอาสา')],
+            ].map(([ph, label], i) => (
+              <li key={i} className={i % 2 ? 'md:mt-12' : ''}>
+                <div className="aspect-[3/4] overflow-hidden rounded-[18px] bg-peach">
+                  <img src={photoSrc(ph as typeof PHOTOS.study, 600, 800)} alt={(ph as typeof PHOTOS.study).alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]" />
+                </div>
+                <p className="mt-3 font-poster text-[22px] leading-tight font-extrabold">{label as string}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-32">
           <h2 className="text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.92] font-extrabold">
             {tx('The activities exist. Going alone is the hard part.', 'กิจกรรมมีอยู่แล้ว ที่ยากคือการไปคนเดียว')}
@@ -140,7 +146,7 @@ export default function Landing() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-8 text-[13px] text-ink-3 md:px-8">
           <p>{tx('KBYOU by Team Projector X · KBU Hackathon 2026 · Theme: Life at KBU.', 'KBYOU โดยทีม Projector X · KBU Hackathon 2026 · หัวข้อ: Life at KBU')}</p>
-          <p>{tx('Club names and venues from the', 'ชื่อชมรมและสถานที่จาก')} <a className="underline" href="https://oia.kbu.ac.th/clubs-activities/" target="_blank" rel="noreferrer">{tx('Office of International Affairs, Kasem Bundit University', 'สำนักวิเทศสัมพันธ์ มหาวิทยาลัยเกษมบัณฑิต')}</a>. {tx('KBYOU is a student project, not an official KBU service; its colours are our own design, not official university brand codes. Demo people and activities are synthetic and labelled.', 'KBYOU เป็นโครงการของนักศึกษา ไม่ใช่บริการทางการของมหาวิทยาลัย สีเป็นการออกแบบของทีม ไม่ใช่รหัสสีทางการของมหาวิทยาลัย บุคคลและกิจกรรมตัวอย่างเป็นข้อมูลสมมติและมีป้ายกำกับ')}</p>
+          <p>{tx('Club names and venues from the', 'ชื่อชมรมและสถานที่จาก')} <a className="underline" href="https://oia.kbu.ac.th/clubs-activities/" target="_blank" rel="noreferrer">{tx('Office of International Affairs, Kasem Bundit University', 'สำนักวิเทศสัมพันธ์ มหาวิทยาลัยเกษมบัณฑิต')}</a>. {tx('KBYOU is a student project, not an official KBU service; its colours are our own design, not official university brand codes. Demo people and activities are synthetic and labelled. Photos: Unsplash (illustrative; not KBU students).', 'KBYOU เป็นโครงการของนักศึกษา ไม่ใช่บริการทางการของมหาวิทยาลัย สีเป็นการออกแบบของทีม ไม่ใช่รหัสสีทางการของมหาวิทยาลัย บุคคลและกิจกรรมตัวอย่างเป็นข้อมูลสมมติและมีป้ายกำกับ ภาพถ่ายจาก Unsplash (ใช้ประกอบ ไม่ใช่นักศึกษา ม.เกษมบัณฑิต)')}</p>
         </div>
       </footer>
     </div>

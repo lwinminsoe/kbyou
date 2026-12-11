@@ -201,10 +201,10 @@ export default function ActivityForm() {
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
           <p className="text-sm font-semibold">{tx('Cover', 'ภาพปก')}</p>
           <div className="aspect-[16/10] overflow-hidden rounded-card">
-            {category ? <Cover id={id ?? title + category} category={category} coverPath={coverPath} /> :
+            {category ? <Cover id={id ?? category} category={category} title={title} coverPath={coverPath} sizes="320px" /> :
               <div className="flex h-full items-center justify-center bg-sand p-6 text-center text-sm text-ink-3">{tx('Pick a category to see your cover', 'เลือกหมวดหมู่เพื่อดูภาพปก')}</div>}
           </div>
-          <p className="text-[13px] text-ink-3">{tx('Each category gets original cover art. Upload your own photo if you have rights to use it.', 'แต่ละหมวดหมู่มีภาพปกออกแบบเฉพาะ อัปโหลดรูปของคุณเองได้หากมีสิทธิ์ใช้งาน')}</p>
+          <p className="text-[13px] text-ink-3">{tx('We pick a photo that fits your activity. Upload your own if you have the rights to use it.', 'เราเลือกรูปที่เข้ากับกิจกรรมของคุณ หรืออัปโหลดรูปของคุณเองได้หากมีสิทธิ์ใช้งาน')}</p>
           <div className="flex gap-2">
             <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-brand-deep">
               <ImagePlus className="size-4" aria-hidden />{uploading ? tx('Uploading…', 'กำลังอัปโหลด…') : tx('Upload photo', 'อัปโหลดรูป')}

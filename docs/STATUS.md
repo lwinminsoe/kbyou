@@ -1,4 +1,4 @@
-# Status — release-candidate-1 (2026-12-11)
+# Status — creative-final (2026-12-11)
 
 ## Done
 - Orange "Orange Hour" visual identity across all screens (desktop + mobile), Thai and English.
@@ -7,6 +7,11 @@
 - Release #10–#12 fixed (hidden attachments, signed URL lifetime, mobile Group info).
 - Tag `release-candidate-1` on https://github.com/lwinminsoe/kbyou (private) — frozen for Codex QA.
 - Hosted project `ernenryalohgrehknqdn` verified reachable and empty; migrations not yet applied (needs Supabase CLI login by the Director).
+
+## Final creative pass
+- Branch `creative-final` (from `release-candidate-1`, which stays untouched for Codex QA).
+- Real photography, photo-led auth (demo panel removed), editorial Explore (feature / happening soon / grid), immersive activity hero, Buddies photo banner + you-and-them tiles, landing photo composition.
+- Before/after: `docs/before-after/`.
 
 ## Waiting on the Director (hosted deployment)
 1. `! npx vercel login`.

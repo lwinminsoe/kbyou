@@ -73,7 +73,7 @@ export default function MyPlans() {
             body={tab === 'organizing' ? tx('Start something small — a study session, a lunch, a game night. People ask to join, you approve.', 'เริ่มจากเล็กๆ — ติวหนังสือ กินข้าวกลางวัน คืนบอร์ดเกม คนอื่นขอเข้าร่วม คุณเป็นคนอนุมัติ') : tx('Find an activity and ask to join. Once the organizer approves you, it moves to Going.', 'หากิจกรรมแล้วขอเข้าร่วม เมื่อผู้จัดอนุมัติ กิจกรรมจะย้ายมาที่ “ไปแน่นอน”')}
             action={<Link to={tab === 'organizing' ? '/app/create' : '/app'} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-brand hover:text-ink">{tab === 'organizing' ? tx('Create an activity', 'สร้างกิจกรรม') : tx('Explore activities', 'สำรวจกิจกรรม')}</Link>} />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {lists[tab].map((a) => (
               <div key={a.id} className="relative">
                 <ActivityCard a={a} />

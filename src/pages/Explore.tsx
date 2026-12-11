@@ -51,29 +51,68 @@ export default function Explore() {
       .map((a) => ({ a, s: score(a, prefs, data.goingMap.get(a.id) ?? 0) }))
       .filter((x) => x.s >= 4)
       .sort((x, y) => y.s - x.s)
-      .slice(0, 2)
+      .slice(0, 3)
       .map((x) => x.a)
   }, [data, prefs, session?.user.id])
 
   const filtering = cats.length > 0 || when !== 'all' || query.trim() !== ''
+  // Next few things starting within 48 hours: a quick, time-led list.
+  const soon = useMemo(() => (data?.activities ?? [])
+    .filter((a) => new Date(a.starts_at).getTime() - Date.now() < 48 * 3600e3 && a.id !== picks[0]?.id)
+    .slice(0, 4), [data, picks])
   const firstName = profile?.display_name.replace(/\s*\(.*\)$/, '').split(' ')[0]
   const toggleCat = (c: Category) => setCats((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]))
 
   return (
     <div>
-      <header className="mb-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+      <header className="mb-8 md:mb-10">
         <div>
-          <h1 className="text-[clamp(2.25rem,6vw,4rem)] leading-[0.98] font-extrabold">
+          <h1 className="text-[clamp(2.75rem,7vw,5.25rem)] leading-[0.9] font-extrabold">
             {firstName ? <>{tx(`Hey ${firstName},`, `สวัสดี ${firstName}`)}<br /></> : null}{tx('what are you up for?', 'วันนี้อยากทำอะไรดี?')}
           </h1>
-          <p className="mt-3 max-w-xl text-[17px] text-ink-2">
+          <p className="mt-4 max-w-xl text-[17px] text-ink-2">
             {tx('Activities around KBU, from people who want company. Ask to join, and the organizer lets you in.', 'กิจกรรมรอบ ม.เกษมบัณฑิต จากคนที่อยากมีเพื่อนร่วมทาง ขอเข้าร่วม แล้วผู้จัดจะอนุมัติให้คุณ')}
           </p>
         </div>
       </header>
 
+      {loading && <Spinner label={t('common.loading')} />}
+      {error && <ErrorNote message={error} onRetry={reload} />}
+
+      {data && !filtering && picks[0] && (
+        <section aria-labelledby="picks" className="mb-12">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 id="picks" className="text-[28px] leading-none font-extrabold md:text-[34px]">{tx('Picked for you', 'เลือกมาเพื่อคุณ')}</h2>
+            <Link to="/app/profile#preferences" className="flex items-center gap-1.5 text-sm font-semibold text-brand-deep hover:underline">
+              <SlidersHorizontal className="size-4" aria-hidden />{tx('Tune preferences', 'ปรับความชอบ')}
+            </Link>
+          </div>
+          <ActivityCard a={picks[0]} variant="feature" signals={signalsFor(picks[0], prefs, data.goingMap.get(picks[0].id) ?? 0)} />
+          {(soon.length > 0 || picks.length > 1) && (
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14">
+              {soon.length > 0 && (
+                <div>
+                  <h3 className="text-[22px] font-extrabold">{tx('Happening soon', 'เร็วๆ นี้')}</h3>
+                  <ul className="mt-1 divide-y divide-line">
+                    {soon.map((a) => <ActivityCard key={a.id} a={a} variant="row" />)}
+                  </ul>
+                </div>
+              )}
+              {picks.length > 1 && (
+                <div>
+                  <h3 className="mb-4 text-[22px] font-extrabold">{tx('Also for you', 'อาจถูกใจคุณ')}</h3>
+                  <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-1">
+                    {picks.slice(1, 2).map((a) => <ActivityCard key={a.id} a={a} signals={signalsFor(a, prefs, data.goingMap.get(a.id) ?? 0)} />)}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Filters */}
-      <section aria-label={tx('Filter activities', 'ตัวกรองกิจกรรม')} className="-mx-4 mb-8 border-b md:sticky md:top-16 md:z-20 border-line bg-ivory/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
+      <section aria-label={tx('Filter activities', 'ตัวกรองกิจกรรม')} className="-mx-4 mb-8 px-4 py-3 md:sticky md:top-16 md:z-20 md:-mx-8 md:bg-ivory/92 md:px-8 md:backdrop-blur-md">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative sm:w-72 sm:shrink-0">
@@ -102,29 +141,10 @@ export default function Explore() {
         </div>
       </section>
 
-      {loading && <Spinner label={t('common.loading')} />}
-      {error && <ErrorNote message={error} onRetry={reload} />}
-
-      {data && !filtering && picks.length > 0 && (
-        <section aria-labelledby="picks" className="mb-14">
-          <div className="mb-4 flex items-baseline justify-between">
-            <h2 id="picks" className="text-2xl font-bold md:text-3xl">{tx('Picked for you', 'เลือกมาเพื่อคุณ')}</h2>
-            <Link to="/app/profile#preferences" className="flex items-center gap-1.5 text-sm font-semibold text-brand-deep hover:underline">
-              <SlidersHorizontal className="size-4" aria-hidden />{tx('Tune preferences', 'ปรับความชอบ')}
-            </Link>
-          </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {picks.map((a, i) => (
-              <ActivityCard key={a.id} a={a} featured={i === 0} signals={signalsFor(a, prefs, data.goingMap.get(a.id) ?? 0)} />
-            ))}
-          </div>
-        </section>
-      )}
-
       {data && (
         <section aria-labelledby="all">
           <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 id="all" className="text-2xl font-bold md:text-3xl">{filtering ? tx('Matching activities', 'กิจกรรมที่ตรงกัน') : tx('Coming up at KBU', 'เร็วๆ นี้ที่ ม.เกษมบัณฑิต')}</h2>
+            <h2 id="all" className="text-[28px] leading-none font-extrabold md:text-[34px]">{filtering ? tx('Matching activities', 'กิจกรรมที่ตรงกัน') : tx('Coming up at KBU', 'เร็วๆ นี้ที่ ม.เกษมบัณฑิต')}</h2>
             <p className="text-sm text-ink-3 tabular" aria-live="polite">{tx(`${filtered.length} ${filtered.length === 1 ? 'activity' : 'activities'}`, `${filtered.length} กิจกรรม`)}</p>
           </div>
           {filtered.length === 0 ? (
@@ -132,7 +152,7 @@ export default function Explore() {
               body={filtering ? tx('Try another day or fewer categories — or start the thing you were looking for.', 'ลองเปลี่ยนวันหรือลดหมวดหมู่ — หรือสร้างกิจกรรมที่คุณตามหาเองเลย') : tx('Be the first to put something on the calendar.', 'มาเป็นคนแรกที่สร้างกิจกรรมกัน')}
               action={<Link to="/app/create" className="mt-1 inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-brand hover:text-ink">{tx('Create an activity', 'สร้างกิจกรรม')}</Link>} />
           ) : (
-            <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <motion.div layout className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {filtered.map((a) => (
                   <ActivityCard key={a.id} a={a} signals={signalsFor(a, prefs, data.goingMap.get(a.id) ?? 0)} />

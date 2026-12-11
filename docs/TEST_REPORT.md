@@ -1,6 +1,6 @@
-# Test report — release-candidate-1 (2026-12-11)
+# Test report — creative-final (2026-12-11)
 
-All results below were produced on the release-candidate-1 code (not earlier tags), from a clean `npx supabase db reset` +
+All results below were produced on the `creative-final` code (not earlier tags), from a clean `npx supabase db reset` +
 `npm run demo:credentials`. Browser: **isolated Playwright Chromium** with a fresh throwaway profile per run (no personal
 profile or saved credentials). Viewports: desktop 1440×900, mobile Pixel 7 390×844.
 
@@ -8,13 +8,14 @@ profile or saved credentials). Viewports: desktop 1440×900, mobile Pixel 7 390�
 
 | Suite | Command | Result |
 |---|---|---|
-| Type-check + clean production build | `rm -rf dist node_modules/.tmp && npm run build` | **pass** — main chunk 643 kB / 197 kB gzip, CSS 50 kB / 10 kB |
+| Type-check + clean production build | `rm -rf dist node_modules/.tmp && npm run build` | **pass** — main chunk 648 kB / 199 kB gzip |
 | Unit (recommendation signals) | `npm test` | **5/5** |
 | DB integration + RLS (real API, throwaway users) | `npm run test:db` | **34/34** (incl. 10 review regressions + hidden-attachment revocation) |
 | Screens, desktop + mobile | `npx playwright test e2e/screens.spec.ts` | **10/10** (34 screenshots) |
-| Behaviour (moderator, attachments, keyboard, two-account approval + realtime chat, reduced motion, axe) | `npx playwright test e2e/flows.spec.ts` | **8/8** |
+| Behaviour (moderator, attachments, keyboard, two-account approval + realtime chat, reduced motion, axe) | `npx playwright test e2e/flows.spec.ts` | **8/8** (axe 0 serious/critical with photo overlays) |
 | Auth reliability (missing profile, request failure, repeated SIGNED_IN, stale result) | `npx playwright test e2e/session.spec.ts` | **5/5** |
 | Mobile (Group info button name/focus/Esc; sticky join action above tab bar) | `npx playwright test e2e/mobile.spec.ts` | **2/2** |
+| Responsive: no horizontal overflow on 10 screens at 1440 / 1280 / 768 / 390 / 360 px | `npx playwright test e2e/responsive.spec.ts` | **1/1** (caught and fixed 2 overflow bugs) |
 | Accessibility (axe WCAG 2.1 A/AA) | in flows suite | **0 serious/critical** on 11 screens with the new orange palette |
 | Dev-only auth test hook absent from production bundle | `grep __kbyouSupabase dist/assets/*.js` | **0 files** |
 

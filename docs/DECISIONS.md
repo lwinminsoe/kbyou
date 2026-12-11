@@ -44,3 +44,12 @@ No Studio code was copied and Studio was not modified or launched.
 | D24 | Default-deny function grants | Review P0-5; future functions are safe by default | — |
 | D25 | Preference privacy via caps + daily edit limit + minimal cards (not removing explanations) | Keeps explainable matching while blocking full reconstruction | Residual inference (≤2 interests/day) judged too high |
 | D26 | Teacher/staff shown "(unverified)" until moderator verifies | Review P0-4 without blocking sign-up | KBU SSO provides verified roles |
+
+## Final creative pass (branch `creative-final`)
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| D27 | Direction: editorial campus-lifestyle structure (A) + expressive social moments (B) only in Buddies/connection | Think Twice: A scores higher on credibility, usability and Thai readability; B adds warmth where people meet | — |
+| D28 | Real photography (Unsplash License) replaces generative covers; hotlinked from `images.unsplash.com` with size/format params | Brief: authentic Asian campus-life imagery, rights-cleared, fast; one approved fetch path (no scraping of internal endpoints) | Team supplies its own KBU photos |
+| D29 | Three card variants (feature / grid / row) instead of one card everywhere | Reverse Thinking: identical card grids read as generated | — |
+| D30 | Demo account panel removed from sign-in; demo access only via private credentials file | Brief; avoids exposing test accounts | — |
+| D31 | Text over photos always sits on a dark scrim (≥ 0.72 opacity where text sits) | Axe cannot check text-on-image contrast; scrim guarantees it | — |

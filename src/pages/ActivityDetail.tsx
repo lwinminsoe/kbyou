@@ -102,21 +102,27 @@ export default function ActivityDetail() {
         <ArrowLeft className="size-4" aria-hidden />{t('common.back')}
       </button>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
-        <div className="min-w-0">
-          <div className="relative aspect-[16/8] overflow-hidden rounded-card">
-            <Cover id={a.id} category={a.category} coverPath={a.cover_path} size="lg" />
-            <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-              <Badge className="bg-paper text-ink"><meta.icon className="size-3.5" aria-hidden />{t(`cat.${a.category}` as never)}</Badge>
-              {a.is_demo && <Badge className="bg-paper text-ink-2">{t('act.demo')} · {tx('synthetic', 'ข้อมูลสมมติ')}</Badge>}
-            </div>
-          </div>
-
-          <h1 className="mt-6 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-extrabold">{a.title}</h1>
+      {/* Immersive hero: the photo carries the mood, the title sits on a legibility scrim. */}
+      <header className="relative isolate mb-10 overflow-hidden rounded-[20px] bg-ink text-paper">
+        <div className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[24/9]">
+          <Cover id={a.id} category={a.category} title={a.title} coverPath={a.cover_path} ratio={24 / 9} sizes="100vw" eager />
+        </div>
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_24_24/0.92)_0%,rgb(24_24_24/0.72)_40%,rgb(24_24_24/0.2)_78%,rgb(24_24_24/0)_100%)]" />
+        <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+          <Badge className="bg-paper text-ink"><meta.icon className="size-3.5" aria-hidden />{t(`cat.${a.category}` as never)}</Badge>
+          {a.is_demo && <span className="inline-flex items-center rounded-full bg-ink/75 px-2.5 py-0.5 text-[12.5px] font-semibold text-paper">{t('act.demo')}</span>}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-9 lg:p-12">
+          <p className="text-[15px] font-semibold text-peach">{longDate(a.starts_at, lang)} · {timeRange(a.starts_at, a.ends_at, lang)}</p>
+          <h1 className="mt-2 max-w-4xl text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.9] font-extrabold">{a.title}</h1>
           {a.status === 'cancelled' && <p className="mt-3"><Badge tone="danger"><Ban className="size-3.5" />{t('act.cancelled')}</Badge></p>}
           {a.is_hidden && <p className="mt-3"><Badge tone="danger">{tx('Hidden by moderators', 'ถูกผู้ดูแลซ่อน')}{a.hidden_reason ? `: ${a.hidden_reason}` : ''}</Badge></p>}
+        </div>
+      </header>
 
-          <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-14">
+        <div className="min-w-0">
+          <dl className="grid gap-x-8 gap-y-5 border-b border-line pb-7 sm:grid-cols-2">
             <Fact icon={CalendarDays} label={tx('Date', 'วันที่')}>{longDate(a.starts_at, lang)}</Fact>
             <Fact icon={Clock} label={tx('Time', 'เวลา')}>{timeRange(a.starts_at, a.ends_at, lang)}</Fact>
             <Fact icon={MapPin} label={tx('Location', 'สถานที่')}>{a.location}</Fact>

@@ -1,15 +1,15 @@
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import { clsx } from 'clsx'
-import { BadgeCheck, Clock, MapPin, Sparkles, Users, Languages, Sprout, CalendarHeart, Heart } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Sparkles, Users, Languages, Sprout, CalendarHeart, Heart } from 'lucide-react'
 import { Cover } from './Cover'
 import { Badge } from './ui'
-import { categoryMeta, spotsLeft, type ActivityWithOrganizer } from '../lib/domain'
-import { dayStamp, timeRange } from '../lib/format'
+import { spotsLeft, type ActivityWithOrganizer } from '../lib/domain'
+import { dayStamp, longDate, timeRange } from '../lib/format'
 import { languageName, useI18n } from '../lib/i18n'
 import type { Signal } from '../lib/recommend'
 
-export function SignalList({ signals, max = 3 }: { signals: Signal[]; max?: number }) {
+export function SignalList({ signals, max = 3, onPhoto = false }: { signals: Signal[]; max?: number; onPhoto?: boolean }) {
   const { t, tx, lang } = useI18n()
   if (!signals.length) return null
   const label = (s: Signal) => {
@@ -26,7 +26,7 @@ export function SignalList({ signals, max = 3 }: { signals: Signal[]; max?: numb
     <ul className="flex flex-wrap gap-1.5" aria-label={tx('Why this fits you', 'ทำไมถึงเหมาะกับคุณ')}>
       {signals.slice(0, max).map((s) => {
         const l = label(s)
-        return <li key={s.kind}><Badge tone={l.tone}><l.icon className="size-3" aria-hidden />{l.text}</Badge></li>
+        return <li key={s.kind}><Badge tone={onPhoto ? 'neutral' : l.tone} className={onPhoto ? 'bg-paper/95 text-ink' : undefined}><l.icon className="size-3" aria-hidden />{l.text}</Badge></li>
       })}
     </ul>
   )
@@ -36,64 +36,112 @@ export function SignalList({ signals, max = 3 }: { signals: Signal[]; max?: numb
 export function PlacesBar({ capacity, taken, className }: { capacity: number; taken: number; className?: string }) {
   const pct = Math.min(100, Math.round((taken / Math.max(capacity, 1)) * 100))
   return (
-    <span aria-hidden className={clsx('block h-1 overflow-hidden rounded-full bg-sand', className)}>
+    <span aria-hidden className={clsx('block h-1 overflow-hidden rounded-full bg-line/70', className)}>
       <span className={clsx('block h-full rounded-full', pct >= 100 ? 'bg-danger' : 'bg-brand')} style={{ width: `${Math.max(pct, 4)}%` }} />
     </span>
   )
 }
 
-export function ActivityCard({ a, signals = [], featured = false }: {
-  a: ActivityWithOrganizer; signals?: Signal[]; featured?: boolean
-}) {
-  const { t, lang } = useI18n()
-  const stamp = dayStamp(a.starts_at, lang)
+function Places({ a }: { a: ActivityWithOrganizer }) {
+  const { t } = useI18n()
   const left = spotsLeft(a)
-  const verified = a.organizer?.organizers?.verified
-  const Icon = categoryMeta(a.category).icon
-  return (
-    <motion.article layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className={clsx('group relative flex flex-col rounded-card bg-paper ring-1 ring-line transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lift',
-        featured && 'md:col-span-2 md:flex-row')}>
-      <div className={clsx('relative', featured ? 'aspect-[16/10] md:aspect-auto md:w-[58%]' : 'aspect-[16/10]')}>
-        <div className={clsx('absolute inset-0 overflow-hidden rounded-t-card', featured && 'md:rounded-l-card md:rounded-tr-none')}>
-          <Cover id={a.id} category={a.category} coverPath={a.cover_path} size={featured ? 'lg' : 'md'}
-            className="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
-        </div>
-        <div className="absolute top-3 right-3 flex flex-wrap justify-end gap-1.5">
-          <Badge className="bg-paper text-ink shadow-sm"><Icon className="size-3" aria-hidden />{t(`cat.${a.category}` as never)}</Badge>
-          {a.is_demo && <Badge className="bg-paper/90 text-ink-3">{t('act.demo')}</Badge>}
-        </div>
-        {/* Date tab: a ticket stub pinned to the poster */}
-        <div className={clsx('absolute left-4 flex min-w-[64px] flex-col items-center rounded-[4px] bg-paper px-3 pt-1.5 pb-2 shadow-lift ring-1 ring-line',
-          featured ? '-bottom-7 md:top-4 md:bottom-auto' : '-bottom-7')}>
-          <span className="text-[12px] font-bold text-brand-deep">{stamp.weekday}</span>
-          <span className="font-poster text-[34px] leading-[0.9] font-extrabold tabular">{stamp.day}</span>
-          <span className="text-[12px] font-semibold text-ink-2">{stamp.month}</span>
-        </div>
-      </div>
+  return <span className={clsx('font-semibold tabular', left === 0 ? 'text-danger' : left <= 3 ? 'text-brand-deep' : 'text-ink-2')}>{left === 0 ? t('act.full') : t('act.spotsLeft', { n: left })}</span>
+}
 
-      <div className={clsx('flex min-w-0 flex-1 flex-col gap-3 px-5 pb-5', featured ? 'pt-10 md:w-[42%] md:pt-6' : 'pt-10')}>
-        <h3 className={clsx('font-poster leading-[1.02] font-extrabold', featured ? 'text-[30px] md:text-[38px]' : 'text-[24px]')}>
-          <Link to={`/app/activity/${a.id}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none">{a.title}</Link>
-        </h3>
-        <div className="flex flex-col gap-1 text-[14px] text-ink-2">
-          <span className="flex items-center gap-1.5"><Clock className="size-3.5 shrink-0 text-brand" aria-hidden />{timeRange(a.starts_at, a.ends_at, lang)}</span>
-          <span className="flex items-start gap-1.5"><MapPin className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden /><span className="line-clamp-1">{a.location}</span></span>
+function Organizer({ a, className }: { a: ActivityWithOrganizer; className?: string }) {
+  const { t } = useI18n()
+  return (
+    <span className={clsx('flex min-w-0 items-center gap-1', className)}>
+      <span className="truncate">{a.club?.name ?? a.organizer?.display_name}</span>
+      {a.organizer?.organizers?.verified && <BadgeCheck className="size-4 shrink-0 text-brand" aria-label={t('act.verified')} />}
+    </span>
+  )
+}
+
+const enter = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, scale: 0.98 }, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const } }
+
+/**
+ * feature — the one immersive recommendation (photo-led, text on a scrim).
+ * grid    — magazine-style card: photo, then text on the page (no box).
+ * row     — compact, time-led list item for "happening soon".
+ */
+export function ActivityCard({ a, signals = [], variant = 'grid' }: { a: ActivityWithOrganizer; signals?: Signal[]; variant?: 'feature' | 'grid' | 'row' }) {
+  const { t, tx, lang } = useI18n()
+  const stamp = dayStamp(a.starts_at, lang)
+  const href = `/app/activity/${a.id}`
+  const cat = t(`cat.${a.category}` as never)
+
+  if (variant === 'feature') {
+    return (
+      <motion.article layout {...enter} className="group relative isolate overflow-hidden rounded-[20px] bg-ink text-paper">
+        <div className="aspect-[3/4] sm:aspect-[16/9] lg:aspect-[21/9]">
+          <Cover id={a.id} category={a.category} title={a.title} coverPath={a.cover_path} ratio={21 / 9} sizes="100vw" eager
+            className="transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
         </div>
-        <SignalList signals={signals} max={featured ? 4 : 2} />
-        <div className="mt-auto flex flex-col gap-2 pt-1">
-          <div className="flex items-center justify-between gap-2 text-[13px]">
-            <span className="flex min-w-0 items-center gap-1 text-ink-2">
-              <span className="truncate">{a.club?.name ?? a.organizer?.display_name}</span>
-              {verified && <BadgeCheck className="size-4 shrink-0 text-brand" aria-label={t('act.verified')} />}
-            </span>
-            <span className={clsx('shrink-0 font-semibold tabular', left === 0 ? 'text-danger' : 'text-ink')}>
-              {left === 0 ? t('act.full') : t('act.spotsLeft', { n: left })}
-            </span>
+        {/* scrim: keeps text at ≥4.5:1 over any photo */}
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_24_24/0.94)_0%,rgb(24_24_24/0.78)_45%,rgb(24_24_24/0.25)_80%,rgb(24_24_24/0)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:gap-4 sm:p-9 lg:max-w-[62%] lg:p-12">
+          <p className="text-[14px] font-semibold text-peach"><span className="hidden sm:inline">{cat} · </span>{longDate(a.starts_at, lang)} · {timeRange(a.starts_at, a.ends_at, lang)}</p>
+          <h3 className="font-poster text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[0.9] font-extrabold">
+            <Link to={href} className="after:absolute after:inset-0 focus-visible:outline-none">{a.title}</Link>
+          </h3>
+          <div className="hidden sm:block"><SignalList signals={signals} max={3} onPhoto /></div>
+          <div className="sm:hidden"><SignalList signals={signals} max={1} onPhoto /></div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-paper/85">
+            <Organizer a={a} />
+            <span className="hidden sm:inline">{a.location}</span>
           </div>
-          <PlacesBar capacity={a.capacity} taken={a.approved_count} />
+          <span className="relative z-10 mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-ink transition-colors group-hover:bg-brand-light">
+            {tx('See activity', 'ดูกิจกรรม')} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+          </span>
         </div>
+      </motion.article>
+    )
+  }
+
+  if (variant === 'row') {
+    return (
+      <motion.li layout {...enter} className="group relative flex items-center gap-4 py-4">
+        <div className="w-14 shrink-0 text-center">
+          <p className="font-poster text-[26px] leading-none font-extrabold tabular">{new Date(a.starts_at).toLocaleTimeString(lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}</p>
+          <p className="mt-1 text-[12px] font-semibold text-brand-deep">{stamp.weekday} {stamp.day}</p>
+        </div>
+        <div className="size-16 shrink-0 overflow-hidden rounded-xl sm:size-20">
+          <Cover id={a.id} category={a.category} title={a.title} coverPath={a.cover_path} ratio={1} sizes="80px" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate font-poster text-[21px] leading-tight font-extrabold">
+            <Link to={href} className="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-brand-deep">{a.title}</Link>
+          </h3>
+          <p className="truncate text-[14px] text-ink-2">{a.location}</p>
+        </div>
+        <div className="hidden shrink-0 text-right text-[13px] sm:block"><Places a={a} /></div>
+      </motion.li>
+    )
+  }
+
+  return (
+    <motion.article layout {...enter} className="group relative flex flex-col gap-3.5">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]">
+        <Cover id={a.id} category={a.category} title={a.title} coverPath={a.cover_path} ratio={4 / 3}
+          className="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+        <span className="absolute top-3 left-3 rounded-full bg-paper px-3 py-1 text-[13px] font-bold text-ink shadow-sm">
+          {stamp.weekday} {stamp.day} {stamp.month}
+        </span>
+        {a.is_demo && <span className="absolute top-3 right-3 rounded-full bg-ink/70 px-2.5 py-1 text-[11.5px] font-semibold text-paper">{t('act.demo')}</span>}
+      </div>
+      <div className="flex flex-col gap-1.5 px-0.5">
+        <p className="text-[13px] font-semibold text-brand-deep">{cat} · {timeRange(a.starts_at, a.ends_at, lang)}</p>
+        <h3 className="font-poster text-[25px] leading-[1.02] font-extrabold">
+          <Link to={href} className="after:absolute after:inset-0 after:rounded-[16px] focus-visible:outline-none group-hover:text-brand-deep">{a.title}</Link>
+        </h3>
+        <p className="truncate text-[14px] text-ink-2">{a.location}</p>
+        {signals.length > 0 && <div className="mt-1"><SignalList signals={signals} max={2} /></div>}
+        <div className="mt-2 flex items-center justify-between gap-3 text-[13px] text-ink-2">
+          <Organizer a={a} />
+          <Places a={a} />
+        </div>
+        <PlacesBar capacity={a.capacity} taken={a.approved_count} />
       </div>
     </motion.article>
   )

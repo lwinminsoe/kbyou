@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { categoryMeta } from '../lib/domain'
+import { Cover } from '../components/Cover'
 import { Empty, ErrorNote, PageHeader, Spinner, Badge } from '../components/ui'
 import { must, useAsync } from '../lib/hooks'
 import { relativeTime, dayStamp } from '../lib/format'
@@ -21,14 +21,11 @@ export default function Chats() {
       {data && data.length > 0 && (
         <ul className="flex flex-col divide-y divide-line rounded-card bg-paper ring-1 ring-line">
           {data.map((c) => {
-            const m = categoryMeta(c.category)
             const s = dayStamp(c.starts_at, lang)
             return (
               <li key={c.group_id}>
                 <Link to={`/app/chats/${c.group_id}`} className="flex items-center gap-4 px-4 py-4 hover:bg-sand focus-visible:bg-sand">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full" style={{ background: m.bg, color: m.fg }}>
-                    <m.icon className="size-5" aria-hidden />
-                  </span>
+                  <span className="size-12 shrink-0 overflow-hidden rounded-full"><Cover id={c.activity_id} category={c.category} title={c.title} ratio={1} sizes="48px" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate font-semibold">{c.title}</span>

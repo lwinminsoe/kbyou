@@ -2,18 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Info, MailCheck } from 'lucide-react'
-import { Button, ErrorNote, Field, Input, LangToggle, SunMark, Wordmark } from '../components/ui'
+import { Button, ErrorNote, Field, Input, LangToggle, Wordmark } from '../components/ui'
+import { PHOTOS, photoSrc } from '../lib/photos'
 import { SESSION_ENDED_KEY, useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import type { MemberType } from '../lib/domain'
 import { errorMessage, supabase } from '../lib/supabase'
 
-const DEMO = [
-  { email: 'mali@demo.kbyou.app', who: ['Mali — student, organises a jam night', 'มะลิ — นักศึกษา ผู้จัดดนตรีแจม'] },
-  { email: 'ploy@demo.kbyou.app', who: ['Ploy — verified organizer, badminton', 'พลอย — ผู้จัดที่ยืนยันแล้ว แบดมินตัน'] },
-  { email: 'kenji@demo.kbyou.app', who: ['Kenji — new international student', 'เคนจิ — นักศึกษาต่างชาติใหม่'] },
-  { email: 'mod@demo.kbyou.app', who: ['Moderator — reviews reports', 'ผู้ดูแล — ตรวจสอบรายงาน'] },
-]
 
 export default function AuthPage() {
   const { session, loading } = useAuth()
@@ -65,24 +60,31 @@ export default function AuthPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-brand p-12 text-ink lg:flex lg:flex-col">
-        <Link to="/" className="relative z-10 w-fit" aria-label="KBYOU home"><Wordmark onBrand /></Link>
-        <div className="relative z-10 mt-auto mb-40">
-          <SunMark animate onBrand className="pointer-events-none absolute -right-28 -bottom-28 h-[420px] w-[420px] opacity-95" />
-          <p className="relative z-10 font-poster text-[clamp(4rem,7vw,7rem)] leading-[0.86] font-extrabold">
+      {/* Brand panel: real campus-life photography with the promise set on it */}
+      <aside className="relative hidden overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col">
+        <img src={photoSrc(PHOTOS.cafe, 1400, 1800)} srcSet={`${photoSrc(PHOTOS.cafe, 900, 1160)} 900w, ${photoSrc(PHOTOS.cafe, 1400, 1800)} 1400w`} sizes="50vw"
+          alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_24_24/0.9)_0%,rgb(24_24_24/0.35)_55%,rgb(24_24_24/0.15)_100%)]" />
+        <Link to="/" className="relative z-10 w-fit rounded-full bg-paper px-4 py-2 text-ink" aria-label="KBYOU home"><Wordmark /></Link>
+        <div className="relative z-10 mt-auto">
+          <p className="font-poster text-[clamp(4rem,7vw,7.25rem)] leading-[0.86] font-extrabold">
             {lang === 'th' ? <>มากกว่า<br />เพื่อนร่วมชั้น</> : <>More than<br />classmates.</>}
           </p>
-          <p className="relative z-10 mt-6 max-w-sm text-lg font-medium">
-            {tx('Keep Bonding With You. Find something to do at KBU, someone to go with, and a group that already expects you.', 'Keep Bonding With You — หากิจกรรมทำที่ ม.เกษมบัณฑิต หาเพื่อนไปด้วย และกลุ่มที่รอคุณอยู่แล้ว')}
+          <p className="mt-6 max-w-md text-xl font-medium text-paper/90">
+            {tx('Discover activities. Meet your people. Make university life yours.', 'ค้นพบกิจกรรม เจอเพื่อนที่ใช่ ทำให้ชีวิตมหาวิทยาลัยเป็นของคุณ')}
           </p>
         </div>
       </aside>
 
       <main className="flex flex-col px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
-        <div className="mb-10 flex items-center justify-between gap-4 lg:mb-0 lg:justify-end">
+        <div className="mb-6 flex items-center justify-between gap-4 lg:mb-0 lg:justify-end">
           <Link to="/" className="lg:hidden" aria-label="KBYOU home"><Wordmark /></Link>
           <LangToggle />
+        </div>
+        <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-[18px] bg-ink lg:hidden" aria-hidden>
+          <img src={photoSrc(PHOTOS.cafe, 800, 450)} alt="" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_24_24/0.85),rgb(24_24_24/0)_65%)]" />
+          <p className="absolute bottom-4 left-5 font-poster text-[40px] leading-[0.88] font-extrabold text-paper">{lang === 'th' ? <>มากกว่า<br />เพื่อนร่วมชั้น</> : <>More than<br />classmates.</>}</p>
         </div>
         <div className="mx-auto w-full max-w-md lg:my-auto">
           <AnimatePresence mode="wait">
@@ -144,23 +146,9 @@ export default function AuthPage() {
 
                 <p className="mt-5 flex gap-2 text-[13px] text-ink-3">
                   <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                  {tx('KBU single sign-on is not connected yet. It will be added once the university grants identity-provider access; until then, use email.', 'ยังไม่ได้เชื่อมต่อการเข้าสู่ระบบด้วยบัญชีมหาวิทยาลัย จะเพิ่มเมื่อมหาวิทยาลัยอนุญาต ระหว่างนี้ใช้อีเมลไปก่อน')}
+                  {tx('KBU single sign-on isn’t connected yet — please use your email for now.', 'ยังไม่ได้เชื่อมต่อการเข้าสู่ระบบด้วยบัญชีมหาวิทยาลัย — ใช้อีเมลไปก่อน')}
                 </p>
 
-                <section aria-labelledby="demo-h" className="mt-10 rounded-card border-[1.5px] border-dashed border-ink-3 p-4">
-                  <h2 id="demo-h" className="text-base font-bold">{tx('Demo accounts (synthetic, for judging and testing)', 'บัญชีตัวอย่าง (สมมติ สำหรับกรรมการและการทดสอบ)')}</h2>
-                  <p className="mt-1 text-[13px] text-ink-3">{tx('These are not real students. Each account has its own password, shared privately with testers. Choose one to fill in the email.', 'ไม่ใช่นักศึกษาจริง แต่ละบัญชีมีรหัสผ่านของตัวเองซึ่งแจ้งผู้ทดสอบเป็นการส่วนตัว เลือกบัญชีเพื่อกรอกอีเมล')}</p>
-                  <ul className="mt-3 flex flex-col gap-1">
-                    {DEMO.map((d) => (
-                      <li key={d.email}>
-                        <button type="button" onClick={() => { setMode('signin'); setEmail(d.email); setPassword(''); setError(null); document.getElementById('password')?.focus() }}
-                          className="w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-sand">
-                          <span className="font-semibold">{tx(d.who[0], d.who[1])}</span><br /><span className="text-ink-3">{d.email}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
               </motion.div>
             )}
           </AnimatePresence>

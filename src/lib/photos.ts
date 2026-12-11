@@ -1,16 +1,18 @@
 import type { Category } from './domain'
 
 /**
- * Rights-cleared photography: free Unsplash License (https://unsplash.com/license), hotlinked from
- * Unsplash's image CDN (images.unsplash.com — free photos only; Unsplash+ uses plus.unsplash.com and is not used).
- * Photos are illustrative: they do not show KBU students. Sources are recorded in docs/ASSETS.md.
+ * Rights-cleared photography: free Unsplash License (https://unsplash.com/license; free photos only —
+ * Unsplash+ is not used). Optimized WebP copies are self-hosted in public/photos/<key>-<600|1400>.webp, so the
+ * app does not depend on a third-party CDN. Photos are illustrative and do not show KBU students.
+ * Sources and photographers are recorded in docs/ASSETS.md.
  */
-export type Photo = { id: string; by: string; page: string; alt: string }
+export type Photo = { key: string; id: string; by: string; page: string; alt: string; focus: string }
 
-const P = (id: string, by: string, page: string, alt: string): Photo => ({ id, by, page: `https://unsplash.com/photos/${page}`, alt })
+const P = (id: string, by: string, page: string, alt: string, focus = '50% 50%') =>
+  ({ key: '', id, by, page: `https://unsplash.com/photos/${page}`, alt, focus })
 
 export const PHOTOS = {
-  badminton: P('photo-1626224583764-f87db24ac4ea', 'Muktasim Azlan', 'rjWfNR_AC5g', 'Badminton player jumping for a smash on an indoor court'),
+  badminton: P('photo-1626224583764-f87db24ac4ea', 'Muktasim Azlan', 'rjWfNR_AC5g', 'Badminton player jumping for a smash on an indoor court', '55% 18%'),
   basketball: P('photo-1636662978233-bbaf957292c9', 'Lukas Janßen', 'Y36pAJTt-CY', 'Friends playing street basketball on a blue court'),
   basketball2: P('photo-1594623274890-6b45ce7cf44a', 'Tim Mossholder', '8BDsISuooUQ', 'Pickup basketball game by the sea'),
   football: P('photo-1676444920926-c8a084ec4003', 'Attareza Naufal', 'ne_NY-kLJig', 'Young players in a futsal match on an outdoor court'),
@@ -30,6 +32,7 @@ export const PHOTOS = {
   streetfood: P('photo-1552912470-ee2e96439539', 'Vernon Raineil Cenzon', 'QAkqxrH6mvc', 'Street food being cooked at a market stall'),
   crowd: P('photo-1780893006073-2f914b1ae832', 'jason hu', 'JSdDBJQlFNg', 'A large group of students gathered outdoors'),
 } satisfies Record<string, Photo>
+for (const [k, v] of Object.entries(PHOTOS)) v.key = k
 
 const BY_CATEGORY: Record<Category, Photo[]> = {
   sports: [PHOTOS.badminton, PHOTOS.basketball, PHOTOS.football],
@@ -72,11 +75,10 @@ export function photoFor(category: Category, title = '', seed = title): Photo {
   return pool[hash(seed) % pool.length]
 }
 
-/** Responsive CDN URLs (cropped, compressed, modern formats). */
-export function photoSrc(p: Photo, w: number, h?: number) {
-  const q = `w=${w}${h ? `&h=${h}` : ''}&fit=crop&crop=entropy&q=70&auto=format`
-  return `https://images.unsplash.com/${p.id}?${q}`
+/** Self-hosted, pre-optimized sizes. `w` picks the nearest stored width. */
+export function photoSrc(p: Photo, w = 1400) {
+  return `/photos/${p.key}-${w <= 600 ? 600 : 1400}.webp`
 }
-export function photoSrcSet(p: Photo, ratio: number) {
-  return [480, 800, 1200, 1800].map((w) => `${photoSrc(p, w, Math.round(w / ratio))} ${w}w`).join(', ')
+export function photoSrcSet(p: Photo) {
+  return `/photos/${p.key}-600.webp 600w, /photos/${p.key}-1400.webp 1400w`
 }

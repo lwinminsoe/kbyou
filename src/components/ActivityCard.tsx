@@ -83,7 +83,7 @@ export function ActivityCard({ a, signals = [], variant = 'grid' }: { a: Activit
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:gap-4 sm:p-9 lg:max-w-[62%] lg:p-12">
           <p className="text-[14px] font-semibold text-peach"><span className="hidden sm:inline">{cat} · </span>{longDate(a.starts_at, lang)} · {timeRange(a.starts_at, a.ends_at, lang)}</p>
           <h3 className="font-poster text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[0.9] font-extrabold">
-            <Link to={href} className="after:absolute after:inset-0 focus-visible:outline-none">{a.title}</Link>
+            <Link to={href} className="rounded-sm hover:text-peach focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper">{a.title}</Link>
           </h3>
           <div className="hidden sm:block"><SignalList signals={signals} max={3} onPhoto /></div>
           <div className="sm:hidden"><SignalList signals={signals} max={1} onPhoto /></div>
@@ -91,9 +91,10 @@ export function ActivityCard({ a, signals = [], variant = 'grid' }: { a: Activit
             <Organizer a={a} />
             <span className="hidden sm:inline">{a.location}</span>
           </div>
-          <span className="relative z-10 mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-ink transition-colors group-hover:bg-brand-light">
-            {tx('See activity', 'ดูกิจกรรม')} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-          </span>
+          <Link to={href} aria-label={tx(`See activity: ${a.title}`, `ดูกิจกรรม: ${a.title}`)}
+            className="group/cta mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-brand px-5 font-semibold text-ink transition-colors hover:bg-brand-light focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-paper active:scale-[0.97]">
+            {tx('See activity', 'ดูกิจกรรม')} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-1" aria-hidden />
+          </Link>
         </div>
       </motion.article>
     )
@@ -111,7 +112,7 @@ export function ActivityCard({ a, signals = [], variant = 'grid' }: { a: Activit
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-poster text-[21px] leading-tight font-extrabold">
-            <Link to={href} className="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-brand-deep">{a.title}</Link>
+            <Link to={href} className="after:absolute after:inset-0 rounded-sm focus-visible:outline-2 focus-visible:outline-brand-deep group-hover:text-brand-deep">{a.title}</Link>
           </h3>
           <p className="truncate text-[14px] text-ink-2">{a.location}</p>
         </div>
@@ -133,7 +134,7 @@ export function ActivityCard({ a, signals = [], variant = 'grid' }: { a: Activit
       <div className="flex flex-col gap-1.5 px-0.5">
         <p className="text-[13px] font-semibold text-brand-deep">{cat} · {timeRange(a.starts_at, a.ends_at, lang)}</p>
         <h3 className="font-poster text-[25px] leading-[1.02] font-extrabold">
-          <Link to={href} className="after:absolute after:inset-0 after:rounded-[16px] focus-visible:outline-none group-hover:text-brand-deep">{a.title}</Link>
+          <Link to={href} className="after:absolute after:inset-0 after:rounded-[16px] rounded-sm focus-visible:outline-2 focus-visible:outline-brand-deep group-hover:text-brand-deep">{a.title}</Link>
         </h3>
         <p className="truncate text-[14px] text-ink-2">{a.location}</p>
         {signals.length > 0 && <div className="mt-1"><SignalList signals={signals} max={2} /></div>}

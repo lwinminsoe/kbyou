@@ -6,7 +6,8 @@ import { ReportDialog } from '../components/ReportDialog'
 import { useToast } from '../components/toast'
 import { Avatar, Badge, Button, Empty, ErrorNote, Spinner } from '../components/ui'
 import { useAuth } from '../lib/auth'
-import { PHOTOS, photoSrc } from '../lib/photos'
+import { PHOTOS } from '../lib/photos'
+import { PhotoImg } from '../components/Cover'
 import type { PersonCard } from '../lib/domain'
 import { must, useAsync } from '../lib/hooks'
 import { languageName, memberLabel, useI18n } from '../lib/i18n'
@@ -64,8 +65,7 @@ export default function Buddies() {
   return (
     <div>
       <header className="relative isolate mb-12 overflow-hidden rounded-[20px] bg-ink text-paper">
-        <img src={photoSrc(PHOTOS.jam, 1600, 700)} srcSet={`${photoSrc(PHOTOS.jam, 800, 600)} 800w, ${photoSrc(PHOTOS.jam, 1600, 700)} 1600w`} sizes="100vw"
-          alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <PhotoImg photo={PHOTOS.jam} sizes="100vw" className="absolute inset-0 bg-ink" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(100deg,rgb(24_24_24/0.88)_0%,rgb(24_24_24/0.55)_55%,rgb(24_24_24/0.1)_100%)]" />
         <div className="relative max-w-2xl p-7 sm:p-10 lg:p-14">
           <h1 className="text-[clamp(2.75rem,7vw,5rem)] leading-[0.9] font-extrabold">{t('nav.buddies')}</h1>

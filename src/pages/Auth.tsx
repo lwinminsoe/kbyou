@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Info, MailCheck } from 'lucide-react'
 import { Button, ErrorNote, Field, Input, LangToggle, Wordmark } from '../components/ui'
-import { PHOTOS, photoSrc } from '../lib/photos'
+import { PHOTOS } from '../lib/photos'
+import { PhotoImg } from '../components/Cover'
 import { SESSION_ENDED_KEY, useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import type { MemberType } from '../lib/domain'
@@ -62,8 +63,7 @@ export default function AuthPage() {
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel: real campus-life photography with the promise set on it */}
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col">
-        <img src={photoSrc(PHOTOS.cafe, 1400, 1800)} srcSet={`${photoSrc(PHOTOS.cafe, 900, 1160)} 900w, ${photoSrc(PHOTOS.cafe, 1400, 1800)} 1400w`} sizes="50vw"
-          alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <PhotoImg photo={PHOTOS.cafe} sizes="50vw" eager className="absolute inset-0 bg-ink" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_24_24/0.9)_0%,rgb(24_24_24/0.35)_55%,rgb(24_24_24/0.15)_100%)]" />
         <Link to="/" className="relative z-10 w-fit rounded-full bg-paper px-4 py-2 text-ink" aria-label="KBYOU home"><Wordmark /></Link>
         <div className="relative z-10 mt-auto">
@@ -82,7 +82,7 @@ export default function AuthPage() {
           <LangToggle />
         </div>
         <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-[18px] bg-ink lg:hidden" aria-hidden>
-          <img src={photoSrc(PHOTOS.cafe, 800, 450)} alt="" className="h-full w-full object-cover" />
+          <PhotoImg photo={PHOTOS.cafe} sizes="100vw" eager className="bg-ink" />
           <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_24_24/0.85),rgb(24_24_24/0)_65%)]" />
           <p className="absolute bottom-4 left-5 font-poster text-[40px] leading-[0.88] font-extrabold text-paper">{lang === 'th' ? <>มากกว่า<br />เพื่อนร่วมชั้น</> : <>More than<br />classmates.</>}</p>
         </div>

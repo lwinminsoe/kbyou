@@ -2,7 +2,8 @@ import { Link } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Check } from 'lucide-react'
 import { LangToggle, SunMark, Wordmark } from '../components/ui'
-import { PHOTOS, photoSrc } from '../lib/photos'
+import { PHOTOS } from '../lib/photos'
+import { PhotoImg } from '../components/Cover'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 
@@ -64,16 +65,15 @@ export default function Landing() {
           <div className="relative min-h-[420px] sm:min-h-[520px]" aria-hidden>
             <motion.div className="absolute bottom-0 left-[4%] h-[92%] w-[62%] overflow-hidden rounded-t-[999px] bg-ink"
               initial={reduce ? false : { y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, ease }}>
-              <img src={photoSrc(PHOTOS.study, 900, 1200)} srcSet={`${photoSrc(PHOTOS.study, 600, 800)} 600w, ${photoSrc(PHOTOS.study, 900, 1200)} 900w`} sizes="(min-width:1024px) 30vw, 60vw"
-                alt="" className="h-full w-full object-cover" />
+              <PhotoImg photo={PHOTOS.study} sizes="(min-width:1024px) 30vw, 60vw" eager />
             </motion.div>
             <motion.div className="absolute right-[2%] bottom-[6%] aspect-square w-[46%] overflow-hidden rounded-full bg-ink ring-[10px] ring-brand"
               initial={reduce ? false : { x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.2, ease }}>
-              <img src={photoSrc(PHOTOS.jam, 700, 700)} alt="" className="h-full w-full object-cover" />
+              <PhotoImg photo={PHOTOS.jam} sizes="25vw" eager />
             </motion.div>
             <motion.div className="absolute top-[8%] right-[6%] w-[34%] overflow-hidden rounded-[16px] bg-ink ring-[6px] ring-brand"
               initial={reduce ? false : { y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.35, ease }}>
-              <img src={photoSrc(PHOTOS.badminton, 500, 360)} alt="" className="aspect-[4/3] h-full w-full object-cover" />
+              <PhotoImg photo={PHOTOS.badminton} sizes="20vw" eager className="aspect-[4/3]" />
             </motion.div>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function Landing() {
             ].map(([ph, label], i) => (
               <li key={i} className={i % 2 ? 'md:mt-12' : ''}>
                 <div className="aspect-[3/4] overflow-hidden rounded-[18px] bg-peach">
-                  <img src={photoSrc(ph as typeof PHOTOS.study, 600, 800)} alt={(ph as typeof PHOTOS.study).alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]" />
+                  <PhotoImg photo={ph as typeof PHOTOS.study} alt={(ph as typeof PHOTOS.study).alt} sizes="(min-width:768px) 25vw, 50vw" imgClassName="hover:scale-[1.04]" />
                 </div>
                 <p className="mt-3 font-poster text-[22px] leading-tight font-extrabold">{label as string}</p>
               </li>

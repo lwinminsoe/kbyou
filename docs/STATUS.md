@@ -18,13 +18,13 @@
   - DB test cleanup no longer leaves test activities ("Plain event") on Explore.
 - `npm run release:check`: every gate, each browser phase on a freshly reset local database.
 
-## Deployment (after Codex QA PASS for the tagged SHA)
-1. Director confirms the **new** Supabase project ref (`.env.hosted.local` still names the older `ernenryalohgrehknqdn`).
-2. Director: `npx supabase login`; link + `db push` (password prompt is the Director's) → 6 migrations.
-3. Seed + hosted demo passwords (HOSTED_SETUP.md §3), auth URLs (§4).
-4. Vercel project `kbyou` (linked): set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (publishable key) for
-   Production/Preview, deploy the tagged commit, Deployment Protection → All Deployments.
-5. `node scripts/hosted-verify.mjs <ref>` + browser sign-in on the protected URL.
+## Deployment (done 2026-12-11, Director chose "Deploy now")
+- Supabase `sxwkwyhdwbcvcopxjkud` (the only project the Director's CLI account owns; was empty): 6 migrations + seed,
+  hosted demo passwords, `supabase/hosted-api-grants.sql` (new hosted projects grant API roles no table access by
+  default; RLS still governs rows, anon still gets nothing), sign-ups disabled, site URL `https://kbyou.vercel.app`.
+- Vercel `kbyou`: env vars point at that project; tagged commit `77caafe5` deployed to production
+  (`https://kbyou.vercel.app`). Generated deployment URLs are protected; the production domain is public (data needs sign-in).
+- `node scripts/hosted-verify.mjs sxwkwyhdwbcvcopxjkud`: 6/6 PASS.
 
 ## Known limitations
 See BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".

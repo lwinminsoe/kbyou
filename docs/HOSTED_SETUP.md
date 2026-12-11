@@ -14,7 +14,9 @@ Store the database password in your password manager.
 ! npx supabase link --project-ref <ref>
 ! npx supabase db push
 ```
-`db push` applies `supabase/migrations/*` only (no seed).
+`db push` applies `supabase/migrations/*` only (no seed). Then run `supabase/hosted-api-grants.sql`: new hosted
+projects give `authenticated`/`service_role` no table access by default (the local stack does), so without it signed-in
+users get "permission denied".
 Before linking, confirm the project ref shown in the dashboard URL matches the project you intend to use —
 `.env.hosted.local` and earlier notes may still name an older project. `supabase migration list` after linking must
 show 6 migrations, local and remote identical (latest `20261211000006_attachment_moderation_scope`).

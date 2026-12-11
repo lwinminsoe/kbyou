@@ -49,7 +49,8 @@ export default function Profile() {
     if (d && window.location.hash) document.querySelector(window.location.hash)?.scrollIntoView()
   }, [d])
 
-  if (!d || !profile) return extra.error ? <ErrorNote message={extra.error} onRetry={extra.reload} /> : <Spinner />
+  if (extra.error) return <ErrorNote message={extra.error} onRetry={extra.reload} />
+  if (!d || !profile) return <Spinner />
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x!, ...patch }))
   const errors = draftErrors(d)
 

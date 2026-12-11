@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Info, MailCheck } from 'lucide-react'
 import { Button, ErrorNote, Field, Input, LangToggle, VennMark, Wordmark } from '../components/ui'
-import { useAuth } from '../lib/auth'
+import { SESSION_ENDED_KEY, useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import type { MemberType } from '../lib/domain'
 import { errorMessage, supabase } from '../lib/supabase'
@@ -29,6 +29,11 @@ export default function AuthPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [checkEmail, setCheckEmail] = useState(false)
+  const [ended] = useState(() => {
+    const v = sessionStorage.getItem(SESSION_ENDED_KEY) === '1'
+    sessionStorage.removeItem(SESSION_ENDED_KEY)
+    return v
+  })
 
   useEffect(() => { if (!loading && session) navigate(from, { replace: true }) }, [session, loading, from, navigate])
 
@@ -103,6 +108,11 @@ export default function AuthPage() {
                   ))}
                 </div>
 
+                {ended && (
+                  <p role="status" className="mt-6 rounded-[10px] border-[1.5px] border-line bg-paper px-4 py-3 text-sm text-ink">
+                    {tx('Your previous session ended because that account no longer exists on this server. Sign in again or create an account.', 'เซสชันก่อนหน้าสิ้นสุดแล้ว เพราะไม่พบบัญชีนั้นในเซิร์ฟเวอร์นี้ กรุณาเข้าสู่ระบบใหม่หรือสร้างบัญชี')}
+                  </p>
+                )}
                 <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
                   {mode === 'signup' && (<>
                     <Field label={tx('What should people call you?', 'อยากให้คนอื่นเรียกคุณว่าอะไร?')} htmlFor="name">

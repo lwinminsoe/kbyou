@@ -2,11 +2,11 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { AuthProvider, useAuth } from './lib/auth'
-import { I18nProvider } from './lib/i18n'
+import { I18nProvider, useI18n } from './lib/i18n'
 import { supabaseConfigured } from './lib/supabase'
 import { ToastProvider } from './components/toast'
 import { AppShell } from './components/AppShell'
-import { Spinner } from './components/ui'
+import { Button, Spinner } from './components/ui'
 const Landing = lazy(() => import('./pages/Landing'))
 const AuthPage = lazy(() => import('./pages/Auth'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
@@ -22,12 +22,29 @@ const Profile = lazy(() => import('./pages/Profile'))
 const Moderation = lazy(() => import('./pages/Moderation'))
 
 function RequireAuth({ children, onboarding = false }: { children: ReactNode; onboarding?: boolean }) {
-  const { session, profile, loading } = useAuth()
+  const { session, profile, loading, authError } = useAuth()
   const location = useLocation()
   if (loading) return <Spinner />
   if (!session) return <Navigate to="/auth" replace state={{ from: location.pathname }} />
-  if (!onboarding && profile && !profile.onboarded) return <Navigate to="/onboarding" replace />
+  // A session without a loadable profile must end in an actionable state, never an endless spinner.
+  if (authError || !profile) return <AccountLoadError message={authError} />
+  if (!onboarding && !profile.onboarded) return <Navigate to="/onboarding" replace />
   return <>{children}</>
+}
+
+function AccountLoadError({ message }: { message: string | null }) {
+  const { refresh, signOut } = useAuth()
+  const { tx } = useI18n()
+  return (
+    <div role="alert" className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-4 px-6">
+      <h1 className="text-3xl font-extrabold">{tx('We could not load your account', 'โหลดข้อมูลบัญชีของคุณไม่ได้')}</h1>
+      <p className="text-ink-2">{message ?? tx('Your profile is missing.', 'ไม่พบโปรไฟล์ของคุณ')}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => refresh()}>{tx('Try again', 'ลองอีกครั้ง')}</Button>
+        <Button variant="secondary" onClick={() => signOut()}>{tx('Sign out', 'ออกจากระบบ')}</Button>
+      </div>
+    </div>
+  )
 }
 
 function RequireModerator({ children }: { children: ReactNode }) {

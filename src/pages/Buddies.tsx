@@ -153,7 +153,7 @@ function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; n
     ...c.shared_languages.map((x) => `Speaks ${languageName(x, lang)}`),
     ...c.shared_availability.map((x) => `Free ${t(`avail.${x}` as never).toLowerCase()}`),
     ...(c.same_faculty && c.faculty ? [`Also in ${c.faculty}`] : []),
-    ...(c.shared_activities > 0 ? [`${c.shared_activities} activity together`] : []),
+    ...(c.shared_activities > 0 ? [`${c.shared_activities} ${c.shared_activities === 1 ? 'activity' : 'activities'} together`] : []),
   ]
   return (
     <motion.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}

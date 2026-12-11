@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -7,19 +7,19 @@ import { supabaseConfigured } from './lib/supabase'
 import { ToastProvider } from './components/toast'
 import { AppShell } from './components/AppShell'
 import { Spinner } from './components/ui'
-import Landing from './pages/Landing'
-import AuthPage from './pages/Auth'
-import Onboarding from './pages/Onboarding'
+const Landing = lazy(() => import('./pages/Landing'))
+const AuthPage = lazy(() => import('./pages/Auth'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
 import Explore from './pages/Explore'
-import ActivityDetail from './pages/ActivityDetail'
-import ActivityForm from './pages/ActivityForm'
-import MyPlans from './pages/MyPlans'
-import Buddies from './pages/Buddies'
-import Chats from './pages/Chats'
-import ChatRoom from './pages/ChatRoom'
-import Notifications from './pages/Notifications'
-import Profile from './pages/Profile'
-import Moderation from './pages/Moderation'
+const ActivityDetail = lazy(() => import('./pages/ActivityDetail'))
+const ActivityForm = lazy(() => import('./pages/ActivityForm'))
+const MyPlans = lazy(() => import('./pages/MyPlans'))
+const Buddies = lazy(() => import('./pages/Buddies'))
+const Chats = lazy(() => import('./pages/Chats'))
+const ChatRoom = lazy(() => import('./pages/ChatRoom'))
+const Notifications = lazy(() => import('./pages/Notifications'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Moderation = lazy(() => import('./pages/Moderation'))
 
 function RequireAuth({ children, onboarding = false }: { children: ReactNode; onboarding?: boolean }) {
   const { session, profile, loading } = useAuth()
@@ -52,6 +52,7 @@ export default function App() {
         <AuthProvider>
           <ToastProvider>
             <BrowserRouter>
+              <Suspense fallback={<Spinner />}>
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/auth" element={<AuthPage />} />
@@ -71,6 +72,7 @@ export default function App() {
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </BrowserRouter>
           </ToastProvider>
         </AuthProvider>

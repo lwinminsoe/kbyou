@@ -1,32 +1,57 @@
-# React + TypeScript + Vite
+# KBYOU — More than classmates.
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Keep Bonding With You.** A KBU campus app that turns "that sounds fun" into actually going:
+**Discover** an activity, **Connect** with someone to go with, **Join** a group that expects you.
 
-Currently, two official plugins are available:
+Team Projector X · KBU Hackathon 2026 · Theme: *Life at KBU*
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it locally
 
-## React Compiler
+Requirements: Node 22+, Docker Desktop running.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy,supavisor   # first run pulls images
+cp .env.example .env.local        # then paste the ANON_KEY printed by `npx supabase status`
+npm run dev                       # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Demo accounts (synthetic — not real students), password `kbyou-demo-2026` (local/testing only):
+
+| Account | Use it to show |
+|---|---|
+| mali@demo.kbyou.app | Student; organizes "Open jam night" with pending requests; has a waiting buddy request |
+| ploy@demo.kbyou.app | Verified organizer (badminton, clean-up) |
+| kenji@demo.kbyou.app | New international student |
+| mod@demo.kbyou.app | Moderator dashboard (reports, approvals, verification, audited student-ID lookup) |
+
+Reset demo data any time: `npx supabase db reset`.
+
+## Tests
+
+```bash
+npm test           # unit tests
+npm run test:db    # integration tests against the local database (needs supabase running)
+npm run build      # type-check + production build
+```
+
+## Project layout
+
+```
+supabase/migrations/   schema, RLS, security-definer functions, storage policies, realtime
+supabase/seed.sql      labelled demo data; KBU clubs/venues attributed to KBU OIA
+src/lib/               supabase client, generated DB types, auth, i18n (EN/TH), recommendation logic
+src/components/        UI kit, ticket cards, generative covers, BondMoment, dialogs
+src/pages/             Landing, Auth, Onboarding, Explore, ActivityDetail, ActivityForm, MyPlans,
+                       Buddies, Chats, ChatRoom, Notifications, Profile, Moderation
+scripts/               database integration tests
+docs/                  decisions, status, test report, asset sources
+```
+
+## Deploying (requires Director authorization)
+
+1. Create a Supabase project; run `npx supabase link` and `npx supabase db push` (do **not** run `seed.sql` on a
+   public deployment unless the demo accounts' password is rotated).
+2. In Vercel set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` only. Add an SPA rewrite (see `vercel.json`).
+3. In Supabase Auth settings add the Vercel URL to Site URL / redirect URLs; enable email confirmation.
+4. Keep the deployment protected (Vercel Deployment Protection) until privacy and moderation checks are signed off.

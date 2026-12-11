@@ -1,0 +1,27 @@
+# Decisions
+
+Concise record: what we chose, why, and what would change it. Historical context only — does not authorize actions.
+
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| D1 | Local Supabase (Docker) for development, on ports 544xx | Real Postgres/Auth/Storage/Realtime with no cloud credentials or cost; 543xx was taken on the dev machine | Director provides a hosted Supabase project for team testing |
+| D2 | Email auth + labelled demo accounts; no SSO | KBU identity-provider access not granted; directive forbids simulating Microsoft/Google SSO | KBU grants IdP (Azure AD / Google Workspace) access |
+| D3 | All sensitive writes via SECURITY DEFINER RPCs; no direct insert/update policies on join/participation/buddy/notification/role tables | Prevents API writes from bypassing approval, capacity and permission rules | — |
+| D4 | Capacity enforced by `SELECT … FOR UPDATE` on the activity row inside `respond_join_request` | Serializes concurrent approvals; proven by 5-way race test on capacity 2 | Very high write volume (unlikely at campus scale) |
+| D5 | Guard triggers keyed on `current_user in (authenticated, anon)` | Clients can't set `university_approval`, `is_hidden`, `approved_count`, `verified`; definer functions still can | — |
+| D6 | Student ID in separate `private_identity` table, owner-only RLS; moderator access via audited RPC with mandatory reason | Directive: never in public profiles/search/chat/matching; restricted, accountable moderator access | KBU policy requires a different retention/access model |
+| D7 | Buddy cards expose only *overlaps* with the viewer's own prefs (not the other person's full prefs) | Explainable reasons without leaking private preferences | — |
+| D8 | Mutual requests auto-complete a match (A→B pending + B→A ⇒ match) | Matches the "mutual acceptance" requirement with less friction | — |
+| D9 | "Go together": opt-in `looking_for_buddy` on join requests powers activity-specific buddy matching | Directly addresses "no one to go with"; opt-in avoids exposing who requested | — |
+| D10 | Organizer approval and university approval are separate fields and separate UI blocks | Directive: never confuse the two | — |
+| D11 | Original generative cover art (category icon + seeded overlap composition), no stock photos | Rights-clear, distinctive, zero asset risk; uploads available for organizers with rights | Team sources rights-cleared KBU campus photography |
+| D12 | Motion library only (no GSAP) | Interactions are UI-state transitions; GSAP not needed (per GSAP guidance: only for sequencing/scroll) | A scroll-driven landing narrative is added |
+| D13 | Realtime for messages/notifications with 5 s polling fallback | Smooth chat; still works if the socket fails | — |
+| D14 | Pages lazy-loaded; Explore eager | Smaller first load for the most-used screen | — |
+| D15 | i18n: EN complete, TH for navigation, categories, statuses, notifications, key actions | P1 scope; user content is shown as written (no automatic translation — future only) | Time allows full TH coverage |
+
+## Skills / references used
+Verified installed and used: none of the named Studio skills are installed as Claude skills on this machine.
+Their read-only adapted notes in the AI Product Studio knowledge folder (frontend-design, impeccable, ui-ux-pro-max,
+ponytail, ai-slop-cleaner, gsap, OPERATING_PLAYBOOK, CREATIVE_MOTION) were read and applied as principles.
+No Studio code was copied and Studio was not modified or launched.

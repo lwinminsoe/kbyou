@@ -73,7 +73,7 @@ export default function Explore() {
       </header>
 
       {/* Filters */}
-      <section aria-label="Filter activities" className="sticky top-16 z-20 -mx-4 mb-8 border-b border-line bg-ivory/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
+      <section aria-label="Filter activities" className="-mx-4 mb-8 border-b md:sticky md:top-16 md:z-20 border-line bg-ivory/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative sm:w-72 sm:shrink-0">
@@ -93,7 +93,7 @@ export default function Explore() {
             ))}
           </div>
           </div>
-          <div className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0">
+          <div className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] xl:mx-0 xl:px-0 xl:pb-0">
             {CATEGORIES.map((c) => (
               <Chip key={c.id} selected={cats.includes(c.id)} onClick={() => toggleCat(c.id)} className="shrink-0"
                 icon={<c.icon className="size-4" aria-hidden />}>{t(`cat.${c.id}`)}</Chip>

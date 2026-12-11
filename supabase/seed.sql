@@ -76,6 +76,7 @@ from (values
 where user_id = v.id;
 
 insert into public.user_roles (user_id, role) values ('11111111-1111-4111-8111-000000000006', 'moderator');
+update public.comfort_prefs set discoverable = false where user_id = '11111111-1111-4111-8111-000000000006';
 
 -- Clubs listed by the KBU Office of International Affairs (names as published).
 insert into public.clubs (name, source_url, is_official) values

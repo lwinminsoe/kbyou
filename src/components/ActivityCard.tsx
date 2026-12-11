@@ -10,20 +10,20 @@ import { languageName, useI18n } from '../lib/i18n'
 import type { Signal } from '../lib/recommend'
 
 export function SignalList({ signals, max = 3 }: { signals: Signal[]; max?: number }) {
-  const { t, lang } = useI18n()
+  const { t, tx, lang } = useI18n()
   if (!signals.length) return null
   const label = (s: Signal) => {
     switch (s.kind) {
-      case 'buddies': return { icon: Heart, text: s.count === 1 ? '1 buddy going' : `${s.count} buddies going`, tone: 'violet' as const }
-      case 'interest': return { icon: Sparkles, text: 'Matches your interests', tone: 'lime' as const }
-      case 'language': return { icon: Languages, text: `Speaks ${s.codes.map((c) => languageName(c, lang)).join(', ')}`, tone: 'sky' as const }
+      case 'buddies': return { icon: Heart, text: tx(s.count === 1 ? '1 buddy going' : `${s.count} buddies going`, `บัดดี้ไปด้วย ${s.count} คน`), tone: 'violet' as const }
+      case 'interest': return { icon: Sparkles, text: tx('Matches your interests', 'ตรงกับความสนใจของคุณ'), tone: 'lime' as const }
+      case 'language': return { icon: Languages, text: tx(`Speaks ${s.codes.map((c) => languageName(c, lang)).join(', ')}`, `ใช้ภาษา${s.codes.map((c) => languageName(c, lang)).join(', ')}`), tone: 'sky' as const }
       case 'beginner': return { icon: Sprout, text: t('act.beginner'), tone: 'neutral' as const }
-      case 'size': return { icon: Users, text: 'Your group size', tone: 'neutral' as const }
-      case 'time': return { icon: CalendarHeart, text: 'When you are free', tone: 'neutral' as const }
+      case 'size': return { icon: Users, text: tx('Your group size', 'ขนาดกลุ่มที่คุณชอบ'), tone: 'neutral' as const }
+      case 'time': return { icon: CalendarHeart, text: tx('When you are free', 'ตรงกับเวลาว่างของคุณ'), tone: 'neutral' as const }
     }
   }
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Why this fits you">
+    <ul className="flex flex-wrap gap-1.5" aria-label={tx('Why this fits you', 'ทำไมถึงเหมาะกับคุณ')}>
       {signals.slice(0, max).map((s) => {
         const l = label(s)
         return <li key={s.kind}><Badge tone={l.tone}><l.icon className="size-3" aria-hidden />{l.text}</Badge></li>

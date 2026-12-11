@@ -25,7 +25,7 @@ export default function ChatRoom() {
   const { groupId = '' } = useParams()
   const { session } = useAuth()
   const me = session!.user.id
-  const { lang } = useI18n()
+  const { lang, tx } = useI18n()
   const toast = useToast()
   const [messages, setMessages] = useState<Msg[]>([])
   const [pending, setPending] = useState<Pending[]>([])
@@ -103,8 +103,8 @@ export default function ChatRoom() {
   }
 
   async function attach(file: File) {
-    if (!ALLOWED.includes(file.type)) return toast('error', 'Send images (JPG, PNG, WebP, GIF), PDFs or MP4/WebM videos.')
-    if (file.size > MAX_BYTES) return toast('error', 'Files must be 20 MB or smaller.')
+    if (!ALLOWED.includes(file.type)) return toast('error', tx('Send images (JPG, PNG, WebP, GIF), PDFs or MP4/WebM videos.', 'ส่งได้เฉพาะรูป (JPG, PNG, WebP, GIF), PDF หรือวิดีโอ MP4/WebM'))
+    if (file.size > MAX_BYTES) return toast('error', tx('Files must be 20 MB or smaller.', 'ไฟล์ต้องมีขนาดไม่เกิน 20 MB'))
     setUploading(true)
     const safe = file.name.replace(/[^\w.-]+/g, '_').slice(-80)
     const path = `${groupId}/${me}/${crypto.randomUUID()}-${safe}`
@@ -120,9 +120,9 @@ export default function ChatRoom() {
   if (meta.error) return <ErrorNote message={meta.error} onRetry={meta.reload} />
   if (!meta.data) return (
     <div className="py-16">
-      <h1 className="text-3xl font-bold">You're not in this group</h1>
-      <p className="mt-2 text-ink-2">Group chats are only for the organizer and approved participants.</p>
-      <Link to="/app/chats" className="mt-4 inline-block font-semibold text-violet-deep underline">Back to chats</Link>
+      <h1 className="text-3xl font-bold">{tx("You're not in this group", 'คุณไม่ได้อยู่ในกลุ่มนี้')}</h1>
+      <p className="mt-2 text-ink-2">{tx('Group chats are only for the organizer and approved participants.', 'แชทกลุ่มสำหรับผู้จัดและผู้เข้าร่วมที่ได้รับอนุมัติเท่านั้น')}</p>
+      <Link to="/app/chats" className="mt-4 inline-block font-semibold text-violet-deep underline">{tx('Back to chats', 'กลับไปหน้าแชท')}</Link>
     </div>
   )
 
@@ -133,29 +133,29 @@ export default function ChatRoom() {
   return (
     <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-4rem)] flex-col md:mx-0 md:-mt-10 md:h-[calc(100dvh-4rem)] md:py-6">
       <div className="flex min-h-0 flex-1 overflow-hidden md:rounded-card md:border-[1.5px] md:border-ink md:bg-paper">
-        <section className="flex min-w-0 flex-1 flex-col" aria-label="Messages">
+        <section className="flex min-w-0 flex-1 flex-col" aria-label={tx('Messages', 'ข้อความ')}>
           <header className="flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
-            <Link to="/app/chats" aria-label="Back to chats" className="flex size-10 items-center justify-center rounded-full hover:bg-sand md:hidden"><ArrowLeft className="size-5" /></Link>
+            <Link to="/app/chats" aria-label={tx('Back to chats', 'กลับไปหน้าแชท')} className="flex size-10 items-center justify-center rounded-full hover:bg-sand md:hidden"><ArrowLeft className="size-5" /></Link>
             <div className="min-w-0 flex-1">
               <Link to={`/app/activity/${group.activity.id}`} className="block truncate font-bold hover:underline">{group.activity.title}</Link>
               <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
-                {members.length} members ·
+                {tx(`${members.length} members`, `สมาชิก ${members.length} คน`)} ·
                 <span className={clsx('inline-block size-2 rounded-full', live === 'live' ? 'bg-success' : live === 'polling' ? 'bg-coral' : 'bg-line')} aria-hidden />
-                {live === 'live' ? 'Live' : live === 'polling' ? 'Refreshing every 5s' : 'Connecting…'}
+                {live === 'live' ? tx('Live', 'ออนไลน์') : live === 'polling' ? tx('Refreshing every 5s', 'รีเฟรชทุก 5 วินาที') : tx('Connecting…', 'กำลังเชื่อมต่อ…')}
               </p>
             </div>
             <button type="button" onClick={() => setShowInfo(!showInfo)} aria-expanded={showInfo} aria-controls="group-info"
               className="flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-2 hover:bg-sand hover:text-ink">
-              <Users className="size-4" aria-hidden /><span className="hidden sm:inline">Group info</span>
+              <Users className="size-4" aria-hidden /><span className="hidden sm:inline">{tx('Group info', 'ข้อมูลกลุ่ม')}</span>
             </button>
           </header>
 
           <div ref={listRef} className="flex-1 overflow-y-auto bg-ivory px-4 py-5" aria-live="polite" aria-relevant="additions">
-            {group.activity.is_demo && <p className="mb-4 text-center"><Badge tone="demo">Demo group — synthetic conversation</Badge></p>}
+            {group.activity.is_demo && <p className="mb-4 text-center"><Badge tone="demo">{tx('Demo group — synthetic conversation', 'กลุ่มตัวอย่าง — บทสนทนาสมมติ')}</Badge></p>}
             {messages.length === 0 && pending.length === 0 && (
               <div className="mx-auto mt-10 max-w-sm text-center text-ink-2">
-                <p className="font-display text-2xl font-bold text-ink">Say hi first</p>
-                <p className="mt-2">Introduce yourself, ask what to bring, or suggest meeting a few minutes early.</p>
+                <p className="font-display text-2xl font-bold text-ink">{tx('Say hi first', 'ทักทายก่อนเลย')}</p>
+                <p className="mt-2">{tx('Introduce yourself, ask what to bring, or suggest meeting a few minutes early.', 'แนะนำตัว ถามว่าต้องเตรียมอะไร หรือชวนเจอกันก่อนเวลาสักหน่อย')}</p>
               </div>
             )}
             <ol className="flex flex-col gap-1.5">
@@ -173,7 +173,7 @@ export default function ChatRoom() {
                       <div className={clsx('group flex items-end gap-2', mine && 'flex-row-reverse', !grouped && 'mt-2')}>
                         {!mine && (grouped ? <span className="w-8 shrink-0" /> : <Avatar path={sender?.avatar_path} name={sender?.display_name ?? '?'} size={32} />)}
                         <div className={clsx('flex max-w-[78%] flex-col', mine && 'items-end')}>
-                          {!mine && !grouped && <span className="mb-0.5 ml-1 text-[12px] font-semibold text-ink-2">{sender?.display_name ?? 'Former member'}</span>}
+                          {!mine && !grouped && <span className="mb-0.5 ml-1 text-[12px] font-semibold text-ink-2">{sender?.display_name ?? tx('Former member', 'อดีตสมาชิก')}</span>}
                           <div className={clsx('rounded-[18px] px-3.5 py-2 text-[15px] leading-snug break-words whitespace-pre-wrap',
                             mine ? 'rounded-br-md bg-ink text-paper' : 'rounded-bl-md border border-line bg-paper text-ink')}>
                             {m.message_attachments?.map((a) => <AttachmentView key={a.id} a={a} />)}
@@ -182,7 +182,7 @@ export default function ChatRoom() {
                           <span className="mt-0.5 flex items-center gap-2 px-1 text-[11px] text-ink-3">
                             <time dateTime={m.created_at}>{clockTime(m.created_at, lang)}</time>
                             {!mine && (
-                              <button type="button" onClick={() => setReportMsg(m.id)} className="opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label="Report message">
+                              <button type="button" onClick={() => setReportMsg(m.id)} className="opacity-0 group-hover:opacity-100 focus:opacity-100" aria-label={tx('Report message', 'รายงานข้อความ')}>
                                 <Flag className="size-3" />
                               </button>
                             )}
@@ -197,12 +197,12 @@ export default function ChatRoom() {
                     <div className={clsx('max-w-[78%] rounded-[18px] rounded-br-md px-3.5 py-2 text-[15px] whitespace-pre-wrap',
                       p.state === 'failed' ? 'border-[1.5px] border-danger bg-paper text-ink' : 'bg-ink/60 text-paper')}>{p.body}</div>
                     {p.state === 'sending' ? (
-                      <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-ink-3"><Loader2 className="size-3 animate-spin" />Sending…</span>
+                      <span className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-ink-3"><Loader2 className="size-3 animate-spin" />{tx('Sending…', 'กำลังส่ง…')}</span>
                     ) : (
                       <span className="mt-1 flex items-center gap-2 px-1 text-[12px] text-danger" role="alert">
-                        Not sent: {p.error}
-                        <button type="button" onClick={() => sendText(p.body, p.tempId)} className="inline-flex items-center gap-1 font-semibold underline"><RotateCw className="size-3" />Retry</button>
-                        <button type="button" onClick={() => setPending((x) => x.filter((y) => y.tempId !== p.tempId))} className="font-semibold text-ink-3 underline">Discard</button>
+                        {tx('Not sent', 'ส่งไม่สำเร็จ')}: {p.error}
+                        <button type="button" onClick={() => sendText(p.body, p.tempId)} className="inline-flex items-center gap-1 font-semibold underline"><RotateCw className="size-3" />{tx('Retry', 'ลองใหม่')}</button>
+                        <button type="button" onClick={() => setPending((x) => x.filter((y) => y.tempId !== p.tempId))} className="font-semibold text-ink-3 underline">{tx('Discard', 'ทิ้ง')}</button>
                       </span>
                     )}
                   </motion.li>
@@ -212,21 +212,21 @@ export default function ChatRoom() {
           </div>
 
           {readOnly ? (
-            <p className="flex items-center gap-2 border-t border-line bg-paper px-4 py-4 text-sm text-ink-2"><Info className="size-4" />This activity was cancelled. The chat is read-only.</p>
+            <p className="flex items-center gap-2 border-t border-line bg-paper px-4 py-4 text-sm text-ink-2"><Info className="size-4" />{tx('This activity was cancelled. The chat is read-only.', 'กิจกรรมนี้ถูกยกเลิก แชทอ่านได้อย่างเดียว')}</p>
           ) : (
             <form onSubmit={submit} className="flex items-end gap-2 border-t border-line bg-paper px-3 py-3">
               <label className={clsx('flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-2 hover:bg-sand hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-violet', uploading && 'pointer-events-none opacity-50')}>
                 {uploading ? <Loader2 className="size-5 animate-spin" /> : <Paperclip className="size-5" />}
-                <span className="sr-only">Attach a file</span>
+                <span className="sr-only">{tx('Attach a file', 'แนบไฟล์')}</span>
                 <input type="file" className="sr-only" accept={ALLOWED.join(',')} disabled={uploading}
                   onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) attach(f) }} />
               </label>
-              <label htmlFor="composer" className="sr-only">Message</label>
+              <label htmlFor="composer" className="sr-only">{tx('Message', 'ข้อความ')}</label>
               <textarea id="composer" value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={2000}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(e) } }}
-                placeholder="Write a message…"
+                placeholder={tx('Write a message…', 'พิมพ์ข้อความ…')}
                 className="max-h-36 min-h-11 flex-1 resize-none rounded-[22px] border-[1.5px] border-line bg-ivory px-4 py-2.5 text-[15px] placeholder:text-ink-3 focus:border-violet focus:outline-none" />
-              <motion.button whileTap={{ scale: 0.9 }} type="submit" disabled={!text.trim()} aria-label="Send"
+              <motion.button whileTap={{ scale: 0.9 }} type="submit" disabled={!text.trim()} aria-label={tx('Send', 'ส่ง')}
                 className="flex size-11 shrink-0 items-center justify-center rounded-full bg-violet text-paper transition-opacity disabled:opacity-40">
                 <SendHorizontal className="size-5" />
               </motion.button>
@@ -235,39 +235,40 @@ export default function ChatRoom() {
         </section>
 
         {showInfo && (
-          <aside id="group-info" aria-label="Group info" className="fixed inset-0 z-40 overflow-y-auto bg-paper p-5 md:static md:z-auto md:w-72 md:border-l md:border-line">
+          <aside id="group-info" aria-label={tx('Group info', 'ข้อมูลกลุ่ม')} className="fixed inset-0 z-40 overflow-y-auto bg-paper p-5 md:static md:z-auto md:w-72 md:border-l md:border-line">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">Group info</h2>
-              <button type="button" onClick={() => setShowInfo(false)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-sand">Close</button>
+              <h2 className="text-lg font-bold">{tx('Group info', 'ข้อมูลกลุ่ม')}</h2>
+              <button type="button" onClick={() => setShowInfo(false)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-sand">{tx('Close', 'ปิด')}</button>
             </div>
             <p className="mt-3 text-sm text-ink-2">{longDate(group.activity.starts_at, lang)}</p>
-            <Link to={`/app/activity/${group.activity.id}`} className="mt-1 inline-block text-sm font-semibold text-violet-deep underline">View activity</Link>
-            <h3 className="mt-6 mb-2 text-sm font-semibold text-ink-3">Members ({members.length})</h3>
+            <Link to={`/app/activity/${group.activity.id}`} className="mt-1 inline-block text-sm font-semibold text-violet-deep underline">{tx('View activity', 'ดูกิจกรรม')}</Link>
+            <h3 className="mt-6 mb-2 text-sm font-semibold text-ink-3">{tx('Members', 'สมาชิก')} ({members.length})</h3>
             <ul className="flex flex-col gap-2.5">
               {members.map((m) => (
                 <li key={m.user_id} className="flex items-center gap-2.5">
                   <Avatar path={m.person.avatar_path} name={m.person.display_name} size={32} />
-                  <span className="flex-1 truncate text-[15px]">{m.person.display_name}{m.user_id === me ? ' (you)' : ''}</span>
-                  {m.role === 'organizer' && <Badge tone="violet">Organizer</Badge>}
+                  <span className="flex-1 truncate text-[15px]">{m.person.display_name}{m.user_id === me ? tx(' (you)', ' (คุณ)') : ''}</span>
+                  {m.role === 'organizer' && <Badge tone="violet">{tx('Organizer', 'ผู้จัด')}</Badge>}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[13px] text-ink-3">Only the organizer and approved participants can read this chat. Files are private to members.</p>
+            <p className="mt-6 text-[13px] text-ink-3">{tx('Only the organizer and approved participants can read this chat. Files are private to members.', 'เฉพาะผู้จัดและผู้เข้าร่วมที่ได้รับอนุมัติเท่านั้นที่อ่านแชทนี้ได้ ไฟล์เห็นเฉพาะสมาชิก')}</p>
           </aside>
         )}
       </div>
-      {reportMsg !== null && <ReportDialog open onClose={() => setReportMsg(null)} targetType="message" targetId={String(reportMsg)} label="message" />}
+      {reportMsg !== null && <ReportDialog open onClose={() => setReportMsg(null)} targetType="message" targetId={String(reportMsg)} label={tx('message', 'ข้อความ')} />}
     </div>
   )
 }
 
 /** Private files are shown through short-lived signed URLs, never public links. */
 function AttachmentView({ a }: { a: Attachment }) {
+  const { tx } = useI18n()
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
     supabase.storage.from('chat-attachments').createSignedUrl(a.storage_path, 3600).then(({ data }) => setUrl(data?.signedUrl ?? null))
   }, [a.storage_path])
-  if (!url) return <span className="mb-1 block text-[13px] opacity-70">Loading {a.file_name}…</span>
+  if (!url) return <span className="mb-1 block text-[13px] opacity-70">{tx('Loading', 'กำลังโหลด')} {a.file_name}…</span>
   if (a.mime_type.startsWith('image/')) return <img src={url} alt={a.file_name} className="mb-1.5 max-h-72 rounded-xl" loading="lazy" />
   if (a.mime_type.startsWith('video/')) return <video src={url} controls className="mb-1.5 max-h-72 rounded-xl" />
   return (

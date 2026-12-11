@@ -25,7 +25,7 @@ const PERSON = 'id, display_name, avatar_path, member_type, faculty, academic_ye
 export default function ActivityDetail() {
   const { id = '' } = useParams()
   const { session, prefs, profile } = useAuth()
-  const { t, lang } = useI18n()
+  const { t, tx, lang } = useI18n()
   const toast = useToast()
   const navigate = useNavigate()
   const me = session?.user.id
@@ -60,7 +60,7 @@ export default function ActivityDetail() {
 
   if (loading && !data) return <Spinner label={t('common.loading')} />
   if (error) return <ErrorNote message={error} onRetry={reload} />
-  if (!data) return <div className="py-16"><h1 className="text-3xl font-bold">Activity not found</h1><p className="mt-2 text-ink-2">It may have been removed or hidden by a moderator.</p><Link to="/app" className="mt-4 inline-block font-semibold text-violet-deep underline">Back to Explore</Link></div>
+  if (!data) return <div className="py-16"><h1 className="text-3xl font-bold">{tx('Activity not found', 'ไม่พบกิจกรรม')}</h1><p className="mt-2 text-ink-2">{tx('It may have been removed or hidden by a moderator.', 'กิจกรรมอาจถูกลบหรือถูกผู้ดูแลซ่อนไว้')}</p><Link to="/app" className="mt-4 inline-block font-semibold text-violet-deep underline">{tx('Back to Explore', 'กลับไปหน้าสำรวจ')}</Link></div>
 
   const { act: a, isOrg, mine, requests, people, buddies, chatId } = data
   const left = spotsLeft(a)
@@ -75,14 +75,14 @@ export default function ActivityDetail() {
     const { error } = await supabase.rpc('respond_join_request', { p_request: reqId, p_approve: approve })
     setBusyId(null)
     if (error) return toast('error', errorMessage(error))
-    toast('success', approve ? 'Approved — they can now see the group chat.' : 'Request declined.')
+    toast('success', approve ? tx('Approved — they can now see the group chat.', 'อนุมัติแล้ว — เขาเข้าแชทกลุ่มได้แล้ว') : tx('Request declined.', 'ปฏิเสธคำขอแล้ว'))
     reload(true)
   }
 
   async function leave() {
     const { error } = await supabase.rpc('leave_activity', { p_activity: a.id })
     if (error) return toast('error', errorMessage(error))
-    toast('success', status === 'approved' ? 'You left the activity.' : 'Request withdrawn.')
+    toast('success', status === 'approved' ? tx('You left the activity.', 'คุณออกจากกิจกรรมแล้ว') : tx('Request withdrawn.', 'ถอนคำขอแล้ว'))
     reload(true)
   }
 
@@ -92,7 +92,7 @@ export default function ActivityDetail() {
     setBusyId(null)
     if (error) return toast('error', errorMessage(error))
     if ((res as { status: string }).status === 'matched') setBond(person)
-    else toast('success', `Request sent to ${person.display_name}.`)
+    else toast('success', tx(`Request sent to ${person.display_name}.`, `ส่งคำขอถึง ${person.display_name} แล้ว`))
     reload(true)
   }
 
@@ -108,21 +108,21 @@ export default function ActivityDetail() {
             <Cover id={a.id} category={a.category} coverPath={a.cover_path} size="lg" />
             <div className="absolute top-4 left-4 flex flex-wrap gap-2">
               <Badge className="bg-paper text-ink"><meta.icon className="size-3.5" aria-hidden />{t(`cat.${a.category}` as never)}</Badge>
-              {a.is_demo && <Badge className="bg-paper text-ink-2">{t('act.demo')} · synthetic</Badge>}
+              {a.is_demo && <Badge className="bg-paper text-ink-2">{t('act.demo')} · {tx('synthetic', 'ข้อมูลสมมติ')}</Badge>}
             </div>
           </div>
 
           <h1 className="mt-6 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-extrabold">{a.title}</h1>
           {a.status === 'cancelled' && <p className="mt-3"><Badge tone="coral"><Ban className="size-3.5" />{t('act.cancelled')}</Badge></p>}
-          {a.is_hidden && <p className="mt-3"><Badge tone="coral">Hidden by moderators{a.hidden_reason ? `: ${a.hidden_reason}` : ''}</Badge></p>}
+          {a.is_hidden && <p className="mt-3"><Badge tone="coral">{tx('Hidden by moderators', 'ถูกผู้ดูแลซ่อน')}{a.hidden_reason ? `: ${a.hidden_reason}` : ''}</Badge></p>}
 
           <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
-            <Fact icon={CalendarDays} label="Date">{longDate(a.starts_at, lang)}</Fact>
-            <Fact icon={Clock} label="Time">{timeRange(a.starts_at, a.ends_at, lang)}</Fact>
-            <Fact icon={MapPin} label="Location">{a.location}</Fact>
-            <Fact icon={Languages} label="Languages">{a.languages.map((l) => languageName(l, lang)).join(', ')}</Fact>
-            <Fact icon={Users} label="Places">{a.capacity} total · <strong className={left === 0 ? 'text-danger' : ''}>{left === 0 ? t('act.full') : t('act.spotsLeft', { n: left })}</strong></Fact>
-            {a.beginner_friendly && <Fact icon={Sprout} label="Level">{t('act.beginner')}</Fact>}
+            <Fact icon={CalendarDays} label={tx('Date', 'วันที่')}>{longDate(a.starts_at, lang)}</Fact>
+            <Fact icon={Clock} label={tx('Time', 'เวลา')}>{timeRange(a.starts_at, a.ends_at, lang)}</Fact>
+            <Fact icon={MapPin} label={tx('Location', 'สถานที่')}>{a.location}</Fact>
+            <Fact icon={Languages} label={tx('Languages', 'ภาษา')}>{a.languages.map((l) => languageName(l, lang)).join(', ')}</Fact>
+            <Fact icon={Users} label={tx('Places', 'จำนวนที่')}>{tx(`${a.capacity} total`, `ทั้งหมด ${a.capacity} ที่`)} · <strong className={left === 0 ? 'text-danger' : ''}>{left === 0 ? t('act.full') : t('act.spotsLeft', { n: left })}</strong></Fact>
+            {a.beginner_friendly && <Fact icon={Sprout} label={tx('Level', 'ระดับ')}>{t('act.beginner')}</Fact>}
           </dl>
 
           <div className="mt-6 max-w-[68ch] text-[17px] leading-relaxed whitespace-pre-line text-ink">{a.description}</div>
@@ -132,17 +132,17 @@ export default function ActivityDetail() {
           {/* Find someone to go with */}
           {!isOrg && buddies.length > 0 && (
             <section aria-labelledby="go-with" className="mt-12">
-              <h2 id="go-with" className="flex items-center gap-2 text-2xl font-bold"><HeartHandshake className="size-6 text-violet" aria-hidden />Go together</h2>
-              <p className="mt-1 text-ink-2">These people asked to be matched with someone for this activity.</p>
+              <h2 id="go-with" className="flex items-center gap-2 text-2xl font-bold"><HeartHandshake className="size-6 text-violet" aria-hidden />{tx('Go together', 'ไปด้วยกัน')}</h2>
+              <p className="mt-1 text-ink-2">{tx('These people asked to be matched with someone for this activity.', 'คนเหล่านี้อยากหาเพื่อนไปกิจกรรมนี้ด้วยกัน')}</p>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {buddies.map((b) => (
                   <li key={b.id} className="flex items-center gap-3 rounded-card border-[1.5px] border-line bg-paper p-3">
                     <Avatar path={b.avatar_path} name={b.display_name} size={44} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{b.display_name}</p>
-                      <p className="truncate text-[13px] text-ink-3">{b.is_going ? 'Going' : 'Asked to join'}{b.shared_categories.length + b.shared_languages.length > 0 ? ` · ${b.shared_categories.length + b.shared_languages.length} things in common` : ''}</p>
+                      <p className="truncate text-[13px] text-ink-3">{b.is_going ? tx('Going', 'ไปแน่นอน') : tx('Asked to join', 'ขอเข้าร่วมแล้ว')}{b.shared_categories.length + b.shared_languages.length > 0 ? tx(` · ${b.shared_categories.length + b.shared_languages.length} things in common`, ` · มีเรื่องเหมือนกัน ${b.shared_categories.length + b.shared_languages.length} อย่าง`) : ''}</p>
                     </div>
-                    {b.id !== me && <Button size="sm" variant="secondary" busy={busyId === b.id} onClick={() => connect(b)}>Connect</Button>}
+                    {b.id !== me && <Button size="sm" variant="secondary" busy={busyId === b.id} onClick={() => connect(b)}>{tx('Connect', 'เชื่อมต่อ')}</Button>}
                   </li>
                 ))}
               </ul>
@@ -152,8 +152,8 @@ export default function ActivityDetail() {
           {/* Organizer: requests */}
           {isOrg && (
             <section aria-labelledby="reqs" className="mt-12">
-              <h2 id="reqs" className="text-2xl font-bold">Join requests <span className="text-ink-3 tabular">({requests.length})</span></h2>
-              {requests.length === 0 ? <p className="mt-2 text-ink-2">No one is waiting. New requests appear here and in your notifications.</p> : (
+              <h2 id="reqs" className="text-2xl font-bold">{tx('Join requests', 'คำขอเข้าร่วม')} <span className="text-ink-3 tabular">({requests.length})</span></h2>
+              {requests.length === 0 ? <p className="mt-2 text-ink-2">{tx('No one is waiting. New requests appear here and in your notifications.', 'ยังไม่มีใครรอ คำขอใหม่จะแสดงที่นี่และในการแจ้งเตือน')}</p> : (
                 <ul className="mt-4 flex flex-col gap-3">
                   <AnimatePresence initial={false}>
                     {requests.map((r) => (
@@ -164,26 +164,26 @@ export default function ActivityDetail() {
                           <div className="min-w-0">
                             <p className="font-semibold">{r.person.display_name} <span className="font-normal text-ink-3">· {t(`member.${r.person.member_type}`)}{r.person.faculty ? `, ${r.person.faculty}` : ''}</span></p>
                             {r.message && <p className="mt-1 text-[15px] text-ink-2">“{r.message}”</p>}
-                            <p className="mt-1 text-[13px] text-ink-3">{relativeTime(r.created_at, lang)}{r.looking_for_buddy ? ' · looking for a buddy' : ''}</p>
+                            <p className="mt-1 text-[13px] text-ink-3">{relativeTime(r.created_at, lang)}{r.looking_for_buddy ? tx(' · looking for a buddy', ' · กำลังหาบัดดี้') : ''}</p>
                           </div>
                         </div>
                         <div className="flex gap-2 sm:shrink-0">
-                          <Button size="sm" variant="ghost" busy={busyId === `${r.id}:false`} disabled={!!busyId} onClick={() => respond(r.id, false)}><X className="size-4" />Decline</Button>
-                          <Button size="sm" variant="lime" busy={busyId === `${r.id}:true`} disabled={!!busyId || left === 0} onClick={() => respond(r.id, true)}><Check className="size-4" />Approve</Button>
+                          <Button size="sm" variant="ghost" busy={busyId === `${r.id}:false`} disabled={!!busyId} onClick={() => respond(r.id, false)}><X className="size-4" />{tx('Decline', 'ปฏิเสธ')}</Button>
+                          <Button size="sm" variant="lime" busy={busyId === `${r.id}:true`} disabled={!!busyId || left === 0} onClick={() => respond(r.id, true)}><Check className="size-4" />{tx('Approve', 'อนุมัติ')}</Button>
                         </div>
                       </motion.li>
                     ))}
                   </AnimatePresence>
                 </ul>
               )}
-              {left === 0 && requests.length > 0 && <p className="mt-3 text-sm text-ink-2">The activity is full. Edit it to add places before approving more people.</p>}
+              {left === 0 && requests.length > 0 && <p className="mt-3 text-sm text-ink-2">{tx('The activity is full. Edit it to add places before approving more people.', 'กิจกรรมเต็มแล้ว แก้ไขเพื่อเพิ่มจำนวนที่ก่อนอนุมัติเพิ่ม')}</p>}
             </section>
           )}
 
           {/* Participants: visible to members */}
           {inGroup && (
             <section aria-labelledby="people" className="mt-12">
-              <h2 id="people" className="text-2xl font-bold">Who's going <span className="text-ink-3 tabular">({people.length})</span></h2>
+              <h2 id="people" className="text-2xl font-bold">{tx("Who's going", 'ใครไปบ้าง')} <span className="text-ink-3 tabular">({people.length})</span></h2>
               <ul className="mt-4 flex flex-col divide-y divide-line">
                 <AnimatePresence initial={false}>
                   {people.map((p) => (
@@ -195,8 +195,8 @@ export default function ActivityDetail() {
                         <button type="button" className="text-sm font-semibold text-ink-3 underline-offset-2 hover:text-danger hover:underline"
                           onClick={async () => {
                             const { error } = await supabase.rpc('remove_participant', { p_activity: a.id, p_user: p.person.id })
-                            if (error) toast('error', errorMessage(error)); else { toast('success', `${p.person.display_name} was removed.`); reload(true) }
-                          }}>Remove</button>
+                            if (error) toast('error', errorMessage(error)); else { toast('success', tx(`${p.person.display_name} was removed.`, `นำ ${p.person.display_name} ออกแล้ว`)); reload(true) }
+                          }}>{tx('Remove', 'นำออก')}</button>
                       )}
                     </motion.li>
                   ))}
@@ -222,8 +222,8 @@ export default function ActivityDetail() {
               </div>
               {a.club && (
                 <p className="mt-3 text-[13px] text-ink-3">
-                  Club: <span className="font-semibold text-ink-2">{a.club.name}</span>
-                  {a.club.source_url && <> · <a href={a.club.source_url} target="_blank" rel="noreferrer" className="underline">listed by KBU OIA</a></>}
+                  {tx('Club', 'ชมรม')}: <span className="font-semibold text-ink-2">{a.club.name}</span>
+                  {a.club.source_url && <> · <a href={a.club.source_url} target="_blank" rel="noreferrer" className="underline">{tx('listed by KBU OIA', 'ข้อมูลจากสำนักวิเทศสัมพันธ์ ม.เกษมบัณฑิต')}</a></>}
                 </p>
               )}
             </div>
@@ -242,16 +242,16 @@ export default function ActivityDetail() {
                 )}
                 {isOrg && a.status === 'published' && !past && (<>
                   <Link to={`/app/activity/${a.id}/edit`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink font-semibold hover:bg-sand">
-                    <Pencil className="size-4" aria-hidden />Edit activity
+                    <Pencil className="size-4" aria-hidden />{tx('Edit activity', 'แก้ไขกิจกรรม')}
                   </Link>
-                  <Button variant="danger" onClick={() => setCancelOpen(true)}>Cancel activity</Button>
+                  <Button variant="danger" onClick={() => setCancelOpen(true)}>{tx('Cancel activity', 'ยกเลิกกิจกรรม')}</Button>
                 </>)}
               </div>
             </div>
           </div>
           {!isOrg && (
             <button type="button" onClick={() => setReportOpen(true)} className="mt-3 inline-flex min-h-10 items-center gap-1.5 px-1 text-sm text-ink-3 hover:text-ink">
-              <Flag className="size-3.5" aria-hidden />Report this activity
+              <Flag className="size-3.5" aria-hidden />{tx('Report this activity', 'รายงานกิจกรรมนี้')}
             </button>
           )}
         </aside>
@@ -260,7 +260,7 @@ export default function ActivityDetail() {
       <JoinDialog open={joinOpen} onClose={() => setJoinOpen(false)} activityId={a.id} title={a.title}
         onDone={() => { setJoinOpen(false); setJustSent(true); reload(true) }} />
       <CancelDialog open={cancelOpen} onClose={() => setCancelOpen(false)} activityId={a.id} onDone={() => { setCancelOpen(false); reload(true) }} />
-      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} targetType="activity" targetId={a.id} label="activity" />
+      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} targetType="activity" targetId={a.id} label={tx('activity', 'กิจกรรม')} />
       <BondMoment me={{ name: profile?.display_name ?? '', avatar: profile?.avatar_path ?? null }} other={bond} onClose={() => setBond(null)} />
     </article>
   )
@@ -278,7 +278,7 @@ function Fact({ icon: Icon, label, children }: { icon: typeof Clock; label: stri
 }
 
 function UniversityApproval({ status }: { status: string }) {
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
   if (status === 'not_required') return null
   const tone = status === 'approved' ? 'lime' : status === 'pending' ? 'sky' : 'coral'
   return (
@@ -286,24 +286,24 @@ function UniversityApproval({ status }: { status: string }) {
       <Landmark className="mt-0.5 size-5 shrink-0 text-ink-2" aria-hidden />
       <div>
         <Badge tone={tone}>{t(`act.uni.${status}` as never)}</Badge>
-        <p className="mt-2 text-sm text-ink-2">University approval is the official status of the event itself, set by KBU moderators. It is separate from the organizer approving who can join.</p>
+        <p className="mt-2 text-sm text-ink-2">{tx('University approval is the official status of the event itself, set by KBU moderators. It is separate from the organizer approving who can join.', 'การอนุมัติจากมหาวิทยาลัยคือสถานะทางการของกิจกรรม กำหนดโดยผู้ดูแลของ ม.เกษมบัณฑิต ซึ่งแยกจากการที่ผู้จัดอนุมัติผู้เข้าร่วม')}</p>
       </div>
     </div>
   )
 }
 
 function JoinState({ status, isOrg, past, cancelled, full, justSent }: { status?: string; isOrg: boolean; past: boolean; cancelled: boolean; full: boolean; justSent: boolean }) {
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
   let text: string | null = null
   let tone = 'text-ink-2'
-  if (isOrg) text = 'You are organizing this activity.'
+  if (isOrg) text = tx('You are organizing this activity.', 'คุณเป็นผู้จัดกิจกรรมนี้')
   else if (cancelled) { text = t('act.cancelled'); tone = 'text-danger' }
   else if (past) text = t('act.past')
   else if (status === 'approved') { text = t('act.approved'); tone = 'text-success font-semibold' }
   else if (status === 'pending') text = t('act.pending')
   else if (status === 'rejected' || status === 'removed') text = t('act.rejected')
-  else if (full) { text = `${t('act.full')}. Check back — places open when someone leaves.`; tone = 'text-danger' }
-  else text = 'The organizer reviews each request. You will get a notification when they reply.'
+  else if (full) { text = tx(`${t('act.full')}. Check back — places open when someone leaves.`, `${t('act.full')} ลองกลับมาดูอีกครั้ง — จะมีที่ว่างเมื่อมีคนออก`); tone = 'text-danger' }
+  else text = tx('The organizer reviews each request. You will get a notification when they reply.', 'ผู้จัดจะพิจารณาทุกคำขอ คุณจะได้รับการแจ้งเตือนเมื่อผู้จัดตอบกลับ')
   return (
     <AnimatePresence mode="wait">
       <motion.p key={text} className={`flex items-start gap-2 text-[15px] ${tone}`}
@@ -318,6 +318,7 @@ function JoinState({ status, isOrg, past, cancelled, full, justSent }: { status?
 
 function JoinDialog({ open, onClose, activityId, title, onDone }: { open: boolean; onClose: () => void; activityId: string; title: string; onDone: () => void }) {
   const toast = useToast()
+  const { tx } = useI18n()
   const [message, setMessage] = useState('')
   const [buddy, setBuddy] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -327,24 +328,24 @@ function JoinDialog({ open, onClose, activityId, title, onDone }: { open: boolea
     const { error } = await supabase.rpc('request_to_join', { p_activity: activityId, p_message: message.trim() || undefined, p_looking_for_buddy: buddy })
     setBusy(false)
     if (error) return setError(errorMessage(error))
-    toast('success', 'Request sent. The organizer has been notified.')
+    toast('success', tx('Request sent. The organizer has been notified.', 'ส่งคำขอแล้ว ผู้จัดได้รับการแจ้งเตือนแล้ว'))
     setMessage(''); onDone()
   }
   return (
-    <Dialog open={open} onClose={onClose} title={`Ask to join ${title}`}>
+    <Dialog open={open} onClose={onClose} title={tx(`Ask to join ${title}`, `ขอเข้าร่วม ${title}`)}>
       <div className="flex flex-col gap-4">
-        <Field label="Say hi to the organizer (optional)" htmlFor="join-msg" hint="A line about you helps — e.g. your level, or that you're coming alone.">
+        <Field label={tx('Say hi to the organizer (optional)', 'ทักทายผู้จัด (ไม่บังคับ)')} htmlFor="join-msg" hint={tx("A line about you helps — e.g. your level, or that you're coming alone.", 'เล่าเกี่ยวกับตัวคุณสักนิด เช่น ระดับฝีมือ หรือบอกว่ามาคนเดียว')}>
           <Textarea id="join-msg" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={280} />
         </Field>
         <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line p-3 has-checked:border-violet has-checked:bg-violet-soft/50">
           <input type="checkbox" checked={buddy} onChange={(e) => setBuddy(e.target.checked)} className="mt-1 size-4 accent-violet" />
-          <span><span className="font-semibold">Match me with someone to go with</span><br />
-            <span className="text-sm text-ink-2">Others who ask to join can see your name and connect with you before the day.</span></span>
+          <span><span className="font-semibold">{tx('Match me with someone to go with', 'หาเพื่อนไปด้วยกันให้ฉัน')}</span><br />
+            <span className="text-sm text-ink-2">{tx('Others who ask to join can see your name and connect with you before the day.', 'คนอื่นที่ขอเข้าร่วมจะเห็นชื่อคุณและขอเป็นบัดดี้กับคุณได้ก่อนวันงาน')}</span></span>
         </label>
         {error && <ErrorNote message={error} />}
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button onClick={submit} busy={busy}>Send request</Button>
+          <Button variant="ghost" onClick={onClose}>{tx('Cancel', 'ยกเลิก')}</Button>
+          <Button onClick={submit} busy={busy}>{tx('Send request', 'ส่งคำขอ')}</Button>
         </div>
       </div>
     </Dialog>
@@ -353,25 +354,26 @@ function JoinDialog({ open, onClose, activityId, title, onDone }: { open: boolea
 
 function CancelDialog({ open, onClose, activityId, onDone }: { open: boolean; onClose: () => void; activityId: string; onDone: () => void }) {
   const toast = useToast()
+  const { tx } = useI18n()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   return (
-    <Dialog open={open} onClose={onClose} title="Cancel this activity?">
+    <Dialog open={open} onClose={onClose} title={tx('Cancel this activity?', 'ยกเลิกกิจกรรมนี้?')}>
       <div className="flex flex-col gap-4">
-        <p className="text-ink-2">Everyone who joined or asked to join will be notified. The group chat becomes read-only. This cannot be undone.</p>
-        <Field label="Reason (shared with participants)" htmlFor="cancel-reason">
+        <p className="text-ink-2">{tx('Everyone who joined or asked to join will be notified. The group chat becomes read-only. This cannot be undone.', 'ทุกคนที่เข้าร่วมหรือขอเข้าร่วมจะได้รับแจ้ง แชทกลุ่มจะอ่านได้อย่างเดียว และย้อนกลับไม่ได้')}</p>
+        <Field label={tx('Reason (shared with participants)', 'เหตุผล (แจ้งให้ผู้เข้าร่วมทราบ)')} htmlFor="cancel-reason">
           <Textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={280} />
         </Field>
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>Keep it</Button>
+          <Button variant="ghost" onClick={onClose}>{tx('Keep it', 'ไม่ยกเลิก')}</Button>
           <Button variant="danger" busy={busy} onClick={async () => {
             setBusy(true)
             const { error } = await supabase.rpc('cancel_activity', { p_activity: activityId, p_reason: reason.trim() || undefined })
             setBusy(false)
             if (error) return toast('error', errorMessage(error))
-            toast('success', 'Activity cancelled. Participants were notified.')
+            toast('success', tx('Activity cancelled. Participants were notified.', 'ยกเลิกกิจกรรมแล้ว แจ้งผู้เข้าร่วมเรียบร้อย'))
             onDone()
-          }}>Cancel activity</Button>
+          }}>{tx('Cancel activity', 'ยกเลิกกิจกรรม')}</Button>
         </div>
       </div>
     </Dialog>

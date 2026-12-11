@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:db": "node scripts/db-integration.test.mjs",
-    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
+    "demo:credentials": "node scripts/demo-credentials.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anuphan": "^5.3.1",

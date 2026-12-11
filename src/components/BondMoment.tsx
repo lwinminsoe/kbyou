@@ -16,7 +16,7 @@ export function BondMoment({ me, other, onClose }: {
   onClose: () => void
 }) {
   const reduce = useReducedMotion()
-  const { t, lang } = useI18n()
+  const { t, tx, lang } = useI18n()
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (other) setTimeout(() => closeRef.current?.focus(), 50) }, [other])
   useEffect(() => {
@@ -58,11 +58,11 @@ export function BondMoment({ me, other, onClose }: {
             </div>
             <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.95, duration: 0.5, ease }}>
               <h2 id="bond-title" className="font-display text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">
-                You and {other.display_name.replace(/\s*\(.*\)$/, '')} are connected
+                {tx(`You and ${other.display_name.replace(/\s*\(.*\)$/, '')} are connected`, `คุณกับ ${other.display_name.replace(/\s*\(.*\)$/, '')} เป็นบัดดี้กันแล้ว`)}
               </h2>
               {shared.length > 0 && (
                 <div className="mt-5">
-                  <p className="text-paper/70">In your overlap</p>
+                  <p className="text-paper/70">{tx('In your overlap', 'สิ่งที่คุณมีร่วมกัน')}</p>
                   <ul className="mt-2 flex flex-wrap justify-center gap-2">
                     {shared.slice(0, 6).map((s) => <li key={s}><Badge tone="lime">{s}</Badge></li>)}
                   </ul>
@@ -70,10 +70,10 @@ export function BondMoment({ me, other, onClose }: {
               )}
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Link to="/app" onClick={onClose} className="inline-flex min-h-12 items-center rounded-full bg-lime px-6 font-semibold text-ink hover:bg-paper">
-                  Find something to do together
+                  {tx('Find something to do together', 'หากิจกรรมทำด้วยกัน')}
                 </Link>
                 <button ref={closeRef} type="button" onClick={onClose} className="min-h-12 rounded-full border-[1.5px] border-paper/40 px-6 font-semibold hover:bg-paper/10">
-                  Keep browsing
+                  {tx('Keep browsing', 'ดูต่อ')}
                 </button>
               </div>
             </motion.div>

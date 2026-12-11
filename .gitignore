@@ -31,3 +31,7 @@ supabase/.temp
 supabase/.branches
 .vercel
 test-results
+
+# Private demo credentials and hosted setup SQL (never commit)
+*.local.md
+*.local.sql

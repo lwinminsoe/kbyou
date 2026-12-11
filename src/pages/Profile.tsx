@@ -12,7 +12,7 @@ import { errorMessage, supabase } from '../lib/supabase'
 export default function Profile() {
   const { session, profile, prefs, isModerator, refresh, signOut } = useAuth()
   const me = session!.user.id
-  const { t, lang, setLang } = useI18n()
+  const { t, tx, lang, setLang } = useI18n()
   const toast = useToast()
   const navigate = useNavigate()
   const [d, setD] = useState<Draft | null>(null)
@@ -54,12 +54,12 @@ export default function Profile() {
   const errors = draftErrors(d)
 
   async function save() {
-    if (Object.keys(errors).length) return setError('Fix the highlighted fields before saving.')
+    if (Object.keys(errors).length) return setError(tx('Fix the highlighted fields before saving.', 'แก้ไขช่องที่ไฮไลต์ก่อนบันทึก'))
     setBusy(true); setError(null)
     try {
       await saveDraft(me, d!)
       await refresh()
-      toast('success', 'Profile saved.')
+      toast('success', tx('Profile saved.', 'บันทึกโปรไฟล์แล้ว'))
     } catch (e) { setError(errorMessage(e)) } finally { setBusy(false) }
   }
 
@@ -71,21 +71,21 @@ export default function Profile() {
   async function requestVerification() {
     const { error } = await supabase.rpc('request_organizer_verification', { p_title: orgTitle })
     if (error) return toast('error', errorMessage(error))
-    toast('success', 'Request sent to moderators.')
+    toast('success', tx('Request sent to moderators.', 'ส่งคำขอถึงผู้ดูแลแล้ว'))
     extra.reload(true)
   }
 
   async function unblock(id: string) {
     const { error } = await supabase.from('blocks').delete().eq('blocker_id', me).eq('blocked_id', id)
     if (error) return toast('error', errorMessage(error))
-    toast('success', 'Unblocked.')
+    toast('success', tx('Unblocked.', 'เลิกบล็อกแล้ว'))
     extra.reload(true)
   }
 
   const org = extra.data?.org
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title={t('nav.profile')} sub="How you show up on KBYOU, and what you share." action={
+      <PageHeader title={t('nav.profile')} sub={tx('How you show up on KBYOU, and what you share.', 'คุณปรากฏใน KBYOU อย่างไร และแบ่งปันอะไรบ้าง')} action={
         <div className="flex gap-2">
           {isModerator && <Link to="/app/moderation" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-ink px-4 font-semibold hover:bg-sand"><ShieldCheck className="size-4" />{t('nav.moderation')}</Link>}
           <Button variant="ghost" onClick={async () => { await signOut(); navigate('/') }}><LogOut className="size-4" />{t('nav.signout')}</Button>
@@ -93,50 +93,50 @@ export default function Profile() {
       } />
 
       <div className="flex flex-col gap-14">
-        <Section id="about" title="About you"><AboutFields d={d} set={set} errors={errors} userId={me} /></Section>
-        <Section id="preferences" title="Interests"><InterestFields d={d} set={set} /></Section>
-        <Section id="comfort" title="Comfort preferences"><ComfortFields d={d} set={set} /></Section>
-        <Section id="privacy" title="Icebreakers & privacy"><IcebreakerFields d={d} set={set} /></Section>
+        <Section id="about" title={tx('About you', 'เกี่ยวกับคุณ')}><AboutFields d={d} set={set} errors={errors} userId={me} /></Section>
+        <Section id="preferences" title={tx('Interests', 'ความสนใจ')}><InterestFields d={d} set={set} /></Section>
+        <Section id="comfort" title={tx('Comfort preferences', 'สิ่งที่ทำให้คุณสบายใจ')}><ComfortFields d={d} set={set} /></Section>
+        <Section id="privacy" title={tx('Icebreakers & privacy', 'เรื่องชวนคุยและความเป็นส่วนตัว')}><IcebreakerFields d={d} set={set} /></Section>
 
         <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-full border-[1.5px] border-ink bg-paper p-2 pl-5 shadow-lift md:bottom-6">
-          <span className="flex-1 text-sm text-ink-2">Changes save when you press Save.</span>
+          <span className="flex-1 text-sm text-ink-2">{tx('Changes save when you press Save.', 'การเปลี่ยนแปลงจะบันทึกเมื่อกดบันทึก')}</span>
           <Button onClick={save} busy={busy}>{busy ? t('common.saving') : t('common.save')}</Button>
         </div>
         {error && <ErrorNote message={error} />}
 
-        <Section id="language" title="Language">
-          <div role="radiogroup" aria-label="Interface language" className="flex gap-2">
+        <Section id="language" title={tx('Language', 'ภาษา')}>
+          <div role="radiogroup" aria-label={tx('Interface language', 'ภาษาของแอป')} className="flex gap-2">
             {([['en', 'English'], ['th', 'ภาษาไทย']] as const).map(([code, label]) => (
               <button key={code} role="radio" aria-checked={lang === code} onClick={() => changeLang(code)}
                 className={`min-h-11 rounded-full border-[1.5px] px-5 font-semibold ${lang === code ? 'border-ink bg-ink text-paper' : 'border-line bg-paper text-ink-2 hover:border-ink-3'}`}>{label}</button>
             ))}
           </div>
-          <p className="mt-2 text-sm text-ink-3">Navigation, categories, statuses and notifications are translated. Activity descriptions appear as their organizer wrote them.</p>
+          <p className="mt-2 text-sm text-ink-3">{tx('The whole interface is available in English and Thai. Activity descriptions and messages appear as people wrote them.', 'แอปทั้งหมดใช้ได้ทั้งภาษาอังกฤษและภาษาไทย รายละเอียดกิจกรรมและข้อความจะแสดงตามที่ผู้เขียนเขียนไว้')}</p>
         </Section>
 
-        <Section id="organizer" title="Organizer verification">
+        <Section id="organizer" title={tx('Organizer verification', 'การยืนยันผู้จัด')}>
           {org?.verified ? (
-            <p className="flex items-center gap-2"><BadgeCheck className="size-5 text-violet" /><span>You are a verified organizer{org.title ? ` — ${org.title}` : ''}.</span></p>
+            <p className="flex items-center gap-2"><BadgeCheck className="size-5 text-violet" /><span>{tx('You are a verified organizer', 'คุณเป็นผู้จัดที่ยืนยันแล้ว')}{org.title ? ` — ${org.title}` : ''}</span></p>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="text-ink-2">Verified organizers get a badge on their activities. A KBU moderator checks that you organize for a real club, office or group.</p>
-              {org?.verification_requested_at && <Badge tone="sky" className="self-start">Request pending review</Badge>}
+              <p className="text-ink-2">{tx('Verified organizers get a badge on their activities. A KBU moderator checks that you organize for a real club, office or group.', 'ผู้จัดที่ยืนยันแล้วจะมีเครื่องหมายบนกิจกรรม ผู้ดูแลจะตรวจสอบว่าคุณจัดกิจกรรมให้ชมรม หน่วยงาน หรือกลุ่มที่มีอยู่จริง')}</p>
+              {org?.verification_requested_at && <Badge tone="sky" className="self-start">{tx('Request pending review', 'คำขอรอการตรวจสอบ')}</Badge>}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                <div className="flex-1"><Field label="Club, office or group you organize for" htmlFor="org-title"><Input id="org-title" value={orgTitle} onChange={(e) => setOrgTitle(e.target.value)} maxLength={80} /></Field></div>
-                <Button variant="secondary" onClick={requestVerification}>{org?.verification_requested_at ? 'Update request' : 'Request verification'}</Button>
+                <div className="flex-1"><Field label={tx('Club, office or group you organize for', 'ชมรม หน่วยงาน หรือกลุ่มที่คุณจัดกิจกรรมให้')} htmlFor="org-title"><Input id="org-title" value={orgTitle} onChange={(e) => setOrgTitle(e.target.value)} maxLength={80} /></Field></div>
+                <Button variant="secondary" onClick={requestVerification}>{org?.verification_requested_at ? tx('Update request', 'อัปเดตคำขอ') : tx('Request verification', 'ขอการยืนยัน')}</Button>
               </div>
             </div>
           )}
         </Section>
 
-        <Section id="blocked" title="Blocked people">
-          {extra.data!.blocks.length === 0 ? <p className="text-ink-2">You haven't blocked anyone. Block someone from their buddy card; they won't be told.</p> : (
+        <Section id="blocked" title={tx('Blocked people', 'คนที่บล็อก')}>
+          {extra.data!.blocks.length === 0 ? <p className="text-ink-2">{tx("You haven't blocked anyone. Block someone from their buddy card; they won't be told.", 'คุณยังไม่ได้บล็อกใคร บล็อกได้จากการ์ดบัดดี้ และอีกฝ่ายจะไม่ได้รับแจ้ง')}</p> : (
             <ul className="flex flex-col divide-y divide-line rounded-card border-[1.5px] border-line bg-paper">
               {extra.data!.blocks.map((b) => (
                 <li key={b.blocked_id} className="flex items-center gap-3 px-4 py-3">
                   <Avatar path={b.person.avatar_path} name={b.person.display_name} size={36} />
                   <span className="flex-1">{b.person.display_name}</span>
-                  <Button size="sm" variant="ghost" onClick={() => unblock(b.blocked_id)}>Unblock</Button>
+                  <Button size="sm" variant="ghost" onClick={() => unblock(b.blocked_id)}>{tx('Unblock', 'เลิกบล็อก')}</Button>
                 </li>
               ))}
             </ul>

@@ -86,7 +86,13 @@ const th: Partial<Record<Key, string>> = {
   'notif.university_approval_changed': 'สถานะการอนุมัติของ {title}: {status}',
 }
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string }
+type Ctx = {
+  lang: Lang
+  setLang: (l: Lang) => void
+  t: (k: Key, vars?: Record<string, string | number>) => string
+  /** Inline bilingual copy: keeps the English and Thai versions side by side for review. */
+  tx: (en: string, th: string) => string
+}
 const I18nContext = createContext<Ctx | null>(null)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -103,6 +109,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       if (vars) for (const [name, v] of Object.entries(vars)) s = s.replaceAll(`{${name}}`, String(v))
       return s
     },
+    tx: (enText, thText) => (lang === 'th' ? thText : enText),
   }), [lang])
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }

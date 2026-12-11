@@ -30,7 +30,7 @@ function useUnreadCount(userId: string | undefined) {
 
 export function AppShell() {
   const { profile, isModerator, session } = useAuth()
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
   const unread = useUnreadCount(session?.user.id)
   const location = useLocation()
 
@@ -44,11 +44,11 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh pb-24 md:pb-0">
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">{tx('Skip to content', 'ข้ามไปยังเนื้อหา')}</a>
       <header className="sticky top-0 z-30 border-b border-line bg-ivory/92 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 md:px-8">
           <Link to="/app" aria-label="KBYOU home"><Wordmark /></Link>
-          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
+          <nav aria-label={tx('Main', 'เมนูหลัก')} className="hidden flex-1 items-center gap-1 md:flex">
             {nav.filter((n) => !n.create).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}
                 className={({ isActive }) => clsx('relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors',
@@ -69,7 +69,7 @@ export function AppShell() {
             <Link to="/app/create" className="hidden min-h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-violet-deep md:inline-flex">
               <Plus className="size-4" aria-hidden />{t('nav.create')}
             </Link>
-            <Link to="/app/notifications" aria-label={`${t('nav.notifications')}${unread ? `, ${unread} unread` : ''}`}
+            <Link to="/app/notifications" aria-label={`${t('nav.notifications')}${unread ? tx(`, ${unread} unread`, ` ยังไม่อ่าน ${unread} รายการ`) : ''}`}
               className="relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-sand hover:text-ink">
               <Bell className="size-5" aria-hidden />
               <AnimatePresence>
@@ -99,7 +99,7 @@ export function AppShell() {
       </main>
 
       {/* Mobile tab bar */}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden">
+      <nav aria-label={tx('Main', 'เมนูหลัก')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden">
         <ul className="mx-auto flex max-w-md items-stretch justify-between px-2">
           {nav.map((n) => (
             <li key={n.to} className="flex-1">

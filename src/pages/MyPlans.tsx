@@ -15,7 +15,7 @@ type Tab = 'going' | 'pending' | 'organizing' | 'past'
 export default function MyPlans() {
   const { session } = useAuth()
   const me = session!.user.id
-  const { t, lang } = useI18n()
+  const { t, tx, lang } = useI18n()
   const [tab, setTab] = useState<Tab>('going')
 
   const { data, error, loading, reload } = useAsync(async () => {
@@ -41,21 +41,21 @@ export default function MyPlans() {
     organizing: data.orgs.filter((a) => !isPast(a) && a.status !== 'cancelled'),
     past: [
       ...data.r.filter((x) => isPast(x.activity!) || x.activity!.status === 'cancelled' || x.status === 'rejected').map((x) => ({ a: x.activity!, note: x.status === 'rejected' ? t('act.rejected') : undefined })),
-      ...data.orgs.filter((a) => isPast(a) || a.status === 'cancelled').map((a) => ({ a, note: 'You organized' })),
+      ...data.orgs.filter((a) => isPast(a) || a.status === 'cancelled').map((a) => ({ a, note: tx('You organized', 'คุณเป็นผู้จัด') })),
     ].sort((x, y) => +new Date(y.a.starts_at) - +new Date(x.a.starts_at)),
   }
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
-    { id: 'going', label: 'Going', count: lists?.going.length },
-    { id: 'pending', label: 'Waiting for approval', count: lists?.pending.length },
-    { id: 'organizing', label: 'Organizing', count: lists?.organizing.length },
-    { id: 'past', label: 'Past & cancelled', count: lists?.past.length },
+    { id: 'going', label: tx('Going', 'ไปแน่นอน'), count: lists?.going.length },
+    { id: 'pending', label: tx('Waiting for approval', 'รออนุมัติ'), count: lists?.pending.length },
+    { id: 'organizing', label: tx('Organizing', 'ที่ฉันจัด'), count: lists?.organizing.length },
+    { id: 'past', label: tx('Past & cancelled', 'ผ่านไปแล้ว/ยกเลิก'), count: lists?.past.length },
   ]
 
   return (
     <div>
-      <PageHeader title="My plans" sub="Everything you're going to, waiting on, or hosting." />
-      <div role="tablist" aria-label="Plans" className="-mx-4 mb-8 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
+      <PageHeader title={t('nav.plans')} sub={tx("Everything you're going to, waiting on, or hosting.", 'ทุกกิจกรรมที่คุณจะไป กำลังรอ หรือเป็นผู้จัด')} />
+      <div role="tablist" aria-label={t('nav.plans')} className="-mx-4 mb-8 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
         {tabs.map((x) => (
           <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="plans-panel" onClick={() => setTab(x.id)}
             className={`relative min-h-12 shrink-0 px-4 text-[15px] font-semibold whitespace-nowrap ${tab === x.id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
@@ -69,9 +69,9 @@ export default function MyPlans() {
         {error && <ErrorNote message={error} onRetry={reload} />}
         {lists && tab !== 'past' && (lists[tab].length === 0 ? (
           <Empty
-            title={tab === 'going' ? 'Nothing booked yet' : tab === 'pending' ? 'No requests waiting' : 'You are not hosting anything'}
-            body={tab === 'organizing' ? 'Start something small — a study session, a lunch, a game night. People ask to join, you approve.' : 'Find an activity and ask to join. Once the organizer approves you, it moves to Going.'}
-            action={<Link to={tab === 'organizing' ? '/app/create' : '/app'} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-violet-deep">{tab === 'organizing' ? 'Create an activity' : 'Explore activities'}</Link>} />
+            title={tab === 'going' ? tx('Nothing booked yet', 'ยังไม่มีกิจกรรมที่จะไป') : tab === 'pending' ? tx('No requests waiting', 'ไม่มีคำขอที่รออยู่') : tx('You are not hosting anything', 'คุณยังไม่ได้จัดกิจกรรม')}
+            body={tab === 'organizing' ? tx('Start something small — a study session, a lunch, a game night. People ask to join, you approve.', 'เริ่มจากเล็กๆ — ติวหนังสือ กินข้าวกลางวัน คืนบอร์ดเกม คนอื่นขอเข้าร่วม คุณเป็นคนอนุมัติ') : tx('Find an activity and ask to join. Once the organizer approves you, it moves to Going.', 'หากิจกรรมแล้วขอเข้าร่วม เมื่อผู้จัดอนุมัติ กิจกรรมจะย้ายมาที่ “ไปแน่นอน”')}
+            action={<Link to={tab === 'organizing' ? '/app/create' : '/app'} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-violet-deep">{tab === 'organizing' ? tx('Create an activity', 'สร้างกิจกรรม') : tx('Explore activities', 'สำรวจกิจกรรม')}</Link>} />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {lists[tab].map((a) => (
@@ -79,14 +79,14 @@ export default function MyPlans() {
                 <ActivityCard a={a} />
                 {tab === 'organizing' && (data!.pendingCounts.get(a.id) ?? 0) > 0 && (
                   <Link to={`/app/activity/${a.id}`} className="absolute -top-2.5 right-3 z-10 rounded-full bg-violet px-3 py-1 text-[13px] font-bold text-paper shadow-lift hover:bg-violet-deep">
-                    {data!.pendingCounts.get(a.id)} to review
+                    {tx(`${data!.pendingCounts.get(a.id)} to review`, `รอพิจารณา ${data!.pendingCounts.get(a.id)}`)}
                   </Link>
                 )}
               </div>
             ))}
           </div>
         ))}
-        {lists && tab === 'past' && (lists.past.length === 0 ? <Empty title="Nothing here yet" body="Finished and cancelled activities show up here." /> : (
+        {lists && tab === 'past' && (lists.past.length === 0 ? <Empty title={tx('Nothing here yet', 'ยังไม่มีอะไร')} body={tx('Finished and cancelled activities show up here.', 'กิจกรรมที่จบแล้วหรือถูกยกเลิกจะแสดงที่นี่')} /> : (
           <ul className="flex flex-col divide-y divide-line rounded-card border-[1.5px] border-line bg-paper">
             {lists.past.map(({ a, note }) => {
               const s = dayStamp(a.starts_at, lang)

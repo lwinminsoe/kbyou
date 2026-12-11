@@ -2,11 +2,12 @@
 -- Every person and activity here is SYNTHETIC DEMO CONTENT (is_demo = true, names end in "(Demo)").
 -- Club names and venues come from the Office of International Affairs, Kasem Bundit University:
 --   https://oia.kbu.ac.th/clubs-activities/  (retrieved 2026-12-11)
--- Demo password for every account: kbyou-demo-2026   (local/testing only; rotate before any shared deploy)
+-- Demo accounts start with a random, unusable password. Run `npm run demo:credentials` to give each
+-- account its own strong password (written to the git-ignored demo-credentials.local.md).
 
 do $$
 declare
-  pw text := extensions.crypt('kbyou-demo-2026', extensions.gen_salt('bf'));
+  pw text;
   u record;
 begin
   for u in
@@ -21,6 +22,7 @@ begin
       ('11111111-1111-4111-8111-000000000008'::uuid, 'nat@demo.kbyou.app',    'Nat (Demo)',    'student')
     ) as t(id, email, name, mtype)
   loop
+    pw := extensions.crypt(encode(extensions.gen_random_bytes(32), 'base64'), extensions.gen_salt('bf'));
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
       raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
       confirmation_token, recovery_token, email_change_token_new, email_change)

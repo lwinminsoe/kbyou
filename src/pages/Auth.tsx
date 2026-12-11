@@ -2,23 +2,22 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Info, MailCheck } from 'lucide-react'
-import { Button, ErrorNote, Field, Input, VennMark, Wordmark } from '../components/ui'
+import { Button, ErrorNote, Field, Input, LangToggle, VennMark, Wordmark } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import type { MemberType } from '../lib/domain'
 import { errorMessage, supabase } from '../lib/supabase'
 
 const DEMO = [
-  { email: 'mali@demo.kbyou.app', who: 'Mali — student, organises a jam night' },
-  { email: 'ploy@demo.kbyou.app', who: 'Ploy — verified organizer, badminton' },
-  { email: 'kenji@demo.kbyou.app', who: 'Kenji — new international student' },
-  { email: 'mod@demo.kbyou.app', who: 'Moderator — reviews reports' },
+  { email: 'mali@demo.kbyou.app', who: ['Mali — student, organises a jam night', 'มะลิ — นักศึกษา ผู้จัดดนตรีแจม'] },
+  { email: 'ploy@demo.kbyou.app', who: ['Ploy — verified organizer, badminton', 'พลอย — ผู้จัดที่ยืนยันแล้ว แบดมินตัน'] },
+  { email: 'kenji@demo.kbyou.app', who: ['Kenji — new international student', 'เคนจิ — นักศึกษาต่างชาติใหม่'] },
+  { email: 'mod@demo.kbyou.app', who: ['Moderator — reviews reports', 'ผู้ดูแล — ตรวจสอบรายงาน'] },
 ]
-const DEMO_PASSWORD = 'kbyou-demo-2026'
 
 export default function AuthPage() {
   const { session, loading } = useAuth()
-  const { t } = useI18n()
+  const { t, tx, lang } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/app'
@@ -36,14 +35,14 @@ export default function AuthPage() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    if (mode === 'signup' && name.trim().length < 1) return setError('Tell us what to call you.')
-    if (password.length < 8) return setError('Use a password with at least 8 characters.')
+    if (mode === 'signup' && name.trim().length < 1) return setError(tx('Tell us what to call you.', 'บอกชื่อที่อยากให้เราเรียกหน่อย'))
+    if (password.length < 8) return setError(tx('Use a password with at least 8 characters.', 'ใช้รหัสผ่านอย่างน้อย 8 ตัวอักษร'))
     setBusy(true)
     try {
       if (mode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error.message === 'Invalid login credentials'
-          ? new Error('That email and password do not match. Check them, or create an account.') : error
+          ? new Error(tx('That email and password do not match. Check them, or create an account.', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง ตรวจสอบอีกครั้ง หรือสร้างบัญชีใหม่')) : error
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
@@ -67,47 +66,50 @@ export default function AuthPage() {
         <div className="mt-auto">
           <VennMark animate className="mb-10 h-40 w-60" />
           <p className="font-display text-[clamp(3rem,5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.04em]">
-            More than<br />classmates.
+            {lang === 'th' ? <>มากกว่า<br />เพื่อนร่วมชั้น</> : <>More than<br />classmates.</>}
           </p>
           <p className="mt-6 max-w-md text-lg text-paper/75">
-            Keep Bonding With You. Find something to do at KBU, someone to go with, and a group that already expects you.
+            {tx('Keep Bonding With You. Find something to do at KBU, someone to go with, and a group that already expects you.', 'Keep Bonding With You — หากิจกรรมทำที่ ม.เกษมบัณฑิต หาเพื่อนไปด้วย และกลุ่มที่รอคุณอยู่แล้ว')}
           </p>
         </div>
       </aside>
 
       <main className="flex flex-col px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
-        <Link to="/" className="mb-10 lg:hidden" aria-label="KBYOU home"><Wordmark /></Link>
+        <div className="mb-10 flex items-center justify-between gap-4 lg:mb-0 lg:justify-end">
+          <Link to="/" className="lg:hidden" aria-label="KBYOU home"><Wordmark /></Link>
+          <LangToggle />
+        </div>
         <div className="mx-auto w-full max-w-md lg:my-auto">
           <AnimatePresence mode="wait">
             {checkEmail ? (
               <motion.div key="check" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-4">
                 <MailCheck className="size-10 text-violet" aria-hidden />
-                <h1 className="text-3xl font-extrabold">Check your inbox</h1>
-                <p className="text-ink-2">We sent a confirmation link to <strong>{email}</strong>. Open it on this device to finish creating your account.</p>
-                <Button variant="secondary" onClick={() => { setCheckEmail(false); setMode('signin') }}>Back to sign in</Button>
+                <h1 className="text-3xl font-extrabold">{tx('Check your inbox', 'ตรวจสอบอีเมลของคุณ')}</h1>
+                <p className="text-ink-2">{tx('We sent a confirmation link to', 'เราส่งลิงก์ยืนยันไปที่')} <strong>{email}</strong>. {tx('Open it on this device to finish creating your account.', 'เปิดลิงก์บนอุปกรณ์นี้เพื่อสร้างบัญชีให้เสร็จ')}</p>
+                <Button variant="secondary" onClick={() => { setCheckEmail(false); setMode('signin') }}>{tx('Back to sign in', 'กลับไปเข้าสู่ระบบ')}</Button>
               </motion.div>
             ) : (
               <motion.div key="form" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                <h1 className="text-[2.5rem] leading-tight font-extrabold">{mode === 'signin' ? 'Welcome back' : 'Join KBYOU'}</h1>
-                <p className="mt-2 text-ink-2">{mode === 'signin' ? 'Sign in to see what is happening around campus.' : 'For KBU students, teachers and staff.'}</p>
+                <h1 className="text-[2.5rem] leading-tight font-extrabold">{mode === 'signin' ? tx('Welcome back', 'ยินดีต้อนรับกลับมา') : tx('Join KBYOU', 'เข้าร่วม KBYOU')}</h1>
+                <p className="mt-2 text-ink-2">{mode === 'signin' ? tx('Sign in to see what is happening around campus.', 'เข้าสู่ระบบเพื่อดูว่ามีอะไรเกิดขึ้นในมหาวิทยาลัย') : tx('For KBU students, teachers and staff.', 'สำหรับนักศึกษา อาจารย์ และบุคลากร ม.เกษมบัณฑิต')}</p>
 
-                <div role="tablist" aria-label="Account" className="mt-8 flex rounded-full border-[1.5px] border-line bg-paper p-1">
+                <div role="tablist" aria-label={tx('Account', 'บัญชี')} className="mt-8 flex rounded-full border-[1.5px] border-line bg-paper p-1">
                   {(['signin', 'signup'] as const).map((m) => (
                     <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => { setMode(m); setError(null) }}
                       className="relative min-h-10 flex-1 rounded-full text-[15px] font-semibold">
                       {mode === m && <motion.span layoutId="auth-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-                      <span className={`relative ${mode === m ? 'text-paper' : 'text-ink-2'}`}>{m === 'signin' ? 'Sign in' : 'Create account'}</span>
+                      <span className={`relative ${mode === m ? 'text-paper' : 'text-ink-2'}`}>{m === 'signin' ? tx('Sign in', 'เข้าสู่ระบบ') : tx('Create account', 'สร้างบัญชี')}</span>
                     </button>
                   ))}
                 </div>
 
                 <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
                   {mode === 'signup' && (<>
-                    <Field label="What should people call you?" htmlFor="name">
+                    <Field label={tx('What should people call you?', 'อยากให้คนอื่นเรียกคุณว่าอะไร?')} htmlFor="name">
                       <Input id="name" autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
                     </Field>
                     <fieldset>
-                      <legend className="mb-1.5 text-sm font-semibold">I am a</legend>
+                      <legend className="mb-1.5 text-sm font-semibold">{tx('I am a', 'ฉันเป็น')}</legend>
                       <div className="flex gap-2">
                         {(['student', 'teacher', 'staff'] as MemberType[]).map((m) => (
                           <label key={m} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-line bg-paper text-[15px] font-medium has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-violet">
@@ -118,31 +120,31 @@ export default function AuthPage() {
                       </div>
                     </fieldset>
                   </>)}
-                  <Field label="Email" htmlFor="email">
+                  <Field label={tx('Email', 'อีเมล')} htmlFor="email">
                     <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                   </Field>
-                  <Field label="Password" htmlFor="password" hint={mode === 'signup' ? 'At least 8 characters.' : undefined}>
+                  <Field label={tx('Password', 'รหัสผ่าน')} htmlFor="password" hint={mode === 'signup' ? tx('At least 8 characters.', 'อย่างน้อย 8 ตัวอักษร') : undefined}>
                     <Input id="password" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                       value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
                   </Field>
                   {error && <ErrorNote message={error} />}
-                  <Button type="submit" size="lg" busy={busy} className="mt-1">{mode === 'signin' ? 'Sign in' : 'Create account'}</Button>
+                  <Button type="submit" size="lg" busy={busy} className="mt-1">{mode === 'signin' ? tx('Sign in', 'เข้าสู่ระบบ') : tx('Create account', 'สร้างบัญชี')}</Button>
                 </form>
 
                 <p className="mt-5 flex gap-2 text-[13px] text-ink-3">
                   <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                  KBU single sign-on is not connected yet. It will be added once the university grants identity-provider access; until then, use email.
+                  {tx('KBU single sign-on is not connected yet. It will be added once the university grants identity-provider access; until then, use email.', 'ยังไม่ได้เชื่อมต่อการเข้าสู่ระบบด้วยบัญชีมหาวิทยาลัย จะเพิ่มเมื่อมหาวิทยาลัยอนุญาต ระหว่างนี้ใช้อีเมลไปก่อน')}
                 </p>
 
                 <section aria-labelledby="demo-h" className="mt-10 rounded-card border-[1.5px] border-dashed border-ink-3 p-4">
-                  <h2 id="demo-h" className="text-base font-bold">Demo accounts (synthetic, for judging and testing)</h2>
-                  <p className="mt-1 text-[13px] text-ink-3">These are not real students. Password for all: <code className="font-semibold text-ink-2">{DEMO_PASSWORD}</code></p>
+                  <h2 id="demo-h" className="text-base font-bold">{tx('Demo accounts (synthetic, for judging and testing)', 'บัญชีตัวอย่าง (สมมติ สำหรับกรรมการและการทดสอบ)')}</h2>
+                  <p className="mt-1 text-[13px] text-ink-3">{tx('These are not real students. Each account has its own password, shared privately with testers. Choose one to fill in the email.', 'ไม่ใช่นักศึกษาจริง แต่ละบัญชีมีรหัสผ่านของตัวเองซึ่งแจ้งผู้ทดสอบเป็นการส่วนตัว เลือกบัญชีเพื่อกรอกอีเมล')}</p>
                   <ul className="mt-3 flex flex-col gap-1">
                     {DEMO.map((d) => (
                       <li key={d.email}>
-                        <button type="button" onClick={() => { setMode('signin'); setEmail(d.email); setPassword(DEMO_PASSWORD); setError(null) }}
+                        <button type="button" onClick={() => { setMode('signin'); setEmail(d.email); setPassword(''); setError(null); document.getElementById('password')?.focus() }}
                           className="w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-sand">
-                          <span className="font-semibold">{d.who}</span><br /><span className="text-ink-3">{d.email}</span>
+                          <span className="font-semibold">{tx(d.who[0], d.who[1])}</span><br /><span className="text-ink-3">{d.email}</span>
                         </button>
                       </li>
                     ))}

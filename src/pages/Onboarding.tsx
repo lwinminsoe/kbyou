@@ -8,15 +8,15 @@ import { useI18n } from '../lib/i18n'
 import { errorMessage, supabase } from '../lib/supabase'
 
 const STEPS = [
-  { key: 'about', title: 'First, you', sub: 'This is what people see when you ask to join or connect.' },
-  { key: 'interests', title: 'What are you into?', sub: 'Pick as many as you like. This shapes what we suggest first.' },
-  { key: 'comfort', title: 'What makes it easier to go?', sub: 'Language, group size and timing — the things that decide whether you actually show up.' },
-  { key: 'icebreakers', title: 'Optional icebreakers', sub: 'Skip this if it is not your thing.' },
+  { key: 'about', title: ['First, you', 'เริ่มจากตัวคุณ'], sub: ['This is what people see when you ask to join or connect.', 'นี่คือสิ่งที่คนอื่นเห็นเมื่อคุณขอเข้าร่วมหรือขอเป็นบัดดี้'] },
+  { key: 'interests', title: ['What are you into?', 'คุณสนใจอะไร?'], sub: ['Pick as many as you like. This shapes what we suggest first.', 'เลือกได้หลายอย่าง เราจะใช้แนะนำกิจกรรมให้คุณ'] },
+  { key: 'comfort', title: ['What makes it easier to go?', 'อะไรทำให้คุณกล้าไปมากขึ้น?'], sub: ['Language, group size and timing — the things that decide whether you actually show up.', 'ภาษา ขนาดกลุ่ม และเวลา — สิ่งที่ตัดสินว่าคุณจะไปจริงหรือไม่'] },
+  { key: 'icebreakers', title: ['Optional icebreakers', 'เรื่องชวนคุย (ไม่บังคับ)'], sub: ['Skip this if it is not your thing.', 'ข้ามได้ถ้าไม่สนใจ'] },
 ] as const
 
 export default function Onboarding() {
   const { session, profile, prefs, refresh } = useAuth()
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
@@ -47,7 +47,7 @@ export default function Onboarding() {
 
   async function next() {
     setError(null)
-    if (step === 0 && Object.keys(errors).length) return setError('Fix the highlighted fields to continue.')
+    if (step === 0 && Object.keys(errors).length) return setError(tx('Fix the highlighted fields to continue.', 'แก้ไขช่องที่ไฮไลต์ก่อนไปต่อ'))
     if (!last) { setDir(1); setStep(step + 1); window.scrollTo({ top: 0 }); return }
     setBusy(true)
     try {
@@ -66,7 +66,7 @@ export default function Onboarding() {
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
         <Wordmark />
-        <p className="text-sm font-semibold text-ink-3 tabular" aria-live="polite">Step {step + 1} of {STEPS.length}</p>
+        <p className="text-sm font-semibold text-ink-3 tabular" aria-live="polite">{tx(`Step ${step + 1} of ${STEPS.length}`, `ขั้นที่ ${step + 1} จาก ${STEPS.length}`)}</p>
       </header>
       <div className="mx-auto max-w-4xl px-5">
         <div className="flex gap-1.5" aria-hidden>
@@ -82,8 +82,8 @@ export default function Onboarding() {
           <motion.section key={s.key} custom={dir}
             initial={{ opacity: 0, x: dir * 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -24 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }} aria-labelledby="step-title">
-            <h1 id="step-title" className="text-[clamp(2.25rem,6vw,3.75rem)] leading-none font-extrabold">{s.title}</h1>
-            <p className="mt-3 mb-8 max-w-xl text-[17px] text-ink-2">{s.sub}</p>
+            <h1 id="step-title" className="text-[clamp(2.25rem,6vw,3.75rem)] leading-none font-extrabold">{tx(s.title[0], s.title[1])}</h1>
+            <p className="mt-3 mb-8 max-w-xl text-[17px] text-ink-2">{tx(s.sub[0], s.sub[1])}</p>
             {s.key === 'about' && <AboutFields d={d} set={set} errors={error ? errors : {}} userId={session.user.id} />}
             {s.key === 'interests' && <InterestFields d={d} set={set} />}
             {s.key === 'comfort' && <ComfortFields d={d} set={set} />}
@@ -97,7 +97,7 @@ export default function Onboarding() {
           <Button variant="ghost" onClick={() => { setDir(-1); setStep(step - 1) }} disabled={step === 0}>{t('common.back')}</Button>
           <div className="flex gap-2">
             {step > 0 && !last && <Button variant="ghost" onClick={() => { setDir(1); setStep(step + 1) }}>{t('common.skip')}</Button>}
-            <Button size="lg" onClick={next} busy={busy}>{last ? 'Finish and explore' : t('common.continue')}</Button>
+            <Button size="lg" onClick={next} busy={busy}>{last ? tx('Finish and explore', 'เสร็จแล้ว ไปสำรวจกัน') : t('common.continue')}</Button>
           </div>
         </div>
       </footer>

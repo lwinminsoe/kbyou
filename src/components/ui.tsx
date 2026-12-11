@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { clsx } from 'clsx'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { publicFileUrl } from '../lib/supabase'
+import { useI18n } from '../lib/i18n'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'lime' | 'danger'
 
@@ -85,21 +86,23 @@ export function Chip({ selected, onClick, children, icon, className }: {
   )
 }
 
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
+  const { tx } = useI18n()
   return (
     <div role="status" className="flex items-center justify-center gap-2 py-16 text-ink-3">
       <Loader2 className="size-5 animate-spin" aria-hidden />
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{label ?? tx('Loading…', 'กำลังโหลด…')}</span>
     </div>
   )
 }
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { tx } = useI18n()
   return (
     <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[10px] border-[1.5px] border-danger/30 bg-coral-soft/60 px-4 py-3 text-sm text-ink">
       <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden />
       <span className="flex-1">{message}</span>
-      {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Try again</Button>}
+      {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>{tx('Try again', 'ลองอีกครั้ง')}</Button>}
     </div>
   )
 }
@@ -167,6 +170,21 @@ export function Wordmark({ className }: { className?: string }) {
       <VennMark className="h-6 w-9" />
       <span className="font-display text-[22px] font-extrabold tracking-[-0.04em]">KBYOU</span>
     </span>
+  )
+}
+
+/** EN / ไทย switch for pages outside the signed-in shell. */
+export function LangToggle({ className }: { className?: string }) {
+  const { lang, setLang } = useI18n()
+  return (
+    <div role="radiogroup" aria-label="Language / ภาษา" className={clsx('flex rounded-full border-[1.5px] border-line bg-paper p-0.5 text-[13px] font-semibold', className)}>
+      {(['en', 'th'] as const).map((l) => (
+        <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)} lang={l}
+          className={clsx('min-h-9 min-w-11 rounded-full px-2.5', lang === l ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
+          {l === 'en' ? 'EN' : 'ไทย'}
+        </button>
+      ))}
+    </div>
   )
 }
 

@@ -22,7 +22,7 @@ type Row = { id: string; type: keyof typeof ICONS; activity_id: string | null; d
 export default function Notifications() {
   const { session } = useAuth()
   const me = session!.user.id
-  const { t, lang } = useI18n()
+  const { t, tx, lang } = useI18n()
   const { data, error, loading, reload, setData } = useAsync(async () => must(await supabase.from('notifications')
     .select('*, actor:profiles!notifications_actor_id_fkey(display_name, avatar_path)').eq('user_id', me)
     .order('created_at', { ascending: false }).limit(60)) as unknown as Row[], [me])
@@ -52,16 +52,16 @@ export default function Notifications() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title={t('nav.notifications')} action={unread > 0 ? <Button variant="secondary" size="sm" onClick={markAll}><CheckCheck className="size-4" />Mark all as read</Button> : undefined} />
+      <PageHeader title={t('nav.notifications')} action={unread > 0 ? <Button variant="secondary" size="sm" onClick={markAll}><CheckCheck className="size-4" />{tx('Mark all as read', 'อ่านทั้งหมดแล้ว')}</Button> : undefined} />
       {loading && !data && <Spinner />}
       {error && <ErrorNote message={error} onRetry={reload} />}
-      {data && data.length === 0 && <Empty title="All quiet" body="Join requests, approvals and new buddy connections will show up here." />}
+      {data && data.length === 0 && <Empty title={tx('All quiet', 'ยังเงียบอยู่')} body={tx('Join requests, approvals and new buddy connections will show up here.', 'คำขอเข้าร่วม การอนุมัติ และบัดดี้ใหม่จะแสดงที่นี่')} />}
       {data && data.length > 0 && (
         <ul className="flex flex-col divide-y divide-line rounded-card border-[1.5px] border-ink bg-paper">
           <AnimatePresence initial={false}>
             {data.map((n) => {
               const Icon = ICONS[n.type] ?? Bell
-              const text = t(`notif.${n.type}` as never, { actor: n.actor?.display_name ?? 'Someone', title: n.data?.title ?? 'an activity', status: n.data?.status?.replace('_', ' ') ?? '' })
+              const text = t(`notif.${n.type}` as never, { actor: n.actor?.display_name ?? tx('Someone', 'มีคน'), title: n.data?.title ?? tx('an activity', 'กิจกรรม'), status: n.data?.status ? t(`act.uni.${n.data.status}` as never) : '' })
               return (
                 <motion.li key={n.id} layout initial={{ opacity: 0, backgroundColor: '#EBE5FD' }} animate={{ opacity: 1, backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.8 }}>
                   <Link to={href(n)} onClick={() => open(n)} className="flex items-start gap-3.5 px-4 py-4 hover:bg-sand">
@@ -75,7 +75,7 @@ export default function Notifications() {
                       {n.type === 'activity_cancelled' && n.data?.reason && <span className="mt-0.5 block text-sm text-ink-2">“{n.data.reason}”</span>}
                       <span className="text-[13px] text-ink-3">{relativeTime(n.created_at, lang)}</span>
                     </span>
-                    {!n.read_at && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-violet" aria-label="Unread" />}
+                    {!n.read_at && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-violet" aria-label={tx('Unread', 'ยังไม่อ่าน')} />}
                   </Link>
                 </motion.li>
               )

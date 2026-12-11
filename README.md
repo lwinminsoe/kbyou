@@ -16,7 +16,7 @@ cp .env.example .env.local        # then paste the ANON_KEY printed by `npx supa
 npm run dev                       # http://localhost:5173
 ```
 
-Demo accounts (synthetic — not real students), password `kbyou-demo-2026` (local/testing only):
+Demo accounts (synthetic — not real students). Run `npm run demo:credentials` to give each its own password; they are written to the git-ignored `demo-credentials.local.md`. Share privately only.
 
 | Account | Use it to show |
 |---|---|

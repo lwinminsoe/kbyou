@@ -89,13 +89,13 @@ export function AppShell() {
       </header>
 
       <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-6 pb-16 focus:outline-none md:px-8 md:pt-10">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={location.pathname.split('/').slice(0, 3).join('/')}
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
-            <Outlet />
-          </motion.div>
-        </AnimatePresence>
+        {/* Enter-only page transition. An exit animation (AnimatePresence mode="wait") rendered the NEW route inside
+            the leaving wrapper and could stall at opacity 0, leaving a blank page in production builds. */}
+        <motion.div key={location.pathname.split('/').slice(0, 3).join('/')}
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
+          <Outlet />
+        </motion.div>
       </main>
 
       {/* Mobile tab bar */}

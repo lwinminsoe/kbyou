@@ -25,6 +25,9 @@
 - Vercel `kbyou`: env vars point at that project; tagged commit `77caafe5` deployed to production
   (`https://kbyou.vercel.app`). Generated deployment URLs are protected; the production domain is public (data needs sign-in).
 - `node scripts/hosted-verify.mjs sxwkwyhdwbcvcopxjkud`: 6/6 PASS.
+- final-candidate-2: fixes blank My plans / Explore after nav clicks in production builds (route exit animation stalled
+  at opacity 0 with the new page inside the leaving wrapper). Page transition is now enter-only. Reproduced and verified
+  with a nav-click probe on a production build (4/8 blank -> 0/8); smoke desktop 5/5, mobile 5/5, flows 9/9.
 
 ## Known limitations
 See BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".

@@ -20,13 +20,7 @@ to stay home. The activities already exist. Going alone is the hard part.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Discover<br/>activities picked for you] --> B[Connect<br/>with a buddy]
-    B --> C[Join<br/>organizer approves]
-    C --> D[Communicate<br/>private group chat]
-    D --> E[Participate<br/>show up together]
-```
+![Discover, Connect, Join, Communicate, Participate](docs/diagrams/how-it-works.png)
 
 1. **Discover.** Activities matched to your interests, languages and free time, with the reason for each pick.
 2. **Connect.** Buddy suggestions that show what you have in common. A connection only exists when both people say yes.
@@ -51,30 +45,7 @@ The database enforces these rules itself, so they hold even if someone bypasses 
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph Client["Browser: phone or desktop"]
-        UI["React app<br/>Thai and English"]
-    end
-    subgraph Vercel["Vercel"]
-        Site["Static site"]
-    end
-    subgraph Supabase["Supabase"]
-        Auth["Auth<br/>email and password"]
-        DB[("PostgreSQL<br/>Row Level Security")]
-        RPC["Protected functions<br/>join, approve, buddies, moderation"]
-        RT["Realtime<br/>live chat"]
-        ST["Storage<br/>private chat files"]
-    end
-    Site --> UI
-    UI --> Auth
-    UI -->|reads, limited by RLS| DB
-    UI -->|sensitive actions| RPC
-    RPC --> DB
-    DB --> RT
-    RT --> UI
-    UI -->|signed links, 5 min| ST
-```
+![KBYOU architecture: React app on Vercel, Supabase Auth, PostgreSQL with Row Level Security, protected functions, Realtime and Storage](docs/diagrams/architecture.png)
 
 Sensitive actions such as joining, approving, sending buddy requests and moderation never write to tables directly.
 They go through database functions that check permissions first.

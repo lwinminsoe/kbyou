@@ -154,6 +154,33 @@ await test('chat: leaving revokes chat access and frees a place', async () => {
   assert.equal(a.data.approved_count, 1)
 })
 
+
+await test('release #10: hiding a message revokes members\' access to its attachment (moderators keep it)', async () => {
+  const path = `${groupId}/${org.id}/${run}-note.png`
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  const up = await org.c.storage.from('chat-attachments').upload(path, png, { contentType: 'image/png' })
+  assert.ifError(up.error)
+  const sent = await org.c.rpc('send_attachment', { p_group: groupId, p_path: path, p_name: 'note.png', p_mime: 'image/png', p_size: png.length })
+  assert.ifError(sent.error)
+  const before = await org.c.storage.from('chat-attachments').createSignedUrl(path, 60)
+  assert.ifError(before.error)
+
+  const md = readFileSync(new URL('../demo-credentials.local.md', import.meta.url), 'utf8')
+  const modPw = md.split('\n').map((l) => l.split('|').map((x) => x.trim())).find((c) => c[2] === 'mod@demo.kbyou.app')[3].replaceAll('`', '')
+  const mod = createClient(URL_, KEY, { auth: { persistSession: false } })
+  assert.ifError((await mod.auth.signInWithPassword({ email: 'mod@demo.kbyou.app', password: modPw })).error)
+  assert.ifError((await mod.rpc('mod_hide_message', { p_message: sent.data, p_hidden: true })).error)
+
+  const row = await org.c.from('message_attachments').select('id').eq('storage_path', path)
+  assert.equal(row.data.length, 0, 'attachment row hidden from members')
+  const after = await org.c.storage.from('chat-attachments').createSignedUrl(path, 60)
+  assert.ok(after.error, 'members cannot get a new link to the hidden file')
+  const dl = await org.c.storage.from('chat-attachments').download(path)
+  assert.ok(dl.error, 'members cannot download the hidden file')
+  const modUrl = await mod.storage.from('chat-attachments').createSignedUrl(path, 60)
+  assert.ifError(modUrl.error)
+})
+
 await test('privacy: users only see their own student ID', async () => {
   await people[1].c.from('private_identity').update({ student_id: `T${run}`.slice(0, 12) }).eq('user_id', people[1].id)
   const theirs = await people[2].c.from('private_identity').select('student_id').eq('user_id', people[1].id)

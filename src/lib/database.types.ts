@@ -530,6 +530,9 @@ isOneToOne: false
               "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"identity_verified": boolean,"is_demo": boolean,"is_going": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
             }[]
                            },
+"can_read_attachment":
+{ Args: { "p_path": string }; Returns: boolean
+                           },
 "can_use_club":
 { Args: { "p_club": string }; Returns: boolean
                            },

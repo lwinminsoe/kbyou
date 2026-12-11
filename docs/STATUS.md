@@ -1,10 +1,12 @@
-# Status — Phase 03 (2026-12-11)
+# Status — release-candidate-1 (2026-12-11)
 
 ## Done
 - Orange "Orange Hour" visual identity across all screens (desktop + mobile), Thai and English.
 - `/app/profile` loading defect fixed with regression tests.
 - All independent-review P0 and P1 findings fixed, each with a regression test (see TEST_REPORT.md).
-- Checkpoint tag `phase03-stable` on https://github.com/lwinminsoe/kbyou (private).
+- Release #10–#12 fixed (hidden attachments, signed URL lifetime, mobile Group info).
+- Tag `release-candidate-1` on https://github.com/lwinminsoe/kbyou (private) — frozen for Codex QA.
+- Hosted project `ernenryalohgrehknqdn` verified reachable and empty; migrations not yet applied (needs Supabase CLI login by the Director).
 
 ## Waiting on the Director (hosted deployment)
 1. `! npx vercel login`.

@@ -1,6 +1,6 @@
-# Test report — Phase 03 (2026-12-11)
+# Test report — release-candidate-1 (2026-12-11)
 
-All results below were produced on the Phase 03 code (not `phase02-stable`), from a clean `npx supabase db reset` +
+All results below were produced on the release-candidate-1 code (not earlier tags), from a clean `npx supabase db reset` +
 `npm run demo:credentials`. Browser: **isolated Playwright Chromium** with a fresh throwaway profile per run (no personal
 profile or saved credentials). Viewports: desktop 1440×900, mobile Pixel 7 390×844.
 
@@ -10,10 +10,11 @@ profile or saved credentials). Viewports: desktop 1440×900, mobile Pixel 7 390�
 |---|---|---|
 | Type-check + clean production build | `rm -rf dist node_modules/.tmp && npm run build` | **pass** — main chunk 643 kB / 197 kB gzip, CSS 50 kB / 10 kB |
 | Unit (recommendation signals) | `npm test` | **5/5** |
-| DB integration + RLS (real API, throwaway users) | `npm run test:db` | **33/33** (incl. 10 review regressions) |
+| DB integration + RLS (real API, throwaway users) | `npm run test:db` | **34/34** (incl. 10 review regressions + hidden-attachment revocation) |
 | Screens, desktop + mobile | `npx playwright test e2e/screens.spec.ts` | **10/10** (34 screenshots) |
 | Behaviour (moderator, attachments, keyboard, two-account approval + realtime chat, reduced motion, axe) | `npx playwright test e2e/flows.spec.ts` | **8/8** |
 | Auth reliability (missing profile, request failure, repeated SIGNED_IN, stale result) | `npx playwright test e2e/session.spec.ts` | **5/5** |
+| Mobile (Group info button name/focus/Esc; sticky join action above tab bar) | `npx playwright test e2e/mobile.spec.ts` | **2/2** |
 | Accessibility (axe WCAG 2.1 A/AA) | in flows suite | **0 serious/critical** on 11 screens with the new orange palette |
 | Dev-only auth test hook absent from production bundle | `grep __kbyouSupabase dist/assets/*.js` | **0 files** |
 
@@ -33,6 +34,9 @@ The two new auth tests were checked against the previous `auth.tsx`: both **fail
 | P0-6 hidden/cancelled in buddy discovery | Visibility check in `_shares_buddy_activity`; shared-activity counts ignore hidden/cancelled | `review P0-6` |
 | P0-7 date validation on update | Same future / ≤180-day rules on any time change; finished or cancelled activities not editable | `review P0-7` |
 | P1 `public/__mobile.html` | Removed | — |
+| Release #10 hidden message attachments readable | `can_read_attachment` on row + storage object (migration 5) | `release #10` |
+| Release #11 attachment URL lifetime | 5-minute signed URLs; residual ≤5 min validity documented | (documented limitation) |
+| Release #12 mobile Group info button unnamed | `aria-label`, focus moves into panel, Esc closes and restores focus | `mobile.spec.ts` |
 | P1 docs (public avatars/covers, credentials) | `BACKEND_REVIEW.md`, `CLAUDE.md` corrected | — |
 
 ## Other Phase 03 fixes

@@ -27,6 +27,9 @@ const password = () => Array.from({ length: 4 }, () =>
 const psql = (sql) => execFileSync('docker', ['exec', '-i', 'supabase_db_kbyou', 'psql', '-U', 'postgres', '-tA', '-v', 'ON_ERROR_STOP=1'],
   { input: sql, encoding: 'utf8' }).trim()
 
+// --hosted: separate credentials for the hosted project; the local database is not touched.
+const HOSTED = process.argv.includes('--hosted')
+const suffix = HOSTED ? '.hosted' : ''
 const rows = ACCOUNTS.map(([email, who]) => ({ email, who, pw: password() }))
 const q = (s) => `'${s.replaceAll("'", "''")}'`
 
@@ -34,12 +37,12 @@ const q = (s) => `'${s.replaceAll("'", "''")}'`
 for (const r of rows) r.hash = psql(`select extensions.crypt(${q(r.pw)}, extensions.gen_salt('bf', 10));`)
 
 const updates = rows.map((r) => `update auth.users set encrypted_password = ${q(r.hash)}, updated_at = now() where email = ${q(r.email)};`).join('\n')
-psql(updates)
+if (!HOSTED) psql(updates)
 
-writeFileSync(new URL('../supabase/demo-passwords.local.sql', import.meta.url),
+writeFileSync(new URL(`../supabase/demo-passwords${suffix}.local.sql`, import.meta.url),
   `-- KBYOU demo account passwords (bcrypt hashes only). Run AFTER supabase/seed.sql on the hosted project.\n${updates}\n`)
 
-writeFileSync(new URL('../demo-credentials.local.md', import.meta.url), `# KBYOU demo accounts — PRIVATE
+writeFileSync(new URL(`../demo-credentials${suffix}.local.md`, import.meta.url), `# KBYOU demo accounts${HOSTED ? ' (HOSTED project)' : ' (local)'} — PRIVATE
 
 Synthetic accounts for team testing only. Share privately (e.g. a direct message), never in a public channel,
 README, slide or screenshot. Regenerate any time with \`npm run demo:credentials\`.
@@ -51,5 +54,5 @@ Generated: ${new Date().toISOString()}
 ${rows.map((r) => `| ${r.who} | ${r.email} | \`${r.pw}\` |`).join('\n')}
 `)
 
-console.log(`Updated ${rows.length} local demo accounts.`)
-console.log('Wrote demo-credentials.local.md and supabase/demo-passwords.local.sql (both git-ignored).')
+console.log(HOSTED ? `Generated ${rows.length} hosted demo credentials (local database untouched).` : `Updated ${rows.length} local demo accounts.`)
+console.log(`Wrote demo-credentials${suffix}.local.md and supabase/demo-passwords${suffix}.local.sql (both git-ignored).`)

@@ -20,6 +20,8 @@ type Member = { user_id: string; role: string; person: { id: string; display_nam
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'video/mp4', 'video/webm']
 const MAX_BYTES = 20 * 1024 * 1024
+// Signed links cannot be revoked once issued, so keep them short-lived; each render requests a fresh one.
+const SIGNED_URL_SECONDS = 300
 
 export default function ChatRoom() {
   const { groupId = '' } = useParams()
@@ -35,6 +37,11 @@ export default function ChatRoom() {
   const [uploading, setUploading] = useState(false)
   const [reportMsg, setReportMsg] = useState<number | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const infoButtonRef = useRef<HTMLButtonElement>(null)
+  const closeInfoRef = useRef<HTMLButtonElement>(null)
+  const closeInfo = () => { setShowInfo(false); infoButtonRef.current?.focus() }
+  // Opening the panel moves focus into it (on phones it covers the whole screen).
+  useEffect(() => { if (showInfo) closeInfoRef.current?.focus() }, [showInfo])
 
   const meta = useAsync(async () => {
     const g = must(await supabase.from('chat_groups').select('id, activity:activities(id, title, status, starts_at, is_demo)').eq('id', groupId).maybeSingle())
@@ -144,9 +151,9 @@ export default function ChatRoom() {
                 {live === 'live' ? tx('Live', 'ออนไลน์') : live === 'polling' ? tx('Refreshing every 5s', 'รีเฟรชทุก 5 วินาที') : tx('Connecting…', 'กำลังเชื่อมต่อ…')}
               </p>
             </div>
-            <button type="button" onClick={() => setShowInfo(!showInfo)} aria-expanded={showInfo} aria-controls="group-info"
+            <button type="button" ref={infoButtonRef} onClick={() => setShowInfo(!showInfo)} aria-expanded={showInfo} aria-controls="group-info" aria-label={tx('Group info', 'ข้อมูลกลุ่ม')}
               className="flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-2 hover:bg-sand hover:text-ink">
-              <Users className="size-4" aria-hidden /><span className="hidden sm:inline">{tx('Group info', 'ข้อมูลกลุ่ม')}</span>
+              <Users className="size-4" aria-hidden /><span className="hidden sm:inline" aria-hidden>{tx('Group info', 'ข้อมูลกลุ่ม')}</span>
             </button>
           </header>
 
@@ -235,10 +242,10 @@ export default function ChatRoom() {
         </section>
 
         {showInfo && (
-          <aside id="group-info" aria-label={tx('Group info', 'ข้อมูลกลุ่ม')} className="fixed inset-0 z-40 overflow-y-auto bg-paper p-5 md:static md:z-auto md:w-72 md:border-l md:border-line">
+          <aside id="group-info" aria-label={tx('Group info', 'ข้อมูลกลุ่ม')} onKeyDown={(e) => { if (e.key === 'Escape') closeInfo() }} className="fixed inset-0 z-40 overflow-y-auto bg-paper p-5 md:static md:z-auto md:w-72 md:border-l md:border-line">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">{tx('Group info', 'ข้อมูลกลุ่ม')}</h2>
-              <button type="button" onClick={() => setShowInfo(false)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-sand">{tx('Close', 'ปิด')}</button>
+              <button type="button" ref={closeInfoRef} onClick={closeInfo} className="min-h-11 rounded-full px-4 text-sm font-semibold hover:bg-sand">{tx('Close', 'ปิด')}</button>
             </div>
             <p className="mt-3 text-sm text-ink-2">{longDate(group.activity.starts_at, lang)}</p>
             <Link to={`/app/activity/${group.activity.id}`} className="mt-1 inline-block text-sm font-semibold text-brand-deep underline">{tx('View activity', 'ดูกิจกรรม')}</Link>
@@ -266,7 +273,7 @@ function AttachmentView({ a }: { a: Attachment }) {
   const { tx } = useI18n()
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
-    supabase.storage.from('chat-attachments').createSignedUrl(a.storage_path, 3600).then(({ data }) => setUrl(data?.signedUrl ?? null))
+    supabase.storage.from('chat-attachments').createSignedUrl(a.storage_path, SIGNED_URL_SECONDS).then(({ data }) => setUrl(data?.signedUrl ?? null))
   }, [a.storage_path])
   if (!url) return <span className="mb-1 block text-[13px] opacity-70">{tx('Loading', 'กำลังโหลด')} {a.file_name}…</span>
   if (a.mime_type.startsWith('image/')) return <img src={url} alt={a.file_name} className="mb-1.5 max-h-72 rounded-xl" loading="lazy" />

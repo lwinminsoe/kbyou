@@ -7,6 +7,7 @@ For the team's backend developer. Everything here is in `supabase/migrations/` (
 | `20261211000001_core_schema.sql` | Enums, 19 tables, guard triggers, helper predicates |
 | `20261211000002_rls_and_functions.sql` | RLS policies, SECURITY DEFINER RPCs, storage buckets + policies, realtime publication, function grants |
 | `20261211000003_privacy_hardening.sql` | Restricts `people_cards`; stops `is_demo` coming from sign-up metadata |
+| `20261211000005_hidden_attachments.sql` | `can_read_attachment`: members lose access to a hidden message's attachment row and storage object; moderators keep it for evidence |
 | `20261211000004_review_corrections.sql` | Independent-review fixes: club authorization, preference caps + rate limit + minimal cards, consent-scoped "go together", teacher/staff identity verification, function allowlist, date rules on update |
 | `../seed.sql` | Synthetic demo data (local/testing). Seeded demo passwords are random and unusable; `npm run demo:credentials` sets a unique strong password per account (plaintext only in git-ignored `demo-credentials.local.md`; bcrypt hashes in `supabase/demo-passwords.local.sql` for the hosted SQL editor) |
 
@@ -49,8 +50,8 @@ auth.users ─1:1─ profiles ─1:1─ private_identity (student_id)      ─1:
 | moderation_audit | moderators | — | — | — | every `mod_*` RPC |
 
 Storage: `avatars` and `covers` are **public buckets**: anyone who has an object URL can download it, **without signing in**. The app only shows them to signed-in users, but the files themselves are not access-controlled. Object paths are `<uploader uid>/<random uuid>.<ext>`, so a URL reveals the uploader's user id (not their name or student ID). Writes are limited to the uploader's own folder; JPEG/PNG/WebP ≤ 3 MB (avatars) / 5 MB (covers). Don't upload anything you would not put on a public notice board.
-`chat-attachments` **private**; read/upload only for `is_chat_member(<group>)`, upload path must be `<group>/<uid>/…`;
-allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB; app uses 1-hour signed URLs.
+`chat-attachments` **private**; read only through `can_read_attachment(path)` (member of the group AND message not hidden, or moderator); upload only for chat members under `<group>/<uid>/…`;
+allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB. The app requests **5-minute** signed URLs on each render. Limitation: a signed URL already issued cannot be revoked, so after a message is hidden or a member is removed, a link they already hold keeps working for at most 5 minutes.
 
 ## Invariants worth attacking
 

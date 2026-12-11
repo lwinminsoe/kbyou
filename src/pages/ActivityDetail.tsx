@@ -1,0 +1,379 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { AnimatePresence, motion } from 'motion/react'
+import {
+  ArrowLeft, BadgeCheck, CalendarDays, Clock, Flag, Languages, MapPin, MessagesSquare, Pencil, Sprout, Users,
+  Landmark, Check, X, Ban, HeartHandshake, Info,
+} from 'lucide-react'
+import { Cover } from '../components/Cover'
+import { Dialog } from '../components/Dialog'
+import { ReportDialog } from '../components/ReportDialog'
+import { BondMoment } from '../components/BondMoment'
+import { SignalList } from '../components/ActivityCard'
+import { useToast } from '../components/toast'
+import { Avatar, Badge, Button, ErrorNote, Field, Spinner, Textarea } from '../components/ui'
+import { useAuth } from '../lib/auth'
+import { ACTIVITY_SELECT, categoryMeta, isPast, spotsLeft, type ActivityBuddy, type ActivityWithOrganizer, type PersonCard } from '../lib/domain'
+import { longDate, relativeTime, timeRange } from '../lib/format'
+import { must, useAsync } from '../lib/hooks'
+import { languageName, useI18n } from '../lib/i18n'
+import { signalsFor } from '../lib/recommend'
+import { errorMessage, supabase } from '../lib/supabase'
+
+const PERSON = 'id, display_name, avatar_path, member_type, faculty, academic_year, is_demo'
+
+export default function ActivityDetail() {
+  const { id = '' } = useParams()
+  const { session, prefs, profile } = useAuth()
+  const { t, lang } = useI18n()
+  const toast = useToast()
+  const navigate = useNavigate()
+  const me = session?.user.id
+  const [joinOpen, setJoinOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [justSent, setJustSent] = useState(false)
+  const [bond, setBond] = useState<PersonCard | null>(null)
+
+  const { data, error, loading, reload } = useAsync(async () => {
+    const act = must(await supabase.from('activities').select(ACTIVITY_SELECT).eq('id', id).maybeSingle()) as unknown as ActivityWithOrganizer | null
+    if (!act) return null
+    const isOrg = act.organizer_id === me
+    const [mine, reqs, people, buddies, chat] = await Promise.all([
+      supabase.from('activity_join_requests').select('*').eq('activity_id', id).eq('user_id', me!).maybeSingle(),
+      isOrg ? supabase.from('activity_join_requests').select(`*, person:profiles!activity_join_requests_user_id_fkey(${PERSON})`)
+        .eq('activity_id', id).eq('status', 'pending').order('created_at') : Promise.resolve({ data: [], error: null }),
+      supabase.from('participations').select(`role, joined_at, person:profiles!participations_user_id_fkey(${PERSON})`).eq('activity_id', id).order('joined_at'),
+      supabase.rpc('activity_buddies', { p_activity: id }),
+      supabase.from('chat_groups').select('id').eq('activity_id', id).maybeSingle(),
+    ])
+    return {
+      act, isOrg,
+      mine: must(mine),
+      requests: (must(reqs) ?? []) as unknown as { id: string; message: string | null; looking_for_buddy: boolean; created_at: string; person: PersonRow }[],
+      people: (must(people) ?? []) as unknown as { role: string; person: PersonRow }[],
+      buddies: (must(buddies) ?? []) as ActivityBuddy[],
+      chatId: chat.data?.id ?? null,
+    }
+  }, [id, me])
+
+  if (loading && !data) return <Spinner label={t('common.loading')} />
+  if (error) return <ErrorNote message={error} onRetry={reload} />
+  if (!data) return <div className="py-16"><h1 className="text-3xl font-bold">Activity not found</h1><p className="mt-2 text-ink-2">It may have been removed or hidden by a moderator.</p><Link to="/app" className="mt-4 inline-block font-semibold text-violet-deep underline">Back to Explore</Link></div>
+
+  const { act: a, isOrg, mine, requests, people, buddies, chatId } = data
+  const left = spotsLeft(a)
+  const past = isPast(a)
+  const status = mine?.status
+  const meta = categoryMeta(a.category)
+  const canRequest = !isOrg && a.status === 'published' && !past && left > 0 && (!status || status === 'withdrawn')
+  const inGroup = isOrg || status === 'approved'
+
+  async function respond(reqId: string, approve: boolean) {
+    setBusyId(`${reqId}:${approve}`)
+    const { error } = await supabase.rpc('respond_join_request', { p_request: reqId, p_approve: approve })
+    setBusyId(null)
+    if (error) return toast('error', errorMessage(error))
+    toast('success', approve ? 'Approved — they can now see the group chat.' : 'Request declined.')
+    reload(true)
+  }
+
+  async function leave() {
+    const { error } = await supabase.rpc('leave_activity', { p_activity: a.id })
+    if (error) return toast('error', errorMessage(error))
+    toast('success', status === 'approved' ? 'You left the activity.' : 'Request withdrawn.')
+    reload(true)
+  }
+
+  async function connect(person: ActivityBuddy) {
+    setBusyId(person.id)
+    const { data: res, error } = await supabase.rpc('send_buddy_request', { p_to: person.id, p_activity: a.id })
+    setBusyId(null)
+    if (error) return toast('error', errorMessage(error))
+    if ((res as { status: string }).status === 'matched') setBond(person)
+    else toast('success', `Request sent to ${person.display_name}.`)
+    reload(true)
+  }
+
+  return (
+    <article>
+      <button type="button" onClick={() => navigate(-1)} className="mb-5 inline-flex min-h-10 items-center gap-1.5 rounded-full pr-3 text-sm font-semibold text-ink-2 hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden />{t('common.back')}
+      </button>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
+        <div className="min-w-0">
+          <div className="relative aspect-[16/8] overflow-hidden rounded-card border-[1.5px] border-ink">
+            <Cover id={a.id} category={a.category} coverPath={a.cover_path} size="lg" />
+            <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+              <Badge className="bg-paper text-ink"><meta.icon className="size-3.5" aria-hidden />{t(`cat.${a.category}` as never)}</Badge>
+              {a.is_demo && <Badge className="bg-paper text-ink-2">{t('act.demo')} · synthetic</Badge>}
+            </div>
+          </div>
+
+          <h1 className="mt-6 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-extrabold">{a.title}</h1>
+          {a.status === 'cancelled' && <p className="mt-3"><Badge tone="coral"><Ban className="size-3.5" />{t('act.cancelled')}</Badge></p>}
+          {a.is_hidden && <p className="mt-3"><Badge tone="coral">Hidden by moderators{a.hidden_reason ? `: ${a.hidden_reason}` : ''}</Badge></p>}
+
+          <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
+            <Fact icon={CalendarDays} label="Date">{longDate(a.starts_at, lang)}</Fact>
+            <Fact icon={Clock} label="Time">{timeRange(a.starts_at, a.ends_at, lang)}</Fact>
+            <Fact icon={MapPin} label="Location">{a.location}</Fact>
+            <Fact icon={Languages} label="Languages">{a.languages.map((l) => languageName(l, lang)).join(', ')}</Fact>
+            <Fact icon={Users} label="Places">{a.capacity} total · <strong className={left === 0 ? 'text-danger' : ''}>{left === 0 ? t('act.full') : t('act.spotsLeft', { n: left })}</strong></Fact>
+            {a.beginner_friendly && <Fact icon={Sprout} label="Level">{t('act.beginner')}</Fact>}
+          </dl>
+
+          <div className="mt-6 max-w-[68ch] text-[17px] leading-relaxed whitespace-pre-line text-ink">{a.description}</div>
+
+          <UniversityApproval status={a.university_approval} />
+
+          {/* Find someone to go with */}
+          {!isOrg && buddies.length > 0 && (
+            <section aria-labelledby="go-with" className="mt-12">
+              <h2 id="go-with" className="flex items-center gap-2 text-2xl font-bold"><HeartHandshake className="size-6 text-violet" aria-hidden />Go together</h2>
+              <p className="mt-1 text-ink-2">These people asked to be matched with someone for this activity.</p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {buddies.map((b) => (
+                  <li key={b.id} className="flex items-center gap-3 rounded-card border-[1.5px] border-line bg-paper p-3">
+                    <Avatar path={b.avatar_path} name={b.display_name} size={44} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{b.display_name}</p>
+                      <p className="truncate text-[13px] text-ink-3">{b.is_going ? 'Going' : 'Asked to join'}{b.shared_categories.length + b.shared_languages.length > 0 ? ` · ${b.shared_categories.length + b.shared_languages.length} things in common` : ''}</p>
+                    </div>
+                    {b.id !== me && <Button size="sm" variant="secondary" busy={busyId === b.id} onClick={() => connect(b)}>Connect</Button>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Organizer: requests */}
+          {isOrg && (
+            <section aria-labelledby="reqs" className="mt-12">
+              <h2 id="reqs" className="text-2xl font-bold">Join requests <span className="text-ink-3 tabular">({requests.length})</span></h2>
+              {requests.length === 0 ? <p className="mt-2 text-ink-2">No one is waiting. New requests appear here and in your notifications.</p> : (
+                <ul className="mt-4 flex flex-col gap-3">
+                  <AnimatePresence initial={false}>
+                    {requests.map((r) => (
+                      <motion.li key={r.id} layout exit={{ opacity: 0, x: 40, transition: { duration: 0.25 } }}
+                        className="flex flex-col gap-3 rounded-card border-[1.5px] border-line bg-paper p-4 sm:flex-row sm:items-center">
+                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                          <Avatar path={r.person.avatar_path} name={r.person.display_name} size={44} />
+                          <div className="min-w-0">
+                            <p className="font-semibold">{r.person.display_name} <span className="font-normal text-ink-3">· {t(`member.${r.person.member_type}`)}{r.person.faculty ? `, ${r.person.faculty}` : ''}</span></p>
+                            {r.message && <p className="mt-1 text-[15px] text-ink-2">“{r.message}”</p>}
+                            <p className="mt-1 text-[13px] text-ink-3">{relativeTime(r.created_at, lang)}{r.looking_for_buddy ? ' · looking for a buddy' : ''}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 sm:shrink-0">
+                          <Button size="sm" variant="ghost" busy={busyId === `${r.id}:false`} disabled={!!busyId} onClick={() => respond(r.id, false)}><X className="size-4" />Decline</Button>
+                          <Button size="sm" variant="lime" busy={busyId === `${r.id}:true`} disabled={!!busyId || left === 0} onClick={() => respond(r.id, true)}><Check className="size-4" />Approve</Button>
+                        </div>
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              )}
+              {left === 0 && requests.length > 0 && <p className="mt-3 text-sm text-ink-2">The activity is full. Edit it to add places before approving more people.</p>}
+            </section>
+          )}
+
+          {/* Participants: visible to members */}
+          {inGroup && (
+            <section aria-labelledby="people" className="mt-12">
+              <h2 id="people" className="text-2xl font-bold">Who's going <span className="text-ink-3 tabular">({people.length})</span></h2>
+              <ul className="mt-4 flex flex-col divide-y divide-line">
+                <AnimatePresence initial={false}>
+                  {people.map((p) => (
+                    <motion.li key={p.person.id} layout initial={{ opacity: 0, backgroundColor: '#DDF77A' }} animate={{ opacity: 1, backgroundColor: 'rgba(221,247,122,0)' }}
+                      transition={{ duration: 1.2 }} className="flex items-center gap-3 py-3">
+                      <Avatar path={p.person.avatar_path} name={p.person.display_name} size={36} />
+                      <span className="flex-1 font-medium">{p.person.display_name}</span>
+                      {p.role === 'organizer' ? <Badge tone="violet">{t('act.organizer')}</Badge> : isOrg && (
+                        <button type="button" className="text-sm font-semibold text-ink-3 underline-offset-2 hover:text-danger hover:underline"
+                          onClick={async () => {
+                            const { error } = await supabase.rpc('remove_participant', { p_activity: a.id, p_user: p.person.id })
+                            if (error) toast('error', errorMessage(error)); else { toast('success', `${p.person.display_name} was removed.`); reload(true) }
+                          }}>Remove</button>
+                      )}
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+            </section>
+          )}
+        </div>
+
+        {/* Action rail */}
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="ticket-notch overflow-hidden rounded-card border-[1.5px] border-ink bg-paper">
+            <div className="p-5">
+              <p className="text-[13px] font-semibold text-ink-3">{t('act.organizer')}</p>
+              <div className="mt-2 flex items-center gap-3">
+                <Avatar path={a.organizer.avatar_path} name={a.organizer.display_name} size={44} />
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1 font-semibold">{a.organizer.display_name}
+                    {a.organizer.organizers?.verified && <BadgeCheck className="size-4 text-violet" aria-label={t('act.verified')} />}
+                  </p>
+                  <p className="truncate text-[13px] text-ink-3">{a.organizer.organizers?.verified ? (a.organizer.organizers.title ?? t('act.verified')) : t(`member.${a.organizer.member_type}`)}</p>
+                </div>
+              </div>
+              {a.club && (
+                <p className="mt-3 text-[13px] text-ink-3">
+                  Club: <span className="font-semibold text-ink-2">{a.club.name}</span>
+                  {a.club.source_url && <> · <a href={a.club.source_url} target="_blank" rel="noreferrer" className="underline">listed by KBU OIA</a></>}
+                </p>
+              )}
+            </div>
+            <div className="border-t-[1.5px] border-dashed border-line p-5">
+              {!isOrg && <div className="mb-4"><SignalList signals={signalsFor(a, prefs)} max={5} /></div>}
+              <JoinState status={status} isOrg={isOrg} past={past} cancelled={a.status === 'cancelled'} full={left === 0} justSent={justSent} />
+              <div className="mt-4 flex flex-col gap-2">
+                {canRequest && <Button size="lg" onClick={() => setJoinOpen(true)}>{t('act.requestJoin')}</Button>}
+                {inGroup && chatId && (
+                  <Link to={`/app/chats/${chatId}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime px-6 font-semibold text-ink hover:bg-lime-deep">
+                    <MessagesSquare className="size-4" aria-hidden />{t('act.openChat')}
+                  </Link>
+                )}
+                {!isOrg && (status === 'pending' || status === 'approved') && !past && (
+                  <Button variant="ghost" onClick={leave}>{status === 'pending' ? t('act.withdraw') : t('act.leave')}</Button>
+                )}
+                {isOrg && a.status === 'published' && !past && (<>
+                  <Link to={`/app/activity/${a.id}/edit`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink font-semibold hover:bg-sand">
+                    <Pencil className="size-4" aria-hidden />Edit activity
+                  </Link>
+                  <Button variant="danger" onClick={() => setCancelOpen(true)}>Cancel activity</Button>
+                </>)}
+              </div>
+            </div>
+          </div>
+          {!isOrg && (
+            <button type="button" onClick={() => setReportOpen(true)} className="mt-3 inline-flex min-h-10 items-center gap-1.5 px-1 text-sm text-ink-3 hover:text-ink">
+              <Flag className="size-3.5" aria-hidden />Report this activity
+            </button>
+          )}
+        </aside>
+      </div>
+
+      <JoinDialog open={joinOpen} onClose={() => setJoinOpen(false)} activityId={a.id} title={a.title}
+        onDone={() => { setJoinOpen(false); setJustSent(true); reload(true) }} />
+      <CancelDialog open={cancelOpen} onClose={() => setCancelOpen(false)} activityId={a.id} onDone={() => { setCancelOpen(false); reload(true) }} />
+      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} targetType="activity" targetId={a.id} label="activity" />
+      <BondMoment me={{ name: profile?.display_name ?? '', avatar: profile?.avatar_path ?? null }} other={bond} onClose={() => setBond(null)} />
+    </article>
+  )
+}
+
+type PersonRow = { id: string; display_name: string; avatar_path: string | null; member_type: 'student' | 'teacher' | 'staff'; faculty: string | null; academic_year: number | null; is_demo: boolean }
+
+function Fact({ icon: Icon, label, children }: { icon: typeof Clock; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <Icon className="mt-0.5 size-5 shrink-0 text-violet" aria-hidden />
+      <div><dt className="text-[13px] font-semibold text-ink-3">{label}</dt><dd className="text-[15px]">{children}</dd></div>
+    </div>
+  )
+}
+
+function UniversityApproval({ status }: { status: string }) {
+  const { t } = useI18n()
+  if (status === 'not_required') return null
+  const tone = status === 'approved' ? 'lime' : status === 'pending' ? 'sky' : 'coral'
+  return (
+    <div className="mt-8 flex max-w-[68ch] gap-3 rounded-card border-[1.5px] border-line bg-paper p-4">
+      <Landmark className="mt-0.5 size-5 shrink-0 text-ink-2" aria-hidden />
+      <div>
+        <Badge tone={tone}>{t(`act.uni.${status}` as never)}</Badge>
+        <p className="mt-2 text-sm text-ink-2">University approval is the official status of the event itself, set by KBU moderators. It is separate from the organizer approving who can join.</p>
+      </div>
+    </div>
+  )
+}
+
+function JoinState({ status, isOrg, past, cancelled, full, justSent }: { status?: string; isOrg: boolean; past: boolean; cancelled: boolean; full: boolean; justSent: boolean }) {
+  const { t } = useI18n()
+  let text: string | null = null
+  let tone = 'text-ink-2'
+  if (isOrg) text = 'You are organizing this activity.'
+  else if (cancelled) { text = t('act.cancelled'); tone = 'text-danger' }
+  else if (past) text = t('act.past')
+  else if (status === 'approved') { text = t('act.approved'); tone = 'text-success font-semibold' }
+  else if (status === 'pending') text = t('act.pending')
+  else if (status === 'rejected' || status === 'removed') text = t('act.rejected')
+  else if (full) { text = `${t('act.full')}. Check back — places open when someone leaves.`; tone = 'text-danger' }
+  else text = 'The organizer reviews each request. You will get a notification when they reply.'
+  return (
+    <AnimatePresence mode="wait">
+      <motion.p key={text} className={`flex items-start gap-2 text-[15px] ${tone}`}
+        initial={justSent && status === 'pending' ? { opacity: 0, scale: 0.9, rotate: -2 } : { opacity: 0 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}>
+        {status === 'pending' ? <Clock className="mt-0.5 size-4 shrink-0" /> : status === 'approved' ? <Check className="mt-0.5 size-4 shrink-0" /> : <Info className="mt-0.5 size-4 shrink-0" />}
+        {text}
+      </motion.p>
+    </AnimatePresence>
+  )
+}
+
+function JoinDialog({ open, onClose, activityId, title, onDone }: { open: boolean; onClose: () => void; activityId: string; title: string; onDone: () => void }) {
+  const toast = useToast()
+  const [message, setMessage] = useState('')
+  const [buddy, setBuddy] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  async function submit() {
+    setBusy(true); setError(null)
+    const { error } = await supabase.rpc('request_to_join', { p_activity: activityId, p_message: message.trim() || undefined, p_looking_for_buddy: buddy })
+    setBusy(false)
+    if (error) return setError(errorMessage(error))
+    toast('success', 'Request sent. The organizer has been notified.')
+    setMessage(''); onDone()
+  }
+  return (
+    <Dialog open={open} onClose={onClose} title={`Ask to join ${title}`}>
+      <div className="flex flex-col gap-4">
+        <Field label="Say hi to the organizer (optional)" htmlFor="join-msg" hint="A line about you helps — e.g. your level, or that you're coming alone.">
+          <Textarea id="join-msg" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={280} />
+        </Field>
+        <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line p-3 has-checked:border-violet has-checked:bg-violet-soft/50">
+          <input type="checkbox" checked={buddy} onChange={(e) => setBuddy(e.target.checked)} className="mt-1 size-4 accent-violet" />
+          <span><span className="font-semibold">Match me with someone to go with</span><br />
+            <span className="text-sm text-ink-2">Others who ask to join can see your name and connect with you before the day.</span></span>
+        </label>
+        {error && <ErrorNote message={error} />}
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button onClick={submit} busy={busy}>Send request</Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function CancelDialog({ open, onClose, activityId, onDone }: { open: boolean; onClose: () => void; activityId: string; onDone: () => void }) {
+  const toast = useToast()
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  return (
+    <Dialog open={open} onClose={onClose} title="Cancel this activity?">
+      <div className="flex flex-col gap-4">
+        <p className="text-ink-2">Everyone who joined or asked to join will be notified. The group chat becomes read-only. This cannot be undone.</p>
+        <Field label="Reason (shared with participants)" htmlFor="cancel-reason">
+          <Textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={280} />
+        </Field>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>Keep it</Button>
+          <Button variant="danger" busy={busy} onClick={async () => {
+            setBusy(true)
+            const { error } = await supabase.rpc('cancel_activity', { p_activity: activityId, p_reason: reason.trim() || undefined })
+            setBusy(false)
+            if (error) return toast('error', errorMessage(error))
+            toast('success', 'Activity cancelled. Participants were notified.')
+            onDone()
+          }}>Cancel activity</Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}

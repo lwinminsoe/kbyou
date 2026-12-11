@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* KBYOU design tokens.
+   Palette refined from the Director's starting palette; every text pairing checked for WCAG AA. */
+@theme {
+  --color-ivory: #f8f7f2;        /* page */
+  --color-paper: #fffefa;        /* raised surface */
+  --color-sand: #efece2;         /* sunken / hover surface */
+  --color-line: #dedad0;         /* hairlines */
+  --color-ink: #191919;          /* primary text 16.9:1 on ivory */
+  --color-ink-2: #45423b;        /* secondary text 9.6:1 */
+  --color-ink-3: #67635a;        /* muted text 5.6:1 */
+  --color-violet: #7047eb;       /* brand accent; white text on it 5.3:1 */
+  --color-violet-deep: #5228c9;  /* violet text on ivory 7.4:1 */
+  --color-violet-soft: #ebe5fd;
+  --color-lime: #ddf77a;         /* ink text on lime 15:1 */
+  --color-lime-deep: #b9dc3c;
+  --color-coral: #ff7a59;        /* ink text on coral 7.2:1 */
+  --color-coral-soft: #ffe3da;
+  --color-sky: #8ec5ff;          /* ink text on sky 10:1 */
+  --color-sky-soft: #e0efff;
+  --color-danger: #b4232c;
+  --color-success: #2c6e2f;
+
+  --font-display: "Bricolage Grotesque Variable", "Anuphan Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Anuphan Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  --radius-card: 6px;
+  --shadow-lift: 0 1px 2px rgb(25 25 25 / 0.06), 0 8px 24px -12px rgb(25 25 25 / 0.18);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-line) transparent;
+  }
+  body { min-height: 100dvh; line-height: 1.55; }
+  ::selection { background: var(--color-lime); color: var(--color-ink); }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    font-variation-settings: "opsz" 48;
+  }
+  input, textarea, select { caret-color: var(--color-violet); }
+  :focus-visible {
+    outline: 2.5px solid var(--color-violet);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* The perforated edge on activity tickets: real notches cut with a mask, not a decoration line. */
+.ticket-notch {
+  -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 100;
+  background: var(--color-ink); color: var(--color-paper);
+  padding: 10px 14px; border-radius: 6px; transition: top 0.15s;
+}
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}

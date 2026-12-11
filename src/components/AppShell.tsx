@@ -1,0 +1,122 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { AnimatePresence, motion } from 'motion/react'
+import { clsx } from 'clsx'
+import { Bell, Compass, CalendarCheck, Plus, HeartHandshake, MessagesSquare, ShieldCheck } from 'lucide-react'
+import { Avatar, Wordmark } from './ui'
+import { useAuth } from '../lib/auth'
+import { useI18n } from '../lib/i18n'
+import { supabase } from '../lib/supabase'
+
+function useUnreadCount(userId: string | undefined) {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    if (!userId) return
+    const load = async () => {
+      const { count: c } = await supabase.from('notifications').select('id', { count: 'exact', head: true })
+        .eq('user_id', userId).is('read_at', null)
+      setCount(c ?? 0)
+    }
+    load()
+    const ch = supabase.channel(`notif-count-${userId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, load)
+      .subscribe()
+    const onRead = () => load()
+    window.addEventListener('kbyou:notifications-read', onRead)
+    return () => { supabase.removeChannel(ch); window.removeEventListener('kbyou:notifications-read', onRead) }
+  }, [userId])
+  return count
+}
+
+export function AppShell() {
+  const { profile, isModerator, session } = useAuth()
+  const { t } = useI18n()
+  const unread = useUnreadCount(session?.user.id)
+  const location = useLocation()
+
+  const nav = [
+    { to: '/app', label: t('nav.explore'), icon: Compass, end: true },
+    { to: '/app/plans', label: t('nav.plans'), icon: CalendarCheck },
+    { to: '/app/create', label: t('nav.create'), icon: Plus, create: true },
+    { to: '/app/buddies', label: t('nav.buddies'), icon: HeartHandshake },
+    { to: '/app/chats', label: t('nav.chats'), icon: MessagesSquare },
+  ]
+
+  return (
+    <div className="min-h-dvh pb-24 md:pb-0">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <header className="sticky top-0 z-30 border-b border-line bg-ivory/92 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 md:px-8">
+          <Link to="/app" aria-label="KBYOU home"><Wordmark /></Link>
+          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
+            {nav.filter((n) => !n.create).map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end}
+                className={({ isActive }) => clsx('relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors',
+                  isActive ? 'text-ink' : 'text-ink-3 hover:text-ink')}>
+                {({ isActive }) => (<>
+                  {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-sand" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                  <span className="relative">{n.label}</span>
+                </>)}
+              </NavLink>
+            ))}
+            {isModerator && (
+              <NavLink to="/app/moderation" className={({ isActive }) => clsx('flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium', isActive ? 'bg-sand text-ink' : 'text-ink-3 hover:text-ink')}>
+                <ShieldCheck className="size-4" aria-hidden />{t('nav.moderation')}
+              </NavLink>
+            )}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <Link to="/app/create" className="hidden min-h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-violet-deep md:inline-flex">
+              <Plus className="size-4" aria-hidden />{t('nav.create')}
+            </Link>
+            <Link to="/app/notifications" aria-label={`${t('nav.notifications')}${unread ? `, ${unread} unread` : ''}`}
+              className="relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-sand hover:text-ink">
+              <Bell className="size-5" aria-hidden />
+              <AnimatePresence>
+                {unread > 0 && (
+                  <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+                    className="absolute top-1.5 right-1.5 flex min-w-5 items-center justify-center rounded-full bg-violet px-1 text-[11px] leading-5 font-bold text-paper tabular">
+                    {unread > 9 ? '9+' : unread}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </Link>
+            <Link to="/app/profile" aria-label={t('nav.profile')} className="rounded-full p-0.5 hover:ring-2 hover:ring-line">
+              <Avatar path={profile?.avatar_path} name={profile?.display_name ?? '?'} size={36} />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-6 pb-16 focus:outline-none md:px-8 md:pt-10">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={location.pathname.split('/').slice(0, 3).join('/')}
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
+            <Outlet />
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      {/* Mobile tab bar */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden">
+        <ul className="mx-auto flex max-w-md items-stretch justify-between px-2">
+          {nav.map((n) => (
+            <li key={n.to} className="flex-1">
+              <NavLink to={n.to} end={n.end}
+                className={({ isActive }) => clsx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold',
+                  isActive ? 'text-ink' : 'text-ink-3')}>
+                {({ isActive }) => n.create ? (
+                  <span className="flex size-11 items-center justify-center rounded-full bg-ink text-lime"><n.icon className="size-5" aria-hidden /><span className="sr-only">{n.label}</span></span>
+                ) : (<>
+                  <n.icon className={clsx('size-5', isActive && 'text-violet')} aria-hidden strokeWidth={isActive ? 2.4 : 2} />
+                  {n.label}
+                </>)}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}

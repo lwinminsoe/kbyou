@@ -122,7 +122,7 @@ export default function ChatRoom() {
     <div className="py-16">
       <h1 className="text-3xl font-bold">{tx("You're not in this group", 'คุณไม่ได้อยู่ในกลุ่มนี้')}</h1>
       <p className="mt-2 text-ink-2">{tx('Group chats are only for the organizer and approved participants.', 'แชทกลุ่มสำหรับผู้จัดและผู้เข้าร่วมที่ได้รับอนุมัติเท่านั้น')}</p>
-      <Link to="/app/chats" className="mt-4 inline-block font-semibold text-violet-deep underline">{tx('Back to chats', 'กลับไปหน้าแชท')}</Link>
+      <Link to="/app/chats" className="mt-4 inline-block font-semibold text-brand-deep underline">{tx('Back to chats', 'กลับไปหน้าแชท')}</Link>
     </div>
   )
 
@@ -131,8 +131,8 @@ export default function ChatRoom() {
   let lastDay = ''
 
   return (
-    <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-4rem)] flex-col md:mx-0 md:-mt-10 md:h-[calc(100dvh-4rem)] md:py-6">
-      <div className="flex min-h-0 flex-1 overflow-hidden md:rounded-card md:border-[1.5px] md:border-ink md:bg-paper">
+    <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-5.75rem)] flex-col md:mx-0 md:-mt-10 md:h-[calc(100dvh-4rem)] md:py-6">
+      <div className="flex min-h-0 flex-1 overflow-hidden md:rounded-card md:bg-paper md:ring-1 md:ring-line">
         <section className="flex min-w-0 flex-1 flex-col" aria-label={tx('Messages', 'ข้อความ')}>
           <header className="flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
             <Link to="/app/chats" aria-label={tx('Back to chats', 'กลับไปหน้าแชท')} className="flex size-10 items-center justify-center rounded-full hover:bg-sand md:hidden"><ArrowLeft className="size-5" /></Link>
@@ -140,7 +140,7 @@ export default function ChatRoom() {
               <Link to={`/app/activity/${group.activity.id}`} className="block truncate font-bold hover:underline">{group.activity.title}</Link>
               <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
                 {tx(`${members.length} members`, `สมาชิก ${members.length} คน`)} ·
-                <span className={clsx('inline-block size-2 rounded-full', live === 'live' ? 'bg-success' : live === 'polling' ? 'bg-coral' : 'bg-line')} aria-hidden />
+                <span className={clsx('inline-block size-2 rounded-full', live === 'live' ? 'bg-success' : live === 'polling' ? 'bg-peach' : 'bg-line')} aria-hidden />
                 {live === 'live' ? tx('Live', 'ออนไลน์') : live === 'polling' ? tx('Refreshing every 5s', 'รีเฟรชทุก 5 วินาที') : tx('Connecting…', 'กำลังเชื่อมต่อ…')}
               </p>
             </div>
@@ -215,7 +215,7 @@ export default function ChatRoom() {
             <p className="flex items-center gap-2 border-t border-line bg-paper px-4 py-4 text-sm text-ink-2"><Info className="size-4" />{tx('This activity was cancelled. The chat is read-only.', 'กิจกรรมนี้ถูกยกเลิก แชทอ่านได้อย่างเดียว')}</p>
           ) : (
             <form onSubmit={submit} className="flex items-end gap-2 border-t border-line bg-paper px-3 py-3">
-              <label className={clsx('flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-2 hover:bg-sand hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-violet', uploading && 'pointer-events-none opacity-50')}>
+              <label className={clsx('flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-2 hover:bg-sand hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-brand-deep', uploading && 'pointer-events-none opacity-50')}>
                 {uploading ? <Loader2 className="size-5 animate-spin" /> : <Paperclip className="size-5" />}
                 <span className="sr-only">{tx('Attach a file', 'แนบไฟล์')}</span>
                 <input type="file" className="sr-only" accept={ALLOWED.join(',')} disabled={uploading}
@@ -225,9 +225,9 @@ export default function ChatRoom() {
               <textarea id="composer" value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={2000}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(e) } }}
                 placeholder={tx('Write a message…', 'พิมพ์ข้อความ…')}
-                className="max-h-36 min-h-11 flex-1 resize-none rounded-[22px] border-[1.5px] border-line bg-ivory px-4 py-2.5 text-[15px] placeholder:text-ink-3 focus:border-violet focus:outline-none" />
+                className="max-h-36 min-h-11 flex-1 resize-none rounded-[22px] border-[1.5px] border-line bg-ivory px-4 py-2.5 text-[15px] placeholder:text-ink-3 focus:border-brand focus:outline-none" />
               <motion.button whileTap={{ scale: 0.9 }} type="submit" disabled={!text.trim()} aria-label={tx('Send', 'ส่ง')}
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-violet text-paper transition-opacity disabled:opacity-40">
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-ink transition-opacity disabled:opacity-40">
                 <SendHorizontal className="size-5" />
               </motion.button>
             </form>
@@ -241,14 +241,14 @@ export default function ChatRoom() {
               <button type="button" onClick={() => setShowInfo(false)} className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-sand">{tx('Close', 'ปิด')}</button>
             </div>
             <p className="mt-3 text-sm text-ink-2">{longDate(group.activity.starts_at, lang)}</p>
-            <Link to={`/app/activity/${group.activity.id}`} className="mt-1 inline-block text-sm font-semibold text-violet-deep underline">{tx('View activity', 'ดูกิจกรรม')}</Link>
+            <Link to={`/app/activity/${group.activity.id}`} className="mt-1 inline-block text-sm font-semibold text-brand-deep underline">{tx('View activity', 'ดูกิจกรรม')}</Link>
             <h3 className="mt-6 mb-2 text-sm font-semibold text-ink-3">{tx('Members', 'สมาชิก')} ({members.length})</h3>
             <ul className="flex flex-col gap-2.5">
               {members.map((m) => (
                 <li key={m.user_id} className="flex items-center gap-2.5">
                   <Avatar path={m.person.avatar_path} name={m.person.display_name} size={32} />
                   <span className="flex-1 truncate text-[15px]">{m.person.display_name}{m.user_id === me ? tx(' (you)', ' (คุณ)') : ''}</span>
-                  {m.role === 'organizer' && <Badge tone="violet">{tx('Organizer', 'ผู้จัด')}</Badge>}
+                  {m.role === 'organizer' && <Badge tone="ink">{tx('Organizer', 'ผู้จัด')}</Badge>}
                 </li>
               ))}
             </ul>

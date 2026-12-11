@@ -8,7 +8,7 @@ import { Avatar, Badge, Button, Empty, ErrorNote, PageHeader, Spinner } from '..
 import { useAuth } from '../lib/auth'
 import type { PersonCard } from '../lib/domain'
 import { must, useAsync } from '../lib/hooks'
-import { languageName, useI18n } from '../lib/i18n'
+import { languageName, memberLabel, useI18n } from '../lib/i18n'
 import { errorMessage, supabase } from '../lib/supabase'
 
 export default function Buddies() {
@@ -73,12 +73,12 @@ export default function Buddies() {
               <ul className="grid gap-4 md:grid-cols-2">
                 <AnimatePresence initial={false}>
                   {data.incoming.map(({ req, card }) => (
-                    <PersonTile key={req.id} c={card!} note={req.message ? `“${req.message}”` : req.activity ? tx(`About ${req.activity.title}`, `เรื่อง ${req.activity.title}`) : undefined}
+                    <PersonTile key={req.id} c={card!} note={[req.activity ? tx(`Go together: ${req.activity.title}`, `ไปด้วยกัน: ${req.activity.title}`) : tx('General buddy request', 'คำขอเป็นบัดดี้ทั่วไป'), req.message ? `“${req.message}”` : ''].filter(Boolean).join(' — ')}
                       onReport={() => setReport(card!)} onBlock={() => block(card!)}>
                       <Button size="sm" variant="ghost" disabled={!!busy} busy={busy === req.id + ':n'}
                         onClick={() => act(req.id + ':n', () => supabase.rpc('respond_buddy_request', { p_request: req.id, p_accept: false }), () => toast('success', tx('Request declined. They are not told.', 'ปฏิเสธแล้ว อีกฝ่ายจะไม่ได้รับแจ้ง')))}>
                         <X className="size-4" />{tx('Not now', 'ไว้ก่อน')}</Button>
-                      <Button size="sm" variant="lime" disabled={!!busy} busy={busy === req.id}
+                      <Button size="sm" variant="brand" disabled={!!busy} busy={busy === req.id}
                         onClick={() => act(req.id, () => supabase.rpc('respond_buddy_request', { p_request: req.id, p_accept: true }), () => setBond(card!))}>
                         <Check className="size-4" />{tx('Accept', 'ยอมรับ')}</Button>
                     </PersonTile>
@@ -90,7 +90,7 @@ export default function Buddies() {
 
           <section aria-labelledby="suggested">
             <h2 id="suggested" className="mb-1 text-2xl font-bold">{tx('Suggested for you', 'แนะนำสำหรับคุณ')}</h2>
-            <p className="mb-4 text-ink-2">{tx('Ranked by shared interests, languages and free time. We show exactly why.', 'จัดลำดับจากความสนใจ ภาษา และเวลาว่างที่ตรงกัน พร้อมบอกเหตุผลชัดเจน')}</p>
+            <p className="mb-4 text-ink-2">{tx('General buddies: people with shared interests, languages or free time. To find someone for a specific activity, use “Go together” on that activity.', 'บัดดี้ทั่วไป: คนที่มีความสนใจ ภาษา หรือเวลาว่างตรงกัน หากอยากหาเพื่อนไปกิจกรรมใดกิจกรรมหนึ่ง ใช้ “ไปด้วยกัน” ในหน้ากิจกรรมนั้น')}</p>
             {data.suggestions.length === 0 ? (
               <Empty title={tx('No suggestions yet', 'ยังไม่มีคำแนะนำ')} body={tx('Add more interests and languages in your profile, or join an activity — people you meet there show up here.', 'เพิ่มความสนใจและภาษาในโปรไฟล์ หรือเข้าร่วมกิจกรรม — คนที่คุณเจอจะแสดงที่นี่')} />
             ) : (
@@ -113,7 +113,7 @@ export default function Buddies() {
             ) : (
               <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {data.buddies.map(({ match, card }) => (
-                  <PersonTile key={card!.id} c={card!} note={match.activity ? tx(`Met through ${match.activity.title}`, `รู้จักกันจาก ${match.activity.title}`) : undefined}
+                  <PersonTile key={card!.id} c={card!} note={match.activity ? tx(`Connected through ${match.activity.title}`, `เชื่อมต่อผ่าน ${match.activity.title}`) : tx('General buddy', 'บัดดี้ทั่วไป')}
                     onReport={() => setReport(card!)} onBlock={() => block(card!)}>
                     <Button size="sm" variant="ghost" onClick={() => act('rm' + card!.id, () => supabase.rpc('remove_buddy', { p_other: card!.id }), () => toast('success', tx('Connection removed.', 'ลบบัดดี้แล้ว')))}>
                       <UserMinus className="size-4" />{tx('Remove', 'ลบ')}</Button>
@@ -158,13 +158,13 @@ function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; n
   ]
   return (
     <motion.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}
-      className="relative flex flex-col gap-4 rounded-card border-[1.5px] border-ink bg-paper p-5">
+      className="relative flex flex-col gap-4 rounded-card bg-paper ring-1 ring-line p-5">
       <div className="flex items-start gap-3">
         <Avatar path={c.avatar_path} name={c.display_name} size={52} />
         <div className="min-w-0 flex-1">
           <p className="text-lg leading-tight font-bold">{c.display_name}</p>
           <p className="text-[13px] text-ink-3">
-            {t(`member.${c.member_type}`)}{c.faculty ? ` · ${c.faculty}` : ''}{c.academic_year ? tx(` · Year ${c.academic_year}`, ` · ปี ${c.academic_year}`) : ''}
+            {memberLabel(c.member_type, c.identity_verified, lang)}{c.faculty ? ` · ${c.faculty}` : ''}{c.academic_year ? tx(` · Year ${c.academic_year}`, ` · ปี ${c.academic_year}`) : ''}
           </p>
           {c.is_demo && <Badge tone="demo" className="mt-1">{tx('Demo profile', 'โปรไฟล์ตัวอย่าง')}</Badge>}
         </div>
@@ -172,7 +172,7 @@ function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; n
           <button type="button" aria-label={tx(`More options for ${c.display_name}`, `ตัวเลือกเพิ่มเติมสำหรับ ${c.display_name}`)} aria-expanded={menu} onClick={() => setMenu(!menu)}
             className="-mt-1 -mr-2 flex size-10 items-center justify-center rounded-full text-ink-3 hover:bg-sand hover:text-ink"><MoreHorizontal className="size-5" /></button>
           {menu && (
-            <div className="absolute top-10 right-0 z-10 w-44 rounded-[10px] border-[1.5px] border-ink bg-paper py-1 shadow-lift" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute top-10 right-0 z-10 w-44 rounded-[10px] bg-paper ring-1 ring-line py-1 shadow-lift" onMouseLeave={() => setMenu(false)}>
               <button type="button" onClick={() => { setMenu(false); onReport() }} className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-sand"><Flag className="size-4" />{tx('Report', 'รายงาน')}</button>
               <button type="button" onClick={() => { setMenu(false); onBlock() }} className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-danger hover:bg-sand"><Ban className="size-4" />{tx('Block', 'บล็อก')}</button>
             </div>
@@ -183,14 +183,14 @@ function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; n
       {note && <p className="text-[15px] text-ink">{note}</p>}
       {reasons.length > 0 && (
         <div>
-          <p className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-violet-deep"><Sparkles className="size-3.5" aria-hidden />{tx('In common', 'สิ่งที่เหมือนกัน')}</p>
+          <p className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-brand-deep"><Sparkles className="size-3.5" aria-hidden />{tx('In common', 'สิ่งที่เหมือนกัน')}</p>
           <ul className="flex flex-wrap gap-1.5">
-            {reasons.slice(0, 6).map((r) => <li key={r}><Badge tone="lime">{r}</Badge></li>)}
+            {reasons.slice(0, 6).map((r) => <li key={r}><Badge tone="brand">{r}</Badge></li>)}
           </ul>
         </div>
       )}
       {(c.mbti || c.zodiac) && (
-        <p className="text-[13px] text-ink-3">{tx('Icebreaker', 'เรื่องชวนคุย')}: {[c.mbti, c.zodiac && c.zodiac[0].toUpperCase() + c.zodiac.slice(1)].filter(Boolean).join(' · ')}</p>
+        <p className="text-[13px] text-ink-3">{tx('Just-for-fun icebreaker (not used for matching)', 'เรื่องชวนคุยแบบสนุกๆ (ไม่ใช้จับคู่)')}: {[c.mbti, c.zodiac && c.zodiac[0].toUpperCase() + c.zodiac.slice(1)].filter(Boolean).join(' · ')}</p>
       )}
       <div className="mt-auto flex justify-end gap-2">{children}</div>
     </motion.li>

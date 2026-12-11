@@ -9,7 +9,7 @@ import { errorMessage, supabase } from '../lib/supabase'
 
 const STEPS = [
   { key: 'about', title: ['First, you', 'เริ่มจากตัวคุณ'], sub: ['This is what people see when you ask to join or connect.', 'นี่คือสิ่งที่คนอื่นเห็นเมื่อคุณขอเข้าร่วมหรือขอเป็นบัดดี้'] },
-  { key: 'interests', title: ['What are you into?', 'คุณสนใจอะไร?'], sub: ['Pick as many as you like. This shapes what we suggest first.', 'เลือกได้หลายอย่าง เราจะใช้แนะนำกิจกรรมให้คุณ'] },
+  { key: 'interests', title: ['What are you into?', 'คุณสนใจอะไร?'], sub: ['Pick up to five. This shapes what we suggest first.', 'เลือกได้สูงสุดห้าอย่าง เราจะใช้แนะนำกิจกรรมให้คุณ'] },
   { key: 'comfort', title: ['What makes it easier to go?', 'อะไรทำให้คุณกล้าไปมากขึ้น?'], sub: ['Language, group size and timing — the things that decide whether you actually show up.', 'ภาษา ขนาดกลุ่ม และเวลา — สิ่งที่ตัดสินว่าคุณจะไปจริงหรือไม่'] },
   { key: 'icebreakers', title: ['Optional icebreakers', 'เรื่องชวนคุย (ไม่บังคับ)'], sub: ['Skip this if it is not your thing.', 'ข้ามได้ถ้าไม่สนใจ'] },
 ] as const
@@ -72,7 +72,7 @@ export default function Onboarding() {
         <div className="flex gap-1.5" aria-hidden>
           {STEPS.map((x, i) => (
             <div key={x.key} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-              <motion.div className="h-full bg-violet" initial={false} animate={{ width: i <= step ? '100%' : '0%' }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} />
+              <motion.div className="h-full bg-brand" initial={false} animate={{ width: i <= step ? '100%' : '0%' }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} />
             </div>
           ))}
         </div>

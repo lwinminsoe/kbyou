@@ -10,6 +10,8 @@ export const supabase = createClient<Database>(url ?? 'http://127.0.0.1:54421', 
   auth: { persistSession: true, autoRefreshToken: true },
 })
 
+if (import.meta.env.DEV) (window as unknown as { __kbyouSupabase: unknown }).__kbyouSupabase = supabase
+
 export function publicFileUrl(bucket: 'avatars' | 'covers', path: string | null | undefined) {
   if (!path) return null
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl

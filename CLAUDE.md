@@ -12,7 +12,9 @@ Supabase (Postgres, Auth, Storage, Realtime). Local Supabase runs in Docker on *
 - `npx supabase db reset` — re-apply migrations + `supabase/seed.sql` (demo data; times anchored to Asia/Bangkok)
 - `npm run dev` — app on http://localhost:5173
 - `npm test` — unit tests (vitest, `src/**/*.test.ts`)
-- `npm run test:db` — integration tests against the running DB (RLS, capacity race, chat access, buddies)
+- `npm run test:db` — integration tests against the running DB (RLS, capacity race, chat access, buddies, review regressions)
+- `npm run demo:credentials` — give each demo account a unique strong password (writes git-ignored `demo-credentials.local.md` + `supabase/demo-passwords.local.sql`); run after every `db reset`
+- `npx playwright test` — browser suites in an isolated Chromium profile (needs dev server + fresh `db reset` + credentials)
 - `npm run db:types` — regenerate `src/lib/database.types.ts` after any migration
 - `npm run build` — type-check + production build
 
@@ -22,6 +24,8 @@ Supabase (Postgres, Auth, Storage, Realtime). Local Supabase runs in Docker on *
   `notifications`, `user_roles`, `chat_members`.
 - `guard_activity` / `guard_organizer` triggers strip privileged columns when `current_user` is an API role.
 - Student IDs live only in `private_identity` (owner-only RLS; moderators via audited `mod_reveal_student_id`).
+- `club_id` only via `can_use_club`; `identity_verified` and organizer `verified/club_id` are moderator-only.
+- Every new SQL function is NOT executable by API roles by default; add it to the explicit grant list only if the app calls it.
 - Chat attachments: private bucket `chat-attachments/<group>/<sender>/…`, served by signed URLs only.
 - Never show success UI before the database confirms. Pending/failed states never reuse success motion.
 - MBTI/zodiac are icebreakers only; never used for ranking.
@@ -30,10 +34,12 @@ Supabase (Postgres, Auth, Storage, Realtime). Local Supabase runs in Docker on *
 - Do not deploy, create paid resources or push to a public remote without Director authorization.
 
 ## Design language
-Ivory/ink base, violet + lime accents, coral/sky secondary. Bricolage Grotesque (display) + Anuphan (UI, Thai+Latin).
-Brand device: the Venn "overlap" — used for the mark and the buddy-connection moment only. Activity cards are tickets
-(date stub + perforation). Covers are original generative art per category (`Cover.tsx`). No eyebrow labels, gradient
-text, glassmorphism, emoji-as-icons or fake stats. Motion uses CSS/Motion; `MotionConfig reducedMotion="user"`.
+"Orange Hour": ivory/ink base, KBYOU orange `#F45C19` as a FILL with ink text (white on orange fails AA); orange text uses
+`brand-deep`. Peach for soft highlights. Bricolage Grotesque condensed (`h1`, `.font-poster`) for poster headlines +
+Anuphan (UI, Thai+Latin). Brand device: two half-suns that join (`SunMark`, BondMoment, landing hero). Activity cards are
+posters with a white date stub; covers are original generative art per category (`Cover.tsx`: pattern + rising half-sun).
+The orange is our own design, not an official KBU colour code. No eyebrow labels, gradient text, glassmorphism,
+emoji-as-icons or fake stats. Motion uses CSS/Motion; `MotionConfig reducedMotion="user"`.
 
 ## Docs
 `docs/DECISIONS.md`, `docs/STATUS.md`, `docs/TEST_REPORT.md`, `docs/ASSETS.md` — keep current and concise.

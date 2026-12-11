@@ -99,7 +99,7 @@ export default function Profile() {
         <Section id="comfort" title={tx('Comfort preferences', 'สิ่งที่ทำให้คุณสบายใจ')}><ComfortFields d={d} set={set} /></Section>
         <Section id="privacy" title={tx('Icebreakers & privacy', 'เรื่องชวนคุยและความเป็นส่วนตัว')}><IcebreakerFields d={d} set={set} /></Section>
 
-        <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-full border-[1.5px] border-ink bg-paper p-2 pl-5 shadow-lift md:bottom-6">
+        <div className="sticky bottom-24 z-10 flex items-center gap-3 rounded-full bg-paper shadow-lift ring-1 ring-line p-2 pl-5 shadow-lift md:bottom-6">
           <span className="flex-1 text-sm text-ink-2">{tx('Changes save when you press Save.', 'การเปลี่ยนแปลงจะบันทึกเมื่อกดบันทึก')}</span>
           <Button onClick={save} busy={busy}>{busy ? t('common.saving') : t('common.save')}</Button>
         </div>
@@ -117,11 +117,11 @@ export default function Profile() {
 
         <Section id="organizer" title={tx('Organizer verification', 'การยืนยันผู้จัด')}>
           {org?.verified ? (
-            <p className="flex items-center gap-2"><BadgeCheck className="size-5 text-violet" /><span>{tx('You are a verified organizer', 'คุณเป็นผู้จัดที่ยืนยันแล้ว')}{org.title ? ` — ${org.title}` : ''}</span></p>
+            <p className="flex items-center gap-2"><BadgeCheck className="size-5 text-brand" /><span>{tx('You are a verified organizer', 'คุณเป็นผู้จัดที่ยืนยันแล้ว')}{org.title ? ` — ${org.title}` : ''}</span></p>
           ) : (
             <div className="flex flex-col gap-3">
               <p className="text-ink-2">{tx('Verified organizers get a badge on their activities. A KBU moderator checks that you organize for a real club, office or group.', 'ผู้จัดที่ยืนยันแล้วจะมีเครื่องหมายบนกิจกรรม ผู้ดูแลจะตรวจสอบว่าคุณจัดกิจกรรมให้ชมรม หน่วยงาน หรือกลุ่มที่มีอยู่จริง')}</p>
-              {org?.verification_requested_at && <Badge tone="sky" className="self-start">{tx('Request pending review', 'คำขอรอการตรวจสอบ')}</Badge>}
+              {org?.verification_requested_at && <Badge tone="soft" className="self-start">{tx('Request pending review', 'คำขอรอการตรวจสอบ')}</Badge>}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1"><Field label={tx('Club, office or group you organize for', 'ชมรม หน่วยงาน หรือกลุ่มที่คุณจัดกิจกรรมให้')} htmlFor="org-title"><Input id="org-title" value={orgTitle} onChange={(e) => setOrgTitle(e.target.value)} maxLength={80} /></Field></div>
                 <Button variant="secondary" onClick={requestVerification}>{org?.verification_requested_at ? tx('Update request', 'อัปเดตคำขอ') : tx('Request verification', 'ขอการยืนยัน')}</Button>

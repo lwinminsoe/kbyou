@@ -60,7 +60,7 @@ export default function MyPlans() {
           <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="plans-panel" onClick={() => setTab(x.id)}
             className={`relative min-h-12 shrink-0 px-4 text-[15px] font-semibold whitespace-nowrap ${tab === x.id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
             {x.label}{x.count != null && <span className="ml-1.5 tabular text-ink-3">{x.count}</span>}
-            {tab === x.id && <motion.span layoutId="plans-tab" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-violet" />}
+            {tab === x.id && <motion.span layoutId="plans-tab" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-brand" />}
           </button>
         ))}
       </div>
@@ -71,14 +71,14 @@ export default function MyPlans() {
           <Empty
             title={tab === 'going' ? tx('Nothing booked yet', 'ยังไม่มีกิจกรรมที่จะไป') : tab === 'pending' ? tx('No requests waiting', 'ไม่มีคำขอที่รออยู่') : tx('You are not hosting anything', 'คุณยังไม่ได้จัดกิจกรรม')}
             body={tab === 'organizing' ? tx('Start something small — a study session, a lunch, a game night. People ask to join, you approve.', 'เริ่มจากเล็กๆ — ติวหนังสือ กินข้าวกลางวัน คืนบอร์ดเกม คนอื่นขอเข้าร่วม คุณเป็นคนอนุมัติ') : tx('Find an activity and ask to join. Once the organizer approves you, it moves to Going.', 'หากิจกรรมแล้วขอเข้าร่วม เมื่อผู้จัดอนุมัติ กิจกรรมจะย้ายมาที่ “ไปแน่นอน”')}
-            action={<Link to={tab === 'organizing' ? '/app/create' : '/app'} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-violet-deep">{tab === 'organizing' ? tx('Create an activity', 'สร้างกิจกรรม') : tx('Explore activities', 'สำรวจกิจกรรม')}</Link>} />
+            action={<Link to={tab === 'organizing' ? '/app/create' : '/app'} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-brand hover:text-ink">{tab === 'organizing' ? tx('Create an activity', 'สร้างกิจกรรม') : tx('Explore activities', 'สำรวจกิจกรรม')}</Link>} />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {lists[tab].map((a) => (
               <div key={a.id} className="relative">
                 <ActivityCard a={a} />
                 {tab === 'organizing' && (data!.pendingCounts.get(a.id) ?? 0) > 0 && (
-                  <Link to={`/app/activity/${a.id}`} className="absolute -top-2.5 right-3 z-10 rounded-full bg-violet px-3 py-1 text-[13px] font-bold text-paper shadow-lift hover:bg-violet-deep">
+                  <Link to={`/app/activity/${a.id}`} className="absolute -top-2.5 right-3 z-10 rounded-full bg-brand px-3 py-1 text-[13px] font-bold text-paper shadow-lift hover:bg-brand hover:text-ink">
                     {tx(`${data!.pendingCounts.get(a.id)} to review`, `รอพิจารณา ${data!.pendingCounts.get(a.id)}`)}
                   </Link>
                 )}
@@ -95,7 +95,7 @@ export default function MyPlans() {
                   <Link to={`/app/activity/${a.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-sand">
                     <span className="w-14 text-center"><span className="block font-display text-xl font-bold tabular">{s.day}</span><span className="text-[12px] text-ink-3">{s.month}</span></span>
                     <span className="flex-1 font-medium">{a.title}</span>
-                    {a.status === 'cancelled' ? <Badge tone="coral">{t('act.cancelled')}</Badge> : note ? <Badge>{note}</Badge> : <Badge>{t('act.past')}</Badge>}
+                    {a.status === 'cancelled' ? <Badge tone="danger">{t('act.cancelled')}</Badge> : note ? <Badge>{note}</Badge> : <Badge>{t('act.past')}</Badge>}
                   </Link>
                 </li>
               )

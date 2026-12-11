@@ -39,7 +39,7 @@ test('moderator: resolve report, set university approval, verify organizer, audi
   await expect(mixer).toHaveValue('approved')
 
   // Organizer verification (Mali requested it in the seed)
-  await page.getByRole('tab', { name: 'Organizers' }).click()
+  await page.getByRole('tab', { name: 'Verification' }).click()
   const maliRow = page.getByRole('listitem').filter({ hasText: 'Mali (Demo)' })
   await maliRow.getByRole('button', { name: 'Verify', exact: true }).click()
   await expect(page.getByText('Organizer verified.')).toBeVisible()
@@ -162,6 +162,21 @@ test('keyboard: request to join and organizer approval without a mouse', async (
 
   await page.reload()
   await expect(page.locator('aside').getByText("You're in")).toBeVisible()
+
+  // Two accounts, one chat: the organizer's message reaches the newly approved member live.
+  const ctx2 = await browser.newContext()
+  const org2 = await ctx2.newPage()
+  await signIn(org2, 'mali@demo.kbyou.app')
+  await page.locator('aside').getByRole('link', { name: 'Open group chat' }).click()
+  await expect(page.getByText('Live')).toBeVisible()
+  await org2.goto(`/app/activity/${JAM}`)
+  await org2.locator('aside').getByRole('link', { name: 'Open group chat' }).click()
+  await expect(org2.getByText('Live')).toBeVisible()
+  const text = `Welcome Nat! (${Date.now()})`
+  await org2.locator('#composer').fill(text)
+  await org2.keyboard.press('Enter')
+  await expect(page.getByText(text)).toBeVisible({ timeout: 10000 })
+  await ctx2.close()
 })
 
 test.describe('reduced motion', () => {
@@ -178,7 +193,7 @@ test.describe('reduced motion', () => {
     const moment = page.getByRole('dialog', { name: /connected/ })
     await expect(moment).toBeVisible()
     // With reduced motion the circles start in place: no horizontal travel.
-    const t = await moment.locator('.bg-violet').first().evaluate((el) => getComputedStyle(el).transform)
+    const t = await moment.locator('[data-half="me"]').evaluate((el) => getComputedStyle(el).transform)
     expect(t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)').toBeTruthy()
     await page.screenshot({ path: 'docs/screenshots/desktop-18-buddy-moment-reduced-motion.png' })
     await page.keyboard.press('Escape')

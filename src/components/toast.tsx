@@ -16,7 +16,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 md:bottom-8">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex flex-col items-center gap-2 px-4 md:bottom-8">
         <AnimatePresence>
           {items.map((t) => (
             <motion.div key={t.id} layout
@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
               role={t.kind === 'error' ? 'alert' : 'status'}
               className={`pointer-events-auto flex max-w-md items-center gap-2.5 rounded-full px-5 py-3 text-[15px] font-medium shadow-lift ${t.kind === 'success' ? 'bg-ink text-paper' : 'bg-danger text-paper'}`}>
-              {t.kind === 'success' ? <Check className="size-4 text-lime" aria-hidden /> : <AlertCircle className="size-4" aria-hidden />}
+              {t.kind === 'success' ? <Check className="size-4 text-brand" aria-hidden /> : <AlertCircle className="size-4" aria-hidden />}
               {t.text}
             </motion.div>
           ))}

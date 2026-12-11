@@ -100,6 +100,12 @@ insert into public.organizers (user_id, title, verified, verified_by, verified_a
   ('11111111-1111-4111-8111-000000000001', null, false, null, null);
 update public.organizers set verification_requested_at = now(), title = 'Open jam organiser (demo)'
  where user_id = '11111111-1111-4111-8111-000000000001';
+-- Club links are assigned by moderators: Ploy is the Badminton Club's verified organizer;
+-- Mali has asked to organize for the Music Club and is waiting for verification.
+update public.organizers set club_id = (select id from public.clubs where name = 'Badminton Club') where user_id = '11111111-1111-4111-8111-000000000003';
+update public.organizers set club_id = (select id from public.clubs where name = 'Music Club') where user_id = '11111111-1111-4111-8111-000000000001';
+-- Teacher/staff identities are moderator-verified.
+update public.profiles set identity_verified = true where id in ('11111111-1111-4111-8111-000000000005', '11111111-1111-4111-8111-000000000006');
 
 -- Activities. Times are relative to when the seed runs so the demo always looks current.
 insert into public.activities (id, organizer_id, club_id, title, category, starts_at, ends_at, location, description,

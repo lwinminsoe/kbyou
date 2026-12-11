@@ -34,3 +34,13 @@ No Studio code was copied and Studio was not modified or launched.
 | D18 | Playwright headless Chromium with fresh profile for all browser QA | Director: isolated profile, no access to personal credentials | — |
 | D19 | Vercel Hobby with "All Deployments" protection + one Shareable Link; no Password Protection | Free-tier only; docs verified 2026-12-11 | Team upgrades to Pro |
 | D20 | `people_cards` restricted to discoverable / connected / opted-in people | Closed a preference-probing gap found in review | — |
+
+## Phase 03
+| # | Decision | Why | Revisit if |
+|---|---|---|---|
+| D21 | "Orange Hour" identity: orange as fill with ink text, `brand-deep` for orange text, condensed Bricolage for posters, half-sun device | Director brief; contrast-checked (white on orange 3.3:1 fails, ink 5.4:1 passes) | Official KBU brand codes become available |
+| D22 | No GSAP | All motion is single-state UI transitions; Motion already covers them (GSAP guideline: only for sequencing/scroll) | A scroll-driven narrative is added |
+| D23 | Bundle left as is (643 kB / 197 kB gzip) | Pages already lazy-loaded; remaining main chunk is react-dom + supabase-js + motion + router, all needed on first screen. Vendor splitting would not reduce first load (Ponytail: no change without a measured benefit) | Real-device load times are poor |
+| D24 | Default-deny function grants | Review P0-5; future functions are safe by default | — |
+| D25 | Preference privacy via caps + daily edit limit + minimal cards (not removing explanations) | Keeps explainable matching while blocking full reconstruction | Residual inference (≤2 interests/day) judged too high |
+| D26 | Teacher/staff shown "(unverified)" until moderator verifies | Review P0-4 without blocking sign-up | KBU SSO provides verified roles |

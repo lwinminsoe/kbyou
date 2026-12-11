@@ -16,11 +16,11 @@ import { useAuth } from '../lib/auth'
 import { ACTIVITY_SELECT, categoryMeta, isPast, spotsLeft, type ActivityBuddy, type ActivityWithOrganizer, type PersonCard } from '../lib/domain'
 import { longDate, relativeTime, timeRange } from '../lib/format'
 import { must, useAsync } from '../lib/hooks'
-import { languageName, useI18n } from '../lib/i18n'
+import { languageName, memberLabel, useI18n } from '../lib/i18n'
 import { signalsFor } from '../lib/recommend'
 import { errorMessage, supabase } from '../lib/supabase'
 
-const PERSON = 'id, display_name, avatar_path, member_type, faculty, academic_year, is_demo'
+const PERSON = 'id, display_name, avatar_path, member_type, identity_verified, faculty, academic_year, is_demo'
 
 export default function ActivityDetail() {
   const { id = '' } = useParams()
@@ -60,7 +60,7 @@ export default function ActivityDetail() {
 
   if (loading && !data) return <Spinner label={t('common.loading')} />
   if (error) return <ErrorNote message={error} onRetry={reload} />
-  if (!data) return <div className="py-16"><h1 className="text-3xl font-bold">{tx('Activity not found', 'ไม่พบกิจกรรม')}</h1><p className="mt-2 text-ink-2">{tx('It may have been removed or hidden by a moderator.', 'กิจกรรมอาจถูกลบหรือถูกผู้ดูแลซ่อนไว้')}</p><Link to="/app" className="mt-4 inline-block font-semibold text-violet-deep underline">{tx('Back to Explore', 'กลับไปหน้าสำรวจ')}</Link></div>
+  if (!data) return <div className="py-16"><h1 className="text-3xl font-bold">{tx('Activity not found', 'ไม่พบกิจกรรม')}</h1><p className="mt-2 text-ink-2">{tx('It may have been removed or hidden by a moderator.', 'กิจกรรมอาจถูกลบหรือถูกผู้ดูแลซ่อนไว้')}</p><Link to="/app" className="mt-4 inline-block font-semibold text-brand-deep underline">{tx('Back to Explore', 'กลับไปหน้าสำรวจ')}</Link></div>
 
   const { act: a, isOrg, mine, requests, people, buddies, chatId } = data
   const left = spotsLeft(a)
@@ -104,7 +104,7 @@ export default function ActivityDetail() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
         <div className="min-w-0">
-          <div className="relative aspect-[16/8] overflow-hidden rounded-card border-[1.5px] border-ink">
+          <div className="relative aspect-[16/8] overflow-hidden rounded-card">
             <Cover id={a.id} category={a.category} coverPath={a.cover_path} size="lg" />
             <div className="absolute top-4 left-4 flex flex-wrap gap-2">
               <Badge className="bg-paper text-ink"><meta.icon className="size-3.5" aria-hidden />{t(`cat.${a.category}` as never)}</Badge>
@@ -113,8 +113,8 @@ export default function ActivityDetail() {
           </div>
 
           <h1 className="mt-6 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-extrabold">{a.title}</h1>
-          {a.status === 'cancelled' && <p className="mt-3"><Badge tone="coral"><Ban className="size-3.5" />{t('act.cancelled')}</Badge></p>}
-          {a.is_hidden && <p className="mt-3"><Badge tone="coral">{tx('Hidden by moderators', 'ถูกผู้ดูแลซ่อน')}{a.hidden_reason ? `: ${a.hidden_reason}` : ''}</Badge></p>}
+          {a.status === 'cancelled' && <p className="mt-3"><Badge tone="danger"><Ban className="size-3.5" />{t('act.cancelled')}</Badge></p>}
+          {a.is_hidden && <p className="mt-3"><Badge tone="danger">{tx('Hidden by moderators', 'ถูกผู้ดูแลซ่อน')}{a.hidden_reason ? `: ${a.hidden_reason}` : ''}</Badge></p>}
 
           <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
             <Fact icon={CalendarDays} label={tx('Date', 'วันที่')}>{longDate(a.starts_at, lang)}</Fact>
@@ -129,24 +129,34 @@ export default function ActivityDetail() {
 
           <UniversityApproval status={a.university_approval} />
 
-          {/* Find someone to go with */}
-          {!isOrg && buddies.length > 0 && (
-            <section aria-labelledby="go-with" className="mt-12">
-              <h2 id="go-with" className="flex items-center gap-2 text-2xl font-bold"><HeartHandshake className="size-6 text-violet" aria-hidden />{tx('Go together', 'ไปด้วยกัน')}</h2>
-              <p className="mt-1 text-ink-2">{tx('These people asked to be matched with someone for this activity.', 'คนเหล่านี้อยากหาเพื่อนไปกิจกรรมนี้ด้วยกัน')}</p>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {buddies.map((b) => (
-                  <li key={b.id} className="flex items-center gap-3 rounded-card border-[1.5px] border-line bg-paper p-3">
-                    <Avatar path={b.avatar_path} name={b.display_name} size={44} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{b.display_name}</p>
-                      <p className="truncate text-[13px] text-ink-3">{b.is_going ? tx('Going', 'ไปแน่นอน') : tx('Asked to join', 'ขอเข้าร่วมแล้ว')}{b.shared_categories.length + b.shared_languages.length > 0 ? tx(` · ${b.shared_categories.length + b.shared_languages.length} things in common`, ` · มีเรื่องเหมือนกัน ${b.shared_categories.length + b.shared_languages.length} อย่าง`) : ''}</p>
-                    </div>
-                    {b.id !== me && <Button size="sm" variant="secondary" busy={busyId === b.id} onClick={() => connect(b)}>{tx('Connect', 'เชื่อมต่อ')}</Button>}
-                  </li>
-                ))}
-              </ul>
+          {/* Activity-specific buddy matching ("Go together"): only among people in this activity who opted in. */}
+          {!isOrg && (status === 'pending' || status === 'approved') && (
+            <section aria-labelledby="go-with" className="mt-12 rounded-card bg-peach-soft p-5 ring-1 ring-peach md:p-6">
+              <h2 id="go-with" className="flex items-center gap-2 text-[28px] leading-none font-extrabold"><HeartHandshake className="size-6 text-brand-deep" aria-hidden />{tx('Go together', 'ไปด้วยกัน')}</h2>
+              <p className="mt-2 max-w-[60ch] text-ink-2">{tx('People going to this activity who also asked for company. Connecting here is just for this activity — it is separate from your general buddies.', 'คนที่จะไปกิจกรรมนี้และอยากมีเพื่อนไปด้วย การเชื่อมต่อตรงนี้เป็นเฉพาะกิจกรรมนี้ แยกจากบัดดี้ทั่วไปของคุณ')}</p>
+              {buddies.length === 0 ? (
+                <p className="mt-4 text-[15px] text-ink-3">{mine?.looking_for_buddy ? tx('No one else has asked for a buddy yet. We’ll show them here when they do.', 'ยังไม่มีใครขอหาเพื่อนไปด้วย จะแสดงที่นี่เมื่อมีคนขอ') : tx('You didn’t ask to be matched for this activity, so others can’t see you here.', 'คุณไม่ได้ขอให้จับคู่สำหรับกิจกรรมนี้ คนอื่นจึงไม่เห็นคุณที่นี่')}</p>
+              ) : (
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {buddies.map((b) => (
+                    <li key={b.id} className="flex items-center gap-3 rounded-card bg-paper p-3 ring-1 ring-line">
+                      <Avatar path={b.avatar_path} name={b.display_name} size={44} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">{b.display_name}</p>
+                        <p className="truncate text-[13px] text-ink-3">{b.is_going ? tx('Going', 'ไปแน่นอน') : tx('Asked to join', 'ขอเข้าร่วมแล้ว')}{b.shared_categories.length + b.shared_languages.length > 0 ? tx(' · has things in common with you', ' · มีเรื่องเหมือนกันกับคุณ') : ''}</p>
+                      </div>
+                      {b.id !== me && <Button size="sm" variant="secondary" busy={busyId === b.id} onClick={() => connect(b)}>{tx('Go together', 'ไปด้วยกัน')}</Button>}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
+          )}
+          {canRequest && (
+            <p className="mt-10 flex max-w-[60ch] items-start gap-2 text-[15px] text-ink-2">
+              <HeartHandshake className="mt-0.5 size-5 shrink-0 text-brand-deep" aria-hidden />
+              {tx('Coming alone? When you ask to join, tick “Match me with someone to go with” to see others who want company.', 'มาคนเดียวหรือเปล่า? ตอนขอเข้าร่วม ติ๊ก “หาเพื่อนไปด้วยกันให้ฉัน” เพื่อดูคนอื่นที่อยากมีเพื่อนไปด้วย')}
+            </p>
           )}
 
           {/* Organizer: requests */}
@@ -162,14 +172,14 @@ export default function ActivityDetail() {
                         <div className="flex min-w-0 flex-1 items-start gap-3">
                           <Avatar path={r.person.avatar_path} name={r.person.display_name} size={44} />
                           <div className="min-w-0">
-                            <p className="font-semibold">{r.person.display_name} <span className="font-normal text-ink-3">· {t(`member.${r.person.member_type}`)}{r.person.faculty ? `, ${r.person.faculty}` : ''}</span></p>
+                            <p className="font-semibold">{r.person.display_name} <span className="font-normal text-ink-3">· {memberLabel(r.person.member_type, r.person.identity_verified, lang)}{r.person.faculty ? `, ${r.person.faculty}` : ''}</span></p>
                             {r.message && <p className="mt-1 text-[15px] text-ink-2">“{r.message}”</p>}
                             <p className="mt-1 text-[13px] text-ink-3">{relativeTime(r.created_at, lang)}{r.looking_for_buddy ? tx(' · looking for a buddy', ' · กำลังหาบัดดี้') : ''}</p>
                           </div>
                         </div>
                         <div className="flex gap-2 sm:shrink-0">
                           <Button size="sm" variant="ghost" busy={busyId === `${r.id}:false`} disabled={!!busyId} onClick={() => respond(r.id, false)}><X className="size-4" />{tx('Decline', 'ปฏิเสธ')}</Button>
-                          <Button size="sm" variant="lime" busy={busyId === `${r.id}:true`} disabled={!!busyId || left === 0} onClick={() => respond(r.id, true)}><Check className="size-4" />{tx('Approve', 'อนุมัติ')}</Button>
+                          <Button size="sm" variant="brand" busy={busyId === `${r.id}:true`} disabled={!!busyId || left === 0} onClick={() => respond(r.id, true)}><Check className="size-4" />{tx('Approve', 'อนุมัติ')}</Button>
                         </div>
                       </motion.li>
                     ))}
@@ -187,11 +197,11 @@ export default function ActivityDetail() {
               <ul className="mt-4 flex flex-col divide-y divide-line">
                 <AnimatePresence initial={false}>
                   {people.map((p) => (
-                    <motion.li key={p.person.id} layout initial={{ opacity: 0, backgroundColor: '#DDF77A' }} animate={{ opacity: 1, backgroundColor: 'rgba(221,247,122,0)' }}
+                    <motion.li key={p.person.id} layout initial={{ opacity: 0, backgroundColor: '#FFDCC6' }} animate={{ opacity: 1, backgroundColor: 'rgba(221,247,122,0)' }}
                       transition={{ duration: 1.2 }} className="flex items-center gap-3 py-3">
                       <Avatar path={p.person.avatar_path} name={p.person.display_name} size={36} />
                       <span className="flex-1 font-medium">{p.person.display_name}</span>
-                      {p.role === 'organizer' ? <Badge tone="violet">{t('act.organizer')}</Badge> : isOrg && (
+                      {p.role === 'organizer' ? <Badge tone="ink">{t('act.organizer')}</Badge> : isOrg && (
                         <button type="button" className="text-sm font-semibold text-ink-3 underline-offset-2 hover:text-danger hover:underline"
                           onClick={async () => {
                             const { error } = await supabase.rpc('remove_participant', { p_activity: a.id, p_user: p.person.id })
@@ -208,16 +218,16 @@ export default function ActivityDetail() {
 
         {/* Action rail */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="ticket-notch overflow-hidden rounded-card border-[1.5px] border-ink bg-paper">
+          <div className="ticket-notch overflow-hidden rounded-card bg-paper shadow-lift ring-1 ring-line">
             <div className="p-5">
               <p className="text-[13px] font-semibold text-ink-3">{t('act.organizer')}</p>
               <div className="mt-2 flex items-center gap-3">
                 <Avatar path={a.organizer.avatar_path} name={a.organizer.display_name} size={44} />
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 font-semibold">{a.organizer.display_name}
-                    {a.organizer.organizers?.verified && <BadgeCheck className="size-4 text-violet" aria-label={t('act.verified')} />}
+                    {a.organizer.organizers?.verified && <BadgeCheck className="size-4 text-brand" aria-label={t('act.verified')} />}
                   </p>
-                  <p className="truncate text-[13px] text-ink-3">{a.organizer.organizers?.verified ? (a.organizer.organizers.title ?? t('act.verified')) : t(`member.${a.organizer.member_type}`)}</p>
+                  <p className="truncate text-[13px] text-ink-3">{a.organizer.organizers?.verified ? (a.organizer.organizers.title ?? t('act.verified')) : memberLabel(a.organizer.member_type, a.organizer.identity_verified, lang)}</p>
                 </div>
               </div>
               {a.club && (
@@ -233,7 +243,7 @@ export default function ActivityDetail() {
               <div className="mt-4 flex flex-col gap-2">
                 {canRequest && <Button size="lg" onClick={() => setJoinOpen(true)}>{t('act.requestJoin')}</Button>}
                 {inGroup && chatId && (
-                  <Link to={`/app/chats/${chatId}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime px-6 font-semibold text-ink hover:bg-lime-deep">
+                  <Link to={`/app/chats/${chatId}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 font-semibold text-ink hover:bg-brand-light">
                     <MessagesSquare className="size-4" aria-hidden />{t('act.openChat')}
                   </Link>
                 )}
@@ -259,11 +269,11 @@ export default function ActivityDetail() {
 
       {/* Phones: keep the primary action reachable without scrolling past the description */}
       {(canRequest || (inGroup && chatId)) && (
-        <div className="fixed inset-x-0 bottom-16 z-20 border-t border-line bg-paper/96 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div className="fixed inset-x-0 bottom-[88px] z-20 mx-3 rounded-[18px] bg-paper/95 p-2 shadow-lift ring-1 ring-line backdrop-blur-sm lg:hidden">
           {canRequest ? (
             <Button size="lg" className="w-full" onClick={() => setJoinOpen(true)}>{t('act.requestJoin')}</Button>
           ) : (
-            <Link to={`/app/chats/${chatId}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-lime font-semibold text-ink">
+            <Link to={`/app/chats/${chatId}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand font-semibold text-ink">
               <MessagesSquare className="size-4" aria-hidden />{t('act.openChat')}
             </Link>
           )}
@@ -279,12 +289,12 @@ export default function ActivityDetail() {
   )
 }
 
-type PersonRow = { id: string; display_name: string; avatar_path: string | null; member_type: 'student' | 'teacher' | 'staff'; faculty: string | null; academic_year: number | null; is_demo: boolean }
+type PersonRow = { id: string; display_name: string; avatar_path: string | null; member_type: 'student' | 'teacher' | 'staff'; identity_verified: boolean; faculty: string | null; academic_year: number | null; is_demo: boolean }
 
 function Fact({ icon: Icon, label, children }: { icon: typeof Clock; label: string; children: React.ReactNode }) {
   return (
     <div className="relative pl-8">
-      <dt className="text-[13px] font-semibold text-ink-3"><Icon className="absolute top-0.5 left-0 size-5 text-violet" aria-hidden />{label}</dt>
+      <dt className="text-[13px] font-semibold text-ink-3"><Icon className="absolute top-0.5 left-0 size-5 text-brand" aria-hidden />{label}</dt>
       <dd className="text-[15px]">{children}</dd>
     </div>
   )
@@ -293,7 +303,7 @@ function Fact({ icon: Icon, label, children }: { icon: typeof Clock; label: stri
 function UniversityApproval({ status }: { status: string }) {
   const { t, tx } = useI18n()
   if (status === 'not_required') return null
-  const tone = status === 'approved' ? 'lime' : status === 'pending' ? 'sky' : 'coral'
+  const tone = status === 'approved' ? 'solid' : status === 'pending' ? 'soft' : 'danger'
   return (
     <div className="mt-8 flex max-w-[68ch] gap-3 rounded-card border-[1.5px] border-line bg-paper p-4">
       <Landmark className="mt-0.5 size-5 shrink-0 text-ink-2" aria-hidden />
@@ -350,8 +360,8 @@ function JoinDialog({ open, onClose, activityId, title, onDone }: { open: boolea
         <Field label={tx('Say hi to the organizer (optional)', 'ทักทายผู้จัด (ไม่บังคับ)')} htmlFor="join-msg" hint={tx("A line about you helps — e.g. your level, or that you're coming alone.", 'เล่าเกี่ยวกับตัวคุณสักนิด เช่น ระดับฝีมือ หรือบอกว่ามาคนเดียว')}>
           <Textarea id="join-msg" autoFocus value={message} onChange={(e) => setMessage(e.target.value)} maxLength={280} />
         </Field>
-        <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line p-3 has-checked:border-violet has-checked:bg-violet-soft/50">
-          <input type="checkbox" checked={buddy} onChange={(e) => setBuddy(e.target.checked)} className="mt-1 size-4 accent-violet" />
+        <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line p-3 has-checked:border-brand has-checked:bg-peach-soft">
+          <input type="checkbox" checked={buddy} onChange={(e) => setBuddy(e.target.checked)} className="mt-1 size-4 accent-brand" />
           <span><span className="font-semibold">{tx('Match me with someone to go with', 'หาเพื่อนไปด้วยกันให้ฉัน')}</span><br />
             <span className="text-sm text-ink-2">{tx('Others who ask to join can see your name and connect with you before the day.', 'คนอื่นที่ขอเข้าร่วมจะเห็นชื่อคุณและขอเป็นบัดดี้กับคุณได้ก่อนวันงาน')}</span></span>
         </label>

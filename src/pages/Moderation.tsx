@@ -6,7 +6,7 @@ import { useToast } from '../components/toast'
 import { Avatar, Badge, Button, Empty, ErrorNote, Field, Input, PageHeader, Select, Spinner } from '../components/ui'
 import { must, useAsync } from '../lib/hooks'
 import { relativeTime, longDate } from '../lib/format'
-import { useI18n } from '../lib/i18n'
+import { memberLabel, useI18n } from '../lib/i18n'
 import { errorMessage, supabase } from '../lib/supabase'
 
 type Tab = 'reports' | 'activities' | 'organizers' | 'identity' | 'audit'
@@ -14,7 +14,7 @@ type Tab = 'reports' | 'activities' | 'organizers' | 'identity' | 'audit'
 export default function Moderation() {
   const { t, tx } = useI18n()
   const [tab, setTab] = useState<Tab>('reports')
-  const tabs: [Tab, string][] = [['reports', tx('Reports', 'รายงาน')], ['activities', tx('Activities', 'กิจกรรม')], ['organizers', tx('Organizers', 'ผู้จัด')], ['identity', tx('Student ID lookup', 'ค้นหารหัสนักศึกษา')], ['audit', tx('Audit log', 'บันทึกการตรวจสอบ')]]
+  const tabs: [Tab, string][] = [['reports', tx('Reports', 'รายงาน')], ['activities', tx('Activities', 'กิจกรรม')], ['organizers', tx('Verification', 'การยืนยัน')], ['identity', tx('Student ID lookup', 'ค้นหารหัสนักศึกษา')], ['audit', tx('Audit log', 'บันทึกการตรวจสอบ')]]
   return (
     <div>
       <PageHeader title={t('nav.moderation')} sub={tx('Every action here is recorded in the audit log. AI flagging is not enabled; all decisions are made by people.', 'ทุกการกระทำที่นี่ถูกบันทึกไว้ ไม่มีการใช้ AI ตัดสิน ทุกการตัดสินใจทำโดยคน')} />
@@ -22,7 +22,7 @@ export default function Moderation() {
         {tabs.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`relative min-h-12 shrink-0 px-4 font-semibold whitespace-nowrap ${tab === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>
-            {label}{tab === id && <motion.span layoutId="mod-tab" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-violet" />}
+            {label}{tab === id && <motion.span layoutId="mod-tab" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-brand" />}
           </button>
         ))}
       </div>
@@ -88,9 +88,9 @@ function Reports() {
           const user = data.users.get(r.target_id)
           const msg = data.msgs.get(r.target_id)
           return (
-            <li key={r.id} className="rounded-card border-[1.5px] border-ink bg-paper p-5">
+            <li key={r.id} className="rounded-card bg-paper ring-1 ring-line p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="coral" className="capitalize">{r.reason}</Badge>
+                <Badge tone="danger" className="capitalize">{r.reason}</Badge>
                 <Badge className="capitalize">{r.target_type}</Badge>
                 <span className="text-[13px] text-ink-3">{tx('by', 'โดย')} {r.reporter?.display_name ?? '—'} · {relativeTime(r.created_at, lang)}</span>
               </div>
@@ -155,12 +155,12 @@ function Activities() {
   if (loading && !data) return <Spinner />
   if (error) return <ErrorNote message={error} onRetry={reload} />
   return (
-    <div className="overflow-x-auto rounded-card border-[1.5px] border-ink bg-paper">
+    <div className="overflow-x-auto rounded-card bg-paper ring-1 ring-line">
       <table className="w-full min-w-[760px] text-left text-[15px]">
         <thead className="border-b border-line text-[13px] text-ink-3"><tr><th className="p-3 font-semibold">{tx('Activity', 'กิจกรรม')}</th><th className="p-3 font-semibold">{tx('Date', 'วันที่')}</th><th className="p-3 font-semibold">{tx('University approval', 'การอนุมัติของมหาวิทยาลัย')}</th><th className="p-3 font-semibold">{tx('Visibility', 'การแสดงผล')}</th></tr></thead>
         <tbody className="divide-y divide-line">
           {data!.map((a) => (
-            <tr key={a.id} className={a.is_hidden ? 'bg-coral-soft/40' : ''}>
+            <tr key={a.id} className={a.is_hidden ? 'bg-danger-soft' : ''}>
               <td className="p-3"><Link to={`/app/activity/${a.id}`} className="font-semibold hover:underline">{a.title}</Link><div className="text-[13px] text-ink-3">{a.organizer.display_name}{a.status === 'cancelled' ? tx(' · cancelled', ' · ยกเลิก') : ''}{a.is_demo ? tx(' · demo', ' · ตัวอย่าง') : ''}</div></td>
               <td className="p-3 text-sm whitespace-nowrap">{longDate(a.starts_at, lang)}</td>
               <td className="p-3">
@@ -181,32 +181,83 @@ function Activities() {
 
 function Organizers() {
   const toast = useToast()
-  const { tx } = useI18n()
-  const { data, error, loading, reload } = useAsync(async () => must(await supabase.from('organizers')
-    .select('*, person:profiles!organizers_user_id_fkey(display_name, avatar_path, member_type)')
-    .or('verified.eq.true,verification_requested_at.not.is.null').order('verification_requested_at', { ascending: false, nullsFirst: false })) as unknown as {
-      user_id: string; title: string | null; verified: boolean; verification_requested_at: string | null; person: { display_name: string; avatar_path: string | null; member_type: string } }[], [])
+  const { tx, lang } = useI18n()
+  const [clubFor, setClubFor] = useState<Record<string, string>>({})
+  const { data, error, loading, reload } = useAsync(async () => {
+    const [orgs, clubs, people] = await Promise.all([
+      supabase.from('organizers').select('*, person:profiles!organizers_user_id_fkey(display_name, avatar_path, member_type), club:clubs(name)')
+        .or('verified.eq.true,verification_requested_at.not.is.null').order('verification_requested_at', { ascending: false, nullsFirst: false }),
+      supabase.from('clubs').select('id, name').order('name'),
+      // Teacher/staff identities waiting for a moderator
+      supabase.from('profiles').select('id, display_name, avatar_path, member_type').in('member_type', ['teacher', 'staff']).eq('identity_verified', false),
+    ])
+    return {
+      orgs: must(orgs) as unknown as { user_id: string; title: string | null; verified: boolean; club_id: string | null; club: { name: string } | null; person: { display_name: string; avatar_path: string | null } }[],
+      clubs: must(clubs),
+      people: must(people) as { id: string; display_name: string; avatar_path: string | null; member_type: 'teacher' | 'staff' }[],
+    }
+  }, [])
   if (loading && !data) return <Spinner />
   if (error) return <ErrorNote message={error} onRetry={reload} />
-  if (!data!.length) return <Empty title={tx('No verification requests', 'ไม่มีคำขอยืนยัน')} />
+
+  async function verifyIdentity(id: string, verified: boolean) {
+    const { error } = await supabase.rpc('mod_set_identity_verified', { p_user: id, p_verified: verified })
+    if (error) return toast('error', errorMessage(error))
+    toast('success', tx('Identity verified.', 'ยืนยันตัวตนแล้ว')); reload(true)
+  }
+
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-card border-[1.5px] border-ink bg-paper">
-      {data!.map((o) => (
-        <li key={o.user_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <Avatar path={o.person.avatar_path} name={o.person.display_name} size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">{o.person.display_name} {o.verified && <BadgeCheck className="inline size-4 text-violet" aria-label={tx('Verified', 'ยืนยันแล้ว')} />}</p>
-            <p className="text-sm text-ink-2">{o.title ?? tx('No group given', 'ไม่ได้ระบุกลุ่ม')}</p>
-          </div>
-          {o.verified ? <Badge tone="violet">{tx('Verified', 'ยืนยันแล้ว')}</Badge> : <Badge tone="sky">{tx('Requested', 'ขอแล้ว')}</Badge>}
-          <Button size="sm" variant={o.verified ? 'ghost' : 'lime'} onClick={async () => {
-            const { error } = await supabase.rpc('mod_set_organizer_verified', { p_user: o.user_id, p_verified: !o.verified, p_title: o.title ?? undefined })
-            if (error) return toast('error', errorMessage(error))
-            toast('success', o.verified ? tx('Verification removed.', 'ยกเลิกการยืนยันแล้ว') : tx('Organizer verified.', 'ยืนยันผู้จัดแล้ว')); reload(true)
-          }}>{o.verified ? tx('Remove badge', 'ยกเลิกการยืนยัน') : tx('Verify', 'ยืนยัน')}</Button>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-10">
+      <section aria-labelledby="org-h">
+        <h2 id="org-h" className="mb-1 text-2xl font-extrabold">{tx('Organizers and clubs', 'ผู้จัดและชมรม')}</h2>
+        <p className="mb-4 text-sm text-ink-2">{tx('A verified organizer can post as the club you assign. Nobody can assign a club to themselves.', 'ผู้จัดที่ยืนยันแล้วโพสต์ในนามชมรมที่คุณกำหนดได้ ไม่มีใครกำหนดชมรมให้ตัวเองได้')}</p>
+        {!data!.orgs.length ? <Empty title={tx('No verification requests', 'ไม่มีคำขอยืนยัน')} /> : (
+          <ul className="flex flex-col divide-y divide-line rounded-card bg-paper ring-1 ring-line">
+            {data!.orgs.map((o) => (
+              <li key={o.user_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <Avatar path={o.person.avatar_path} name={o.person.display_name} size={40} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{o.person.display_name} {o.verified && <BadgeCheck className="inline size-4 text-brand" aria-label={tx('Verified', 'ยืนยันแล้ว')} />}</p>
+                  <p className="text-sm text-ink-2">{o.title ?? tx('No group given', 'ไม่ได้ระบุกลุ่ม')}{o.club ? ` · ${o.club.name}` : ''}</p>
+                </div>
+                {!o.verified && (
+                  <>
+                    <label className="sr-only" htmlFor={`club-${o.user_id}`}>{tx('Club for', 'ชมรมของ')} {o.person.display_name}</label>
+                    <Select id={`club-${o.user_id}`} className="min-h-9 w-48 py-1 text-sm" value={clubFor[o.user_id] ?? o.club_id ?? ''}
+                      onChange={(e) => setClubFor((x) => ({ ...x, [o.user_id]: e.target.value }))}>
+                      <option value="">{tx('No club', 'ไม่มีชมรม')}</option>
+                      {data!.clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </Select>
+                  </>
+                )}
+                <Button size="sm" variant={o.verified ? 'ghost' : 'brand'} onClick={async () => {
+                  const club = clubFor[o.user_id] ?? o.club_id ?? ''
+                  const { error } = await supabase.rpc('mod_set_organizer_verified', { p_user: o.user_id, p_verified: !o.verified, p_title: o.title ?? undefined, p_club: club || undefined })
+                  if (error) return toast('error', errorMessage(error))
+                  toast('success', o.verified ? tx('Verification removed.', 'ยกเลิกการยืนยันแล้ว') : tx('Organizer verified.', 'ยืนยันผู้จัดแล้ว')); reload(true)
+                }}>{o.verified ? tx('Remove badge', 'ยกเลิกการยืนยัน') : tx('Verify', 'ยืนยัน')}</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="id-h">
+        <h2 id="id-h" className="mb-1 text-2xl font-extrabold">{tx('Teacher and staff identities', 'ตัวตนอาจารย์และบุคลากร')}</h2>
+        <p className="mb-4 text-sm text-ink-2">{tx('These accounts say they are teachers or staff. They show as “unverified” until you confirm them through a university channel.', 'บัญชีเหล่านี้ระบุว่าเป็นอาจารย์หรือบุคลากร จะแสดงว่า “ยังไม่ยืนยัน” จนกว่าคุณจะยืนยันผ่านช่องทางของมหาวิทยาลัย')}</p>
+        {!data!.people.length ? <Empty title={tx('No identities waiting', 'ไม่มีตัวตนที่รอยืนยัน')} /> : (
+          <ul className="flex flex-col divide-y divide-line rounded-card bg-paper ring-1 ring-line">
+            {data!.people.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <Avatar path={p.avatar_path} name={p.display_name} size={40} />
+                <div className="min-w-0 flex-1"><p className="font-semibold">{p.display_name}</p><p className="text-sm text-ink-2">{memberLabel(p.member_type, false, lang)}</p></div>
+                <Button size="sm" variant="brand" onClick={() => verifyIdentity(p.id, true)}>{tx('Verify identity', 'ยืนยันตัวตน')}</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }
 
@@ -226,7 +277,7 @@ function Identity() {
   }
   return (
     <div className="max-w-2xl">
-      <p className="mb-5 rounded-[10px] bg-sky-soft px-4 py-3 text-sm">{tx('Student IDs are hidden everywhere else in KBYOU. Look one up only when needed to resolve a safety report or verify identity. Your name, the person and your reason are logged.', 'รหัสนักศึกษาถูกซ่อนในทุกส่วนของ KBYOU ค้นหาเฉพาะเมื่อจำเป็นต่อการจัดการรายงานด้านความปลอดภัยหรือยืนยันตัวตน ชื่อของคุณ บุคคลที่ค้นหา และเหตุผลจะถูกบันทึกไว้')}</p>
+      <p className="mb-5 rounded-[10px] bg-peach-soft px-4 py-3 text-sm">{tx('Student IDs are hidden everywhere else in KBYOU. Look one up only when needed to resolve a safety report or verify identity. Your name, the person and your reason are logged.', 'รหัสนักศึกษาถูกซ่อนในทุกส่วนของ KBYOU ค้นหาเฉพาะเมื่อจำเป็นต่อการจัดการรายงานด้านความปลอดภัยหรือยืนยันตัวตน ชื่อของคุณ บุคคลที่ค้นหา และเหตุผลจะถูกบันทึกไว้')}</p>
       <div className="flex flex-col gap-4">
         <Field label={tx('Reason for lookup (required, logged)', 'เหตุผลในการค้นหา (บังคับ และถูกบันทึก)')} htmlFor="reason"><Input id="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={280} /></Field>
         <Field label={tx('Find person by display name', 'ค้นหาจากชื่อที่แสดง')} htmlFor="who"><Input id="who" value={query} onChange={(e) => setQuery(e.target.value)} /></Field>
@@ -239,7 +290,7 @@ function Identity() {
           ))}
         </ul>
         {err && <ErrorNote message={err} />}
-        {result && <p className="rounded-[10px] border-[1.5px] border-ink bg-paper px-4 py-3">{result.name}: <strong className="tabular">{result.sid ?? tx('No student ID on file', 'ไม่มีรหัสนักศึกษาในระบบ')}</strong></p>}
+        {result && <p className="rounded-[10px] bg-paper ring-1 ring-line px-4 py-3">{result.name}: <strong className="tabular">{result.sid ?? tx('No student ID on file', 'ไม่มีรหัสนักศึกษาในระบบ')}</strong></p>}
       </div>
     </div>
   )

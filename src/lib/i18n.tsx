@@ -120,6 +120,14 @@ export function useI18n() {
   return ctx
 }
 
+/** Teacher/staff are institutional identities: shown as such only after a moderator verifies them. */
+export function memberLabel(type: 'student' | 'teacher' | 'staff', verified: boolean, lang: Lang) {
+  const names = { student: ['Student', 'นักศึกษา'], teacher: ['Teacher', 'อาจารย์'], staff: ['Staff', 'บุคลากร'] }[type]
+  const name = names[lang === 'th' ? 1 : 0]
+  if (type === 'student' || verified) return name
+  return lang === 'th' ? `${name} (ยังไม่ยืนยัน)` : `${name} (unverified)`
+}
+
 export function languageName(code: string, lang: Lang) {
   const names: Record<string, [string, string]> = {
     th: ['Thai', 'ไทย'], en: ['English', 'อังกฤษ'], zh: ['Chinese', 'จีน'], my: ['Burmese', 'พม่า'], ja: ['Japanese', 'ญี่ปุ่น'],

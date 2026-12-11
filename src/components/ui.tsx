@@ -1,18 +1,18 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { motion } from 'motion/react'
 import { clsx } from 'clsx'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { publicFileUrl } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'lime' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'brand' | 'danger'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-ink text-paper hover:bg-violet-deep',
-  secondary: 'bg-paper text-ink border-[1.5px] border-ink hover:bg-sand',
+  primary: 'bg-ink text-paper hover:bg-[#2c2622]',
+  secondary: 'bg-paper text-ink border-[1.5px] border-ink/80 hover:border-ink hover:bg-sand',
   ghost: 'text-ink-2 hover:bg-sand hover:text-ink',
-  lime: 'bg-lime text-ink hover:bg-lime-deep',
-  danger: 'bg-paper text-danger border-[1.5px] border-danger/40 hover:bg-coral-soft',
+  brand: 'bg-brand text-ink hover:bg-brand-light',
+  danger: 'bg-paper text-danger border-[1.5px] border-danger/40 hover:bg-danger-soft',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -52,7 +52,7 @@ export function Field({ label, hint, error, children, htmlFor }: {
   )
 }
 
-const inputBase = 'w-full rounded-[10px] border-[1.5px] border-line bg-paper px-3.5 text-[15px] text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 focus:border-violet focus:outline-none aria-[invalid=true]:border-danger'
+const inputBase = 'w-full rounded-[10px] border-[1.5px] border-line bg-paper px-3.5 text-[15px] text-ink placeholder:text-ink-3 transition-colors hover:border-ink-3 focus:border-brand focus:outline-none aria-[invalid=true]:border-danger'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={clsx(inputBase, 'min-h-11', className)} {...p} />
@@ -76,7 +76,7 @@ export function Chip({ selected, onClick, children, icon, className }: {
       whileTap={{ scale: 0.94 }}
       className={clsx(
         'inline-flex min-h-10 items-center gap-2 rounded-full border-[1.5px] px-4 text-sm font-medium transition-colors',
-        selected ? 'border-ink bg-ink text-paper' : 'border-line bg-paper text-ink-2 hover:border-ink-3 hover:text-ink',
+        selected ? 'border-ink bg-ink text-paper' : 'border-line bg-paper text-ink-2 hover:border-ink/50 hover:text-ink',
         className,
       )}
     >
@@ -99,7 +99,7 @@ export function Spinner({ label }: { label?: string }) {
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { tx } = useI18n()
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[10px] border-[1.5px] border-danger/30 bg-coral-soft/60 px-4 py-3 text-sm text-ink">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[10px] border-[1.5px] border-danger/30 bg-danger-soft px-4 py-3 text-sm text-ink">
       <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden />
       <span className="flex-1">{message}</span>
       {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>{tx('Try again', 'ลองอีกครั้ง')}</Button>}
@@ -110,7 +110,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
 export function Empty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-card border-[1.5px] border-dashed border-line px-6 py-10">
-      <VennMark className="h-8 w-12" />
+      <SunMark className="h-8 w-8" />
       <h3 className="text-xl font-bold">{title}</h3>
       {body && <p className="max-w-prose text-ink-2">{body}</p>}
       {action}
@@ -122,7 +122,7 @@ export function Avatar({ path, name, size = 40, className }: { path?: string | n
   const url = publicFileUrl('avatars', path)
   const initials = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 4
-  const tones = ['bg-lime text-ink', 'bg-violet text-paper', 'bg-coral text-ink', 'bg-sky text-ink'][hue]
+  const tones = ['bg-brand text-ink', 'bg-peach text-ink', 'bg-ink text-peach', 'bg-paper text-brand-deep ring-1 ring-inset ring-line'][hue]
   return url ? (
     <img src={url} alt="" width={size} height={size} loading="lazy"
       className={clsx('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />
@@ -132,43 +132,41 @@ export function Avatar({ path, name, size = 40, className }: { path?: string | n
   )
 }
 
-export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'violet' | 'lime' | 'coral' | 'sky' | 'demo'; className?: string }) {
+export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'brand' | 'solid' | 'ink' | 'soft' | 'danger' | 'demo'; className?: string }) {
   const tones = {
     neutral: 'bg-sand text-ink-2',
-    violet: 'bg-violet-soft text-violet-deep',
-    lime: 'bg-lime text-ink',
-    coral: 'bg-coral-soft text-ink',
-    sky: 'bg-sky-soft text-ink',
+    brand: 'bg-peach text-ink',
+    solid: 'bg-brand text-ink',
+    ink: 'bg-ink text-paper',
+    soft: 'bg-peach-soft text-ink ring-1 ring-inset ring-peach',
+    danger: 'bg-danger-soft text-danger',
     demo: 'border border-dashed border-ink-3 text-ink-3 bg-transparent',
   }
   return <span className={clsx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold', tones[tone], className)}>{children}</span>
 }
 
-/** The KBYOU mark: two circles, and the overlap where people meet. */
-export function VennMark({ className, animate = false }: { className?: string; animate?: boolean }) {
-  const id = useId()
+/**
+ * The KBYOU mark: two half-suns. Each half alone is incomplete; together they make the whole sun.
+ * Left half orange (you), right half ink (someone new). `joined={false}` leaves a gap, used before a match.
+ */
+export function SunMark({ className, animate = false, joined = true, onBrand = false }: { className?: string; animate?: boolean; joined?: boolean; onBrand?: boolean }) {
+  const ease = [0.16, 1, 0.3, 1] as const
+  const gap = joined ? 0 : 3
   return (
-    <svg viewBox="0 0 48 32" className={className} aria-hidden>
-      <defs>
-        <clipPath id={`${id}-l`}><circle cx="16" cy="16" r="14" /></clipPath>
-      </defs>
-      <motion.circle cx="16" cy="16" r="14" fill="#7047EB"
-        initial={animate ? { x: -6 } : false} animate={{ x: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} />
-      <motion.circle cx="32" cy="16" r="14" fill="#DDF77A"
-        initial={animate ? { x: 6 } : false} animate={{ x: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} />
-      <g clipPath={`url(#${id}-l)`}>
-        <motion.circle cx="32" cy="16" r="14" fill="#191919"
-          initial={animate ? { x: 6 } : false} animate={{ x: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} />
-      </g>
+    <svg viewBox="-4 0 40 32" className={className} aria-hidden>
+      <motion.path d="M16 2 A14 14 0 0 0 16 30 Z" fill={onBrand ? '#FFF9F2' : '#F45C19'}
+        initial={animate ? { x: -7 } : false} animate={{ x: -gap }} transition={{ duration: 0.9, ease }} />
+      <motion.path d="M16 2 A14 14 0 0 1 16 30 Z" fill="#181818"
+        initial={animate ? { x: 7 } : false} animate={{ x: gap }} transition={{ duration: 0.9, ease }} />
     </svg>
   )
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className, onBrand = false }: { className?: string; onBrand?: boolean }) {
   return (
     <span className={clsx('inline-flex items-center gap-2', className)}>
-      <VennMark className="h-6 w-9" />
-      <span className="font-display text-[22px] font-extrabold tracking-[-0.04em]">KBYOU</span>
+      <SunMark className="h-7 w-7" onBrand={onBrand} />
+      <span className="font-poster text-[26px] leading-none font-extrabold tracking-[-0.01em]">KBYOU</span>
     </span>
   )
 }

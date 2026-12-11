@@ -80,7 +80,7 @@ export default function Explore() {
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
             <label htmlFor="q" className="sr-only">{tx('Search activities', 'ค้นหากิจกรรม')}</label>
             <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('Search badminton, Thai, board games…', 'ค้นหา แบดมินตัน ภาษาไทย บอร์ดเกม…')}
-              className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-paper pr-10 pl-10 text-[15px] placeholder:text-ink-3 hover:border-ink-3 focus:border-violet focus:outline-none" />
+              className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-paper pr-10 pl-10 text-[15px] placeholder:text-ink-3 hover:border-ink-3 focus:border-brand focus:outline-none" />
             {query && <button type="button" onClick={() => setQuery('')} aria-label={tx('Clear search', 'ล้างคำค้นหา')} className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-sand"><X className="size-4" /></button>}
           </div>
           <div role="radiogroup" aria-label={tx('When', 'เมื่อไร')} className="flex shrink-0 rounded-full border-[1.5px] border-line bg-paper p-1">
@@ -109,7 +109,7 @@ export default function Explore() {
         <section aria-labelledby="picks" className="mb-14">
           <div className="mb-4 flex items-baseline justify-between">
             <h2 id="picks" className="text-2xl font-bold md:text-3xl">{tx('Picked for you', 'เลือกมาเพื่อคุณ')}</h2>
-            <Link to="/app/profile#preferences" className="flex items-center gap-1.5 text-sm font-semibold text-violet-deep hover:underline">
+            <Link to="/app/profile#preferences" className="flex items-center gap-1.5 text-sm font-semibold text-brand-deep hover:underline">
               <SlidersHorizontal className="size-4" aria-hidden />{tx('Tune preferences', 'ปรับความชอบ')}
             </Link>
           </div>
@@ -130,7 +130,7 @@ export default function Explore() {
           {filtered.length === 0 ? (
             <Empty title={filtering ? tx('Nothing matches yet', 'ยังไม่มีกิจกรรมที่ตรงกัน') : tx('No activities yet', 'ยังไม่มีกิจกรรม')}
               body={filtering ? tx('Try another day or fewer categories — or start the thing you were looking for.', 'ลองเปลี่ยนวันหรือลดหมวดหมู่ — หรือสร้างกิจกรรมที่คุณตามหาเองเลย') : tx('Be the first to put something on the calendar.', 'มาเป็นคนแรกที่สร้างกิจกรรมกัน')}
-              action={<Link to="/app/create" className="mt-1 inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-violet-deep">{tx('Create an activity', 'สร้างกิจกรรม')}</Link>} />
+              action={<Link to="/app/create" className="mt-1 inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper hover:bg-brand hover:text-ink">{tx('Create an activity', 'สร้างกิจกรรม')}</Link>} />
           ) : (
             <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">

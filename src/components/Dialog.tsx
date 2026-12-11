@@ -18,7 +18,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   }, [open])
   return (
     <dialog ref={ref} onClose={onClose} aria-labelledby="dialog-title"
-      className="m-auto w-[min(92vw,520px)] rounded-card border-[1.5px] border-ink bg-paper p-0 text-ink shadow-lift backdrop:bg-ink/40 open:animate-[dialog-in_0.25s_cubic-bezier(0.16,1,0.3,1)]">
+      className="m-auto w-[min(92vw,520px)] rounded-card bg-paper ring-1 ring-line p-0 text-ink shadow-lift backdrop:bg-ink/40 open:animate-[dialog-in_0.25s_cubic-bezier(0.16,1,0.3,1)]">
       <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
         <h2 id="dialog-title" className="text-xl font-bold">{title}</h2>
         <button type="button" onClick={onClose} aria-label={tx('Close', 'ปิด')} className="-mr-2 flex size-10 items-center justify-center rounded-full text-ink-3 hover:bg-sand hover:text-ink"><X className="size-5" /></button>

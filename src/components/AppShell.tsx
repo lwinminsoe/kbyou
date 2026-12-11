@@ -43,30 +43,30 @@ export function AppShell() {
   ]
 
   return (
-    <div className="min-h-dvh pb-24 md:pb-0">
+    <div className="min-h-dvh pb-28 md:pb-0">
       <a href="#main" className="skip-link">{tx('Skip to content', 'ข้ามไปยังเนื้อหา')}</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-ivory/92 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-ivory/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 md:px-8">
           <Link to="/app" aria-label="KBYOU home"><Wordmark /></Link>
           <nav aria-label={tx('Main', 'เมนูหลัก')} className="hidden flex-1 items-center gap-1 md:flex">
             {nav.filter((n) => !n.create).map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}
                 className={({ isActive }) => clsx('relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors',
-                  isActive ? 'text-ink' : 'text-ink-3 hover:text-ink')}>
+                  isActive ? 'text-ink' : 'text-ink-2 hover:text-ink')}>
                 {({ isActive }) => (<>
-                  {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-sand" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                  {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-peach" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
                   <span className="relative">{n.label}</span>
                 </>)}
               </NavLink>
             ))}
             {isModerator && (
-              <NavLink to="/app/moderation" className={({ isActive }) => clsx('flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium', isActive ? 'bg-sand text-ink' : 'text-ink-3 hover:text-ink')}>
+              <NavLink to="/app/moderation" className={({ isActive }) => clsx('flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium', isActive ? 'bg-peach text-ink' : 'text-ink-2 hover:text-ink')}>
                 <ShieldCheck className="size-4" aria-hidden />{t('nav.moderation')}
               </NavLink>
             )}
           </nav>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <Link to="/app/create" className="hidden min-h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[15px] font-semibold text-paper transition-colors hover:bg-violet-deep md:inline-flex">
+            <Link to="/app/create" className="hidden min-h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-brand-light md:inline-flex">
               <Plus className="size-4" aria-hidden />{t('nav.create')}
             </Link>
             <Link to="/app/notifications" aria-label={`${t('nav.notifications')}${unread ? tx(`, ${unread} unread`, ` ยังไม่อ่าน ${unread} รายการ`) : ''}`}
@@ -75,7 +75,7 @@ export function AppShell() {
               <AnimatePresence>
                 {unread > 0 && (
                   <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                    className="absolute top-1.5 right-1.5 flex min-w-5 items-center justify-center rounded-full bg-violet px-1 text-[11px] leading-5 font-bold text-paper tabular">
+                    className="absolute top-1.5 right-1.5 flex min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] leading-5 font-bold text-ink tabular">
                     {unread > 9 ? '9+' : unread}
                   </motion.span>
                 )}
@@ -99,17 +99,17 @@ export function AppShell() {
       </main>
 
       {/* Mobile tab bar */}
-      <nav aria-label={tx('Main', 'เมนูหลัก')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden">
-        <ul className="mx-auto flex max-w-md items-stretch justify-between px-2">
+      <nav aria-label={tx('Main', 'เมนูหลัก')} className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 rounded-[22px] bg-ink shadow-[0_18px_40px_-16px_rgb(24_24_24/0.6)] md:hidden">
+        <ul className="mx-auto flex max-w-md items-stretch justify-between px-1.5">
           {nav.map((n) => (
             <li key={n.to} className="flex-1">
               <NavLink to={n.to} end={n.end}
-                className={({ isActive }) => clsx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold',
-                  isActive ? 'text-ink' : 'text-ink-3')}>
+                className={({ isActive }) => clsx('flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold',
+                  isActive ? 'text-brand' : 'text-paper/80')}>
                 {({ isActive }) => n.create ? (
-                  <span className="flex size-11 items-center justify-center rounded-full bg-ink text-lime"><n.icon className="size-5" aria-hidden /><span className="sr-only">{n.label}</span></span>
+                  <span className="flex size-12 items-center justify-center rounded-full bg-brand text-ink"><n.icon className="size-5" aria-hidden /><span className="sr-only">{n.label}</span></span>
                 ) : (<>
-                  <n.icon className={clsx('size-5', isActive && 'text-violet')} aria-hidden strokeWidth={isActive ? 2.4 : 2} />
+                  <n.icon className="size-5" aria-hidden strokeWidth={isActive ? 2.4 : 1.9} />
                   {n.label}
                 </>)}
               </NavLink>

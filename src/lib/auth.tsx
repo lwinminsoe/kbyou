@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { errorMessage, supabase } from './supabase'
 import type { ComfortPrefs, Profile } from './domain'
@@ -25,8 +25,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isModerator, setIsModerator] = useState(false)
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
+  // The user whose data is currently loaded/being loaded. Responses for anyone else are discarded.
+  const currentUid = useRef<string | null>(null)
 
   const load = useCallback(async (s: Session | null) => {
+    currentUid.current = s?.user.id ?? null
     setAuthError(null)
     if (!s) {
       setProfile(null); setPrefs(null); setIsModerator(false); setLoading(false)
@@ -39,12 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         supabase.from('comfort_prefs').select('*').eq('user_id', uid).maybeSingle(),
         supabase.from('user_roles').select('role').eq('user_id', uid),
       ])
+      if (currentUid.current !== uid) return // a newer sign-in superseded this request
       const failed = p.error ?? c.error ?? r.error
       if (failed) throw failed
       if (!p.data || !c.data) {
         // The session token is valid but this account has no data here. Ask the auth server whether
         // the user still exists (e.g. the database was reset, or the account was deleted).
         const { error: userErr } = await supabase.auth.getUser()
+        if (currentUid.current !== uid) return
         if (userErr) {
           sessionStorage.setItem(SESSION_ENDED_KEY, '1')
           await supabase.auth.signOut({ scope: 'local' })
@@ -56,10 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPrefs(c.data)
       setIsModerator((r.data ?? []).some((x) => x.role === 'moderator' || x.role === 'admin'))
     } catch (e) {
+      if (currentUid.current !== uid) return
       setProfile(null); setPrefs(null)
       setAuthError(errorMessage(e))
     } finally {
-      setLoading(false)
+      if (currentUid.current === uid) setLoading(false)
     }
   }, [])
 
@@ -70,9 +76,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+      // Supabase re-emits SIGNED_IN when a tab regains focus. Only a *different* user (or sign-out)
+      // resets the interface; the same user is refreshed quietly so open forms keep their state.
+      const changedUser = (s?.user.id ?? null) !== currentUid.current
+      if (event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && changedUser)) {
         setLoading(true)
         // Defer: calling Supabase inside this callback can deadlock the auth lock.
+        setTimeout(() => load(s), 0)
+      } else if (event === 'USER_UPDATED') {
         setTimeout(() => load(s), 0)
       }
     })

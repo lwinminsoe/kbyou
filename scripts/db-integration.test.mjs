@@ -190,6 +190,7 @@ await test('identity: sign-up metadata cannot mark an account as demo', async ()
 
 await test('buddies: mutual requests create exactly one connection', async () => {
   const [a, b] = [people[3], people[4]]
+  for (const x of [a, b]) await x.c.from('comfort_prefs').update({ discoverable: true }).eq('user_id', x.id)
   const r1 = await a.c.rpc('send_buddy_request', { p_to: b.id })
   assert.ifError(r1.error); assert.equal(r1.data.status, 'pending')
   const r2 = await b.c.rpc('send_buddy_request', { p_to: a.id })
@@ -222,6 +223,126 @@ await test('cancel: cancelling notifies participants and makes chat read-only', 
   assert.ifError(error)
   const post = await org.c.from('messages').insert({ group_id: groupId, sender_id: org.id, body: 'after cancel' })
   assert.ok(post.error)
+})
+
+
+// ───────── Independent review regression tests ─────────
+const later = (h) => new Date(Date.now() + h * 3600e3).toISOString()
+const clubs = await org.c.from('clubs').select('id, name')
+const musicClub = clubs.data.find((c) => c.name === 'Music Club').id
+
+await test('review P0-1: an unverified user cannot post as an official club (create)', async () => {
+  const { error } = await outsider.c.from('activities').insert({
+    organizer_id: outsider.id, club_id: musicClub, title: 'Fake club event', category: 'music', starts_at: later(30), ends_at: later(31),
+    location: 'x x', description: 'pretending to be the club', capacity: 5, languages: ['en'],
+  })
+  assert.ok(error, 'expected rejection'); assert.match(error.message, /verified organizer of this club/)
+})
+
+await test('review P0-1: club cannot be attached later by update, nor self-assigned on organizer row', async () => {
+  const { data } = await outsider.c.from('activities').insert({
+    organizer_id: outsider.id, title: 'Plain event', category: 'music', starts_at: later(30), ends_at: later(31),
+    location: 'x x', description: 'no club yet here', capacity: 5, languages: ['en'],
+  }).select('id').single()
+  const upd = await outsider.c.from('activities').update({ club_id: musicClub }).eq('id', data.id)
+  assert.ok(upd.error)
+  await outsider.c.from('organizers').upsert({ user_id: outsider.id, club_id: musicClub, verified: true })
+  const o = await outsider.c.from('organizers').select('club_id, verified').eq('user_id', outsider.id).single()
+  assert.equal(o.data.club_id, null); assert.equal(o.data.verified, false)
+})
+
+await test('review P0-2: selecting every preference is capped', async () => {
+  const all = ['sports','gaming','music','social','food','education','language_exchange','creative','volunteering','campus_life']
+  const r1 = await outsider.c.from('comfort_prefs').update({ categories: all }).eq('user_id', outsider.id)
+  assert.ok(r1.error, 'more than 5 categories must be rejected')
+  const r2 = await outsider.c.from('comfort_prefs').update({ languages: ['th','en','zh','my','ja'] }).eq('user_id', outsider.id)
+  assert.ok(r2.error, 'more than 4 languages must be rejected')
+})
+
+await test('review P0-2: cards reveal at most 2 interests, 1 language, 1 time slot and no score', async () => {
+  const [a, b] = [people[0], people[1]]
+  const prefs = { categories: ['sports','music','food','social','creative'], languages: ['th','en','ja','zh'], availability: ['weekday_morning','weekday_afternoon','weekday_evening','weekend'], discoverable: true }
+  await a.c.from('comfort_prefs').update(prefs).eq('user_id', a.id)
+  await b.c.from('comfort_prefs').update(prefs).eq('user_id', b.id)
+  const { data, error } = await a.c.rpc('people_cards', { p_ids: [b.id] })
+  assert.ifError(error); assert.equal(data.length, 1)
+  assert.ok(data[0].shared_categories.length <= 2); assert.ok(data[0].shared_languages.length <= 1)
+  assert.ok(data[0].shared_availability.length <= 1); assert.equal(data[0].score, null)
+})
+
+await test('review P0-2: preference edits are rate-limited (no repeated probing)', async () => {
+  let blocked = false
+  for (let i = 0; i < 12; i++) {
+    const { error } = await people[2].c.from('comfort_prefs').update({ categories: i % 2 ? ['music'] : ['sports'] }).eq('user_id', people[2].id)
+    if (error) { blocked = /many times today/.test(error.message); break }
+  }
+  assert.ok(blocked, 'expected the daily limit to stop repeated edits')
+})
+
+await test('review P0-2: "go together" is only visible to people in the same activity who consented', async () => {
+  const { data: act } = await org.c.from('activities').insert({
+    organizer_id: org.id, title: 'Buddy scope test', category: 'social', starts_at: later(40), ends_at: later(41),
+    location: 'x x', description: 'buddy scope test activity', capacity: 10, languages: ['en'],
+  }).select('id').single()
+  await people[0].c.rpc('request_to_join', { p_activity: act.id, p_looking_for_buddy: true })
+  await people[1].c.rpc('request_to_join', { p_activity: act.id, p_looking_for_buddy: false })
+  const stranger = await outsider.c.rpc('activity_buddies', { p_activity: act.id })
+  assert.equal(stranger.data.length, 0, 'non-participant sees nobody')
+  const seen = await people[1].c.rpc('activity_buddies', { p_activity: act.id })
+  assert.deepEqual(seen.data.map((x) => x.id), [people[0].id], 'participant sees only the consenting person')
+  const back = await people[0].c.rpc('activity_buddies', { p_activity: act.id })
+  assert.equal(back.data.length, 0, 'non-consenting person is not listed')
+  await people[0].c.from('comfort_prefs').update({ discoverable: false }).eq('user_id', people[0].id)
+  const probe = await outsider.c.rpc('people_cards', { p_ids: [people[0].id] })
+  assert.equal(probe.data.length, 0, 'opting in on one activity does not expose you to everyone')
+  globalThis.__buddyAct = act.id
+})
+
+await test('review P0-6: hidden or cancelled activities are excluded from buddy discovery', async () => {
+  const act = globalThis.__buddyAct
+  await org.c.rpc('cancel_activity', { p_activity: act })
+  const seen = await people[1].c.rpc('activity_buddies', { p_activity: act })
+  assert.ifError(seen.error)
+  assert.equal(seen.data.length, 0)
+  const req = await people[1].c.rpc('send_buddy_request', { p_to: people[0].id, p_activity: act })
+  assert.ok(req.error, 'cannot use a cancelled activity to reach someone')
+})
+
+await test('review P0-4: users cannot verify their own teacher/staff identity', async () => {
+  const c = createClient(URL_, KEY, { auth: { persistSession: false } })
+  const { data } = await c.auth.signUp({ email: `test-${run}-teacher@kbyou.test`, password: 'test-password-123', options: { data: { display_name: 'Claimed Teacher', member_type: 'teacher', identity_verified: true } } })
+  const p = await c.from('profiles').select('member_type, identity_verified').eq('id', data.user.id).single()
+  assert.equal(p.data.member_type, 'teacher'); assert.equal(p.data.identity_verified, false)
+  await c.from('profiles').update({ identity_verified: true }).eq('id', data.user.id)
+  const p2 = await c.from('profiles').select('identity_verified').eq('id', data.user.id).single()
+  assert.equal(p2.data.identity_verified, false)
+  const rpc = await c.rpc('mod_set_identity_verified', { p_user: data.user.id, p_verified: true })
+  assert.ok(rpc.error)
+})
+
+await test('review P0-5: internal helpers are not callable (roles, blocks, triggers)', async () => {
+  for (const [fn, args] of [['has_role', { uid: org.id, r: 'moderator' }], ['is_blocked_between', { a: people[3].id, b: people[4].id }],
+                            ['_require_moderator', {}], ['guard_activity', {}], ['handle_new_user', {}], ['_shares_buddy_activity', { p_user: org.id }]]) {
+    const { error } = await outsider.c.rpc(fn, args)
+    assert.ok(error, `${fn} should not be executable`)
+  }
+  const roles = await outsider.c.from('user_roles').select('*')
+  assert.equal(roles.data.length, 0)
+  const blocks = await outsider.c.from('blocks').select('*')
+  assert.equal(blocks.data.length, 0)
+})
+
+await test('review P0-7: an update cannot move an activity into the past or beyond 180 days', async () => {
+  const { data: act } = await org.c.from('activities').insert({
+    organizer_id: org.id, title: 'Date rules test', category: 'education', starts_at: later(24), ends_at: later(25),
+    location: 'x x', description: 'date validation test', capacity: 5, languages: ['en'],
+  }).select('id').single()
+  const past = await org.c.from('activities').update({ starts_at: later(-3), ends_at: later(-2) }).eq('id', act.id)
+  assert.ok(past.error, 'past start rejected on update')
+  const far = await org.c.from('activities').update({ starts_at: later(24 * 200), ends_at: later(24 * 200 + 1) }).eq('id', act.id)
+  assert.ok(far.error, '200 days ahead rejected on update')
+  const ok = await org.c.from('activities').update({ title: 'Date rules test (renamed)' }).eq('id', act.id)
+  assert.ifError(ok.error)
 })
 
 // Cleanup: cancel every activity this run created so it never shows on Explore.

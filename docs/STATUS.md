@@ -1,20 +1,17 @@
-# Status — Phase 02 (2026-12-11)
+# Status — Phase 03 (2026-12-11)
 
 ## Done
-- P0 complete and verified (see TEST_REPORT.md).
-- P1: notifications, moderator dashboard, organizer verification, report/block, chat attachments, **full Thai UI** — verified in browser.
-- Private GitHub repo: https://github.com/lwinminsoe/kbyou (tag `phase02-stable`).
-- Unique demo credentials (`npm run demo:credentials`; plaintext only in git-ignored `demo-credentials.local.md`).
-- Backend review package: `docs/BACKEND_REVIEW.md`. Hosted setup guide: `docs/HOSTED_SETUP.md`.
-- Desktop + mobile screenshots of all primary screens: `docs/screenshots/`.
+- Orange "Orange Hour" visual identity across all screens (desktop + mobile), Thai and English.
+- `/app/profile` loading defect fixed with regression tests.
+- All independent-review P0 and P1 findings fixed, each with a regression test (see TEST_REPORT.md).
+- Checkpoint tag `phase03-stable` on https://github.com/lwinminsoe/kbyou (private).
 
-## Waiting on the Director
-1. `! npx vercel login` (free Hobby account).
-2. Create hosted Supabase project; run `supabase login/link/db push` yourself (password prompt is yours); send only the Project URL + anon key.
-3. Load `seed.sql` + `demo-passwords.local.sql` in the SQL editor; set Auth URLs; optionally close sign-ups.
-4. In Vercel: Deployment Protection → All Deployments; create the one Shareable Link for teammates.
+## Waiting on the Director (hosted deployment)
+1. `! npx vercel login`.
+2. Hosted Supabase project; you run `npx supabase login / link / db push` (password prompt is yours); send only Project URL + anon key.
+3. SQL editor: run `supabase/seed.sql`, then `supabase/demo-passwords.local.sql`.
+4. Auth URL settings; optionally disable public sign-ups for the team test.
+5. Vercel: Deployment Protection → All Deployments; one Shareable Link for teammates.
 
-## Next (after deploy)
-- Smoke test the hosted URL with two demo accounts (join → approve → chat).
-- Presentation demo script.
-- Optional: vendor chunk split, Safari check.
+## Known limitations
+See BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".

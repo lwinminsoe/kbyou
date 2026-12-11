@@ -7,7 +7,8 @@ For the team's backend developer. Everything here is in `supabase/migrations/` (
 | `20261211000001_core_schema.sql` | Enums, 19 tables, guard triggers, helper predicates |
 | `20261211000002_rls_and_functions.sql` | RLS policies, SECURITY DEFINER RPCs, storage buckets + policies, realtime publication, function grants |
 | `20261211000003_privacy_hardening.sql` | Restricts `people_cards`; stops `is_demo` coming from sign-up metadata |
-| `../seed.sql` | Synthetic demo data (local/testing). Demo passwords are random until `npm run demo:credentials` |
+| `20261211000004_review_corrections.sql` | Independent-review fixes: club authorization, preference caps + rate limit + minimal cards, consent-scoped "go together", teacher/staff identity verification, function allowlist, date rules on update |
+| `../seed.sql` | Synthetic demo data (local/testing). Seeded demo passwords are random and unusable; `npm run demo:credentials` sets a unique strong password per account (plaintext only in git-ignored `demo-credentials.local.md`; bcrypt hashes in `supabase/demo-passwords.local.sql` for the hosted SQL editor) |
 
 How to run locally: `npx supabase start …` → `npx supabase db reset` → `npm run demo:credentials` → `npm run test:db`.
 
@@ -47,7 +48,7 @@ auth.users ─1:1─ profiles ─1:1─ private_identity (student_id)      ─1:
 | blocks | blocker | own | — | own | trigger ends pending requests + match |
 | moderation_audit | moderators | — | — | — | every `mod_*` RPC |
 
-Storage: `avatars`, `covers` public-read, write only under `<uid>/…`, images ≤ 3/5 MB.
+Storage: `avatars` and `covers` are **public buckets**: anyone who has an object URL can download it, **without signing in**. The app only shows them to signed-in users, but the files themselves are not access-controlled. Object paths are `<uploader uid>/<random uuid>.<ext>`, so a URL reveals the uploader's user id (not their name or student ID). Writes are limited to the uploader's own folder; JPEG/PNG/WebP ≤ 3 MB (avatars) / 5 MB (covers). Don't upload anything you would not put on a public notice board.
 `chat-attachments` **private**; read/upload only for `is_chat_member(<group>)`, upload path must be `<group>/<uid>/…`;
 allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB; app uses 1-hour signed URLs.
 
@@ -58,14 +59,18 @@ allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB; app uses 1-hour signed U
 2. **Privileged columns**: `guard_activity` / `guard_organizer` / `guard_profile` use `is_api_caller()` (`current_user in (authenticated, anon)`). SECURITY DEFINER functions run as owner and pass.
 3. **Chat access == approved participation**: membership rows are only created on approval/organizer insert and deleted in `_remove_member`.
 4. **Student IDs** never leave `private_identity` except through `mod_reveal_student_id` (moderator + reason ≥ 5 chars + audit row).
-5. **Buddy cards** show only *intersections* with the caller's own prefs, and only for discoverable/connected/opted-in people.
+5. **Buddy cards** are minimal: at most 2 shared interests, 1 shared language, 1 shared time slot, `score` always null (ranking happens server-side). Shown only for discoverable people, existing connections, pending requests, or people who opted into "go together" **on an activity the caller is also in**.
+7. **Preference privacy**: max 5 interests and 4 languages per user (CHECK), and preference edits are limited to 10/day (`guard_prefs`), so nobody can select everything or edit repeatedly to read off someone else's full preferences.
+8. **Club identity**: `club_id` can only be set by that club's verified organizer (`organizers.club_id` + `verified`) or a moderator (`can_use_club`, enforced in `guard_activity` on insert and on change). Organizers cannot assign their own club; moderators do via `mod_set_organizer_verified(p_club)`.
+9. **Institutional identity**: `profiles.identity_verified` is moderator-only (`mod_set_identity_verified`); changing `member_type` resets it. The UI labels unverified teacher/staff as "(unverified)".
+10. **Function allowlist**: `revoke execute on all functions … from public, anon, authenticated`, then grant only app RPCs and the `auth.uid()`-scoped RLS predicates. `has_role`, `is_blocked_between`, `_require_*`, `_shares_buddy_activity` and all trigger functions are not callable from the API.
 6. **Function surface**: `revoke execute … from public, anon`; internal helpers (`_notify`, `_remove_member`, `_people_cards`, `handle_new_user`) revoked from `authenticated` too.
 
 ## Known limitations / decisions for you to confirm
 
 - `member_type` (student/teacher/staff) is self-declared until KBU SSO exists. Nothing privileged depends on it.
-- A discoverable user can, by editing their own preferences repeatedly, probe which interests another discoverable user has. Accepted: discoverable means opting into matching; the reveal is limited to overlap categories, never MBTI/zodiac unless shared.
-- Public avatar/cover buckets: URLs are unguessable UUID paths but not access-controlled.
+- Residual preference inference: within the daily edit limit, a determined discoverable user can still learn up to two of another discoverable user's interests per day. Accepted for opt-in matching; MBTI/zodiac are never revealed unless shared and never used for ranking.
+- Public avatar/cover buckets (see Storage above). Moving them to private buckets with signed URLs is a later option if the team wants profile photos hidden from non-members.
 - Rate limits are per-user counters in SQL, not IP-based; Supabase Auth's own limits cover sign-up abuse.
 - `messages` and `notifications` are in the `supabase_realtime` publication; Realtime applies RLS for `postgres_changes`.
 - No hard deletes of users/activities are exposed to clients. Account deletion is not implemented in the UI (P2).
@@ -73,4 +78,4 @@ allowed types JPEG/PNG/WebP/GIF/PDF/MP4/WebM ≤ 20 MB; app uses 1-hour signed U
 
 ## Evidence
 
-`docs/TEST_REPORT.md` — 23 DB integration checks, 26 browser checks, unit tests, axe results.
+`docs/TEST_REPORT.md` — current results (DB integration incl. one regression test per review finding, browser suites, unit, axe).

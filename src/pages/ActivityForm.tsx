@@ -16,7 +16,7 @@ type Errors = Partial<Record<'title' | 'category' | 'start' | 'end' | 'location'
 export default function ActivityForm() {
   const { id } = useParams()
   const editing = Boolean(id)
-  const { session } = useAuth()
+  const { session, isModerator } = useAuth()
   const { t, tx, lang } = useI18n()
   const toast = useToast()
   const navigate = useNavigate()
@@ -39,7 +39,14 @@ export default function ActivityForm() {
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const clubs = useAsync(async () => must(await supabase.from('clubs').select('id, name').order('name')), [])
+  // Only clubs this person may post as: moderators → all; a verified organizer → their own club.
+  // The database enforces the same rule (guard_activity / can_use_club).
+  const clubs = useAsync(async () => {
+    const all = must(await supabase.from('clubs').select('id, name').order('name'))
+    if (isModerator) return all
+    const org = must(await supabase.from('organizers').select('club_id, verified').eq('user_id', session!.user.id).maybeSingle()) as { club_id: string | null; verified: boolean } | null
+    return all.filter((c) => org?.verified && org.club_id === c.id)
+  }, [isModerator, session?.user.id])
   const existing = useAsync<Activity | null>(async () => {
     if (!id) return null
     return must(await supabase.from('activities').select('*').eq('id', id).single())
@@ -153,10 +160,12 @@ export default function ActivityForm() {
             <Field label={tx('Participant limit', 'จำนวนผู้เข้าร่วมสูงสุด')} htmlFor="capacity" error={errors.capacity} hint={tx('Not counting you.', 'ไม่นับตัวคุณ')}>
               <Input id="capacity" type="number" inputMode="numeric" min={2} max={500} value={capacity} onChange={(e) => setCapacity(e.target.value)} aria-invalid={!!errors.capacity} />
             </Field>
-            <Field label={tx('Club (optional)', 'ชมรม (ไม่บังคับ)')} htmlFor="club">
+            <Field label={tx('Club (optional)', 'ชมรม (ไม่บังคับ)')} htmlFor="club" hint={tx('Only a club’s verified organizer can post as that club.', 'เฉพาะผู้จัดที่ยืนยันแล้วของชมรมเท่านั้นที่โพสต์ในนามชมรมได้')}>
               <Select id="club" value={clubId} onChange={(e) => setClubId(e.target.value)}>
                 <option value="">{tx('Not a club activity', 'ไม่ใช่กิจกรรมของชมรม')}</option>
                 {(clubs.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {/* Keep an existing club link visible when editing, even if it is not one you can assign. */}
+                {clubId && !(clubs.data ?? []).some((c) => c.id === clubId) && <option value={clubId}>{tx('Current club (set by a moderator)', 'ชมรมปัจจุบัน (กำหนดโดยผู้ดูแล)')}</option>}
               </Select>
             </Field>
           </div>
@@ -171,11 +180,11 @@ export default function ActivityForm() {
 
           <div className="flex flex-col gap-3">
             <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line bg-paper p-4 has-checked:border-ink">
-              <input type="checkbox" checked={beginner} onChange={(e) => setBeginner(e.target.checked)} className="mt-1 size-4 accent-violet" />
+              <input type="checkbox" checked={beginner} onChange={(e) => setBeginner(e.target.checked)} className="mt-1 size-4 accent-brand" />
               <span><span className="font-semibold">{t('act.beginner')}</span><br /><span className="text-sm text-ink-2">{tx('No experience or equipment needed. Shown as a comfort signal on Explore.', 'ไม่ต้องมีประสบการณ์หรืออุปกรณ์ แสดงเป็นสัญญาณให้มือใหม่ในหน้าสำรวจ')}</span></span>
             </label>
             <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line bg-paper p-4 has-checked:border-ink">
-              <input type="checkbox" checked={uniApproval} onChange={(e) => setUniApproval(e.target.checked)} className="mt-1 size-4 accent-violet" />
+              <input type="checkbox" checked={uniApproval} onChange={(e) => setUniApproval(e.target.checked)} className="mt-1 size-4 accent-brand" />
               <span><span className="flex items-center gap-1.5 font-semibold"><Landmark className="size-4" aria-hidden />{tx('Needs official university approval', 'ต้องได้รับอนุมัติจากมหาวิทยาลัย')}</span>
                 <span className="text-sm text-ink-2">{tx('For events using university facilities or the KBU name. It shows as “Awaiting university approval” until a KBU moderator decides. You cannot approve it yourself.', 'สำหรับกิจกรรมที่ใช้สถานที่หรือชื่อของมหาวิทยาลัย จะแสดงว่า “รอมหาวิทยาลัยอนุมัติ” จนกว่าผู้ดูแลจะตัดสิน คุณอนุมัติเองไม่ได้')}</span></span>
             </label>
@@ -191,13 +200,13 @@ export default function ActivityForm() {
         {/* Live preview of the cover */}
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
           <p className="text-sm font-semibold">{tx('Cover', 'ภาพปก')}</p>
-          <div className="aspect-[16/10] overflow-hidden rounded-card border-[1.5px] border-ink">
+          <div className="aspect-[16/10] overflow-hidden rounded-card">
             {category ? <Cover id={id ?? title + category} category={category} coverPath={coverPath} /> :
               <div className="flex h-full items-center justify-center bg-sand p-6 text-center text-sm text-ink-3">{tx('Pick a category to see your cover', 'เลือกหมวดหมู่เพื่อดูภาพปก')}</div>}
           </div>
           <p className="text-[13px] text-ink-3">{tx('Each category gets original cover art. Upload your own photo if you have rights to use it.', 'แต่ละหมวดหมู่มีภาพปกออกแบบเฉพาะ อัปโหลดรูปของคุณเองได้หากมีสิทธิ์ใช้งาน')}</p>
           <div className="flex gap-2">
-            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-violet">
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-brand-deep">
               <ImagePlus className="size-4" aria-hidden />{uploading ? tx('Uploading…', 'กำลังอัปโหลด…') : tx('Upload photo', 'อัปโหลดรูป')}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])} />
             </label>

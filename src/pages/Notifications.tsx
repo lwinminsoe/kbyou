@@ -57,25 +57,25 @@ export default function Notifications() {
       {error && <ErrorNote message={error} onRetry={reload} />}
       {data && data.length === 0 && <Empty title={tx('All quiet', 'ยังเงียบอยู่')} body={tx('Join requests, approvals and new buddy connections will show up here.', 'คำขอเข้าร่วม การอนุมัติ และบัดดี้ใหม่จะแสดงที่นี่')} />}
       {data && data.length > 0 && (
-        <ul className="flex flex-col divide-y divide-line rounded-card border-[1.5px] border-ink bg-paper">
+        <ul className="flex flex-col divide-y divide-line rounded-card bg-paper ring-1 ring-line">
           <AnimatePresence initial={false}>
             {data.map((n) => {
               const Icon = ICONS[n.type] ?? Bell
               const text = t(`notif.${n.type}` as never, { actor: n.actor?.display_name ?? tx('Someone', 'มีคน'), title: n.data?.title ?? tx('an activity', 'กิจกรรม'), status: n.data?.status ? t(`act.uni.${n.data.status}` as never) : '' })
               return (
-                <motion.li key={n.id} layout initial={{ opacity: 0, backgroundColor: '#EBE5FD' }} animate={{ opacity: 1, backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.8 }}>
+                <motion.li key={n.id} layout initial={{ opacity: 0, backgroundColor: '#FFDCC6' }} animate={{ opacity: 1, backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.8 }}>
                   <Link to={href(n)} onClick={() => open(n)} className="flex items-start gap-3.5 px-4 py-4 hover:bg-sand">
                     <span className="relative">
                       {n.actor ? <Avatar path={n.actor.avatar_path} name={n.actor.display_name} size={42} /> :
                         <span className="flex size-[42px] items-center justify-center rounded-full bg-sand"><Icon className="size-5" /></span>}
-                      {n.actor && <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-paper bg-ink text-lime"><Icon className="size-3" aria-hidden /></span>}
+                      {n.actor && <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-paper bg-ink text-brand"><Icon className="size-3" aria-hidden /></span>}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={clsx('block text-[15px]', !n.read_at ? 'font-semibold text-ink' : 'text-ink-2')}>{text}</span>
                       {n.type === 'activity_cancelled' && n.data?.reason && <span className="mt-0.5 block text-sm text-ink-2">“{n.data.reason}”</span>}
                       <span className="text-[13px] text-ink-3">{relativeTime(n.created_at, lang)}</span>
                     </span>
-                    {!n.read_at && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-violet" aria-label={tx('Unread', 'ยังไม่อ่าน')} />}
+                    {!n.read_at && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-brand" aria-label={tx('Unread', 'ยังไม่อ่าน')} />}
                   </Link>
                 </motion.li>
               )

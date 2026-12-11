@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { Info, MailCheck } from 'lucide-react'
-import { Button, ErrorNote, Field, Input, LangToggle, VennMark, Wordmark } from '../components/ui'
+import { Button, ErrorNote, Field, Input, LangToggle, SunMark, Wordmark } from '../components/ui'
 import { SESSION_ENDED_KEY, useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import type { MemberType } from '../lib/domain'
@@ -66,14 +66,14 @@ export default function AuthPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col">
-        <Link to="/" className="text-paper" aria-label="KBYOU home"><Wordmark /></Link>
-        <div className="mt-auto">
-          <VennMark animate className="mb-10 h-40 w-60" />
-          <p className="font-display text-[clamp(3rem,5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.04em]">
+      <aside className="relative hidden overflow-hidden bg-brand p-12 text-ink lg:flex lg:flex-col">
+        <Link to="/" className="relative z-10 w-fit" aria-label="KBYOU home"><Wordmark onBrand /></Link>
+        <div className="relative z-10 mt-auto mb-40">
+          <SunMark animate onBrand className="pointer-events-none absolute -right-28 -bottom-28 h-[420px] w-[420px] opacity-95" />
+          <p className="relative z-10 font-poster text-[clamp(4rem,7vw,7rem)] leading-[0.86] font-extrabold">
             {lang === 'th' ? <>มากกว่า<br />เพื่อนร่วมชั้น</> : <>More than<br />classmates.</>}
           </p>
-          <p className="mt-6 max-w-md text-lg text-paper/75">
+          <p className="relative z-10 mt-6 max-w-sm text-lg font-medium">
             {tx('Keep Bonding With You. Find something to do at KBU, someone to go with, and a group that already expects you.', 'Keep Bonding With You — หากิจกรรมทำที่ ม.เกษมบัณฑิต หาเพื่อนไปด้วย และกลุ่มที่รอคุณอยู่แล้ว')}
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function AuthPage() {
           <AnimatePresence mode="wait">
             {checkEmail ? (
               <motion.div key="check" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-4">
-                <MailCheck className="size-10 text-violet" aria-hidden />
+                <MailCheck className="size-10 text-brand" aria-hidden />
                 <h1 className="text-3xl font-extrabold">{tx('Check your inbox', 'ตรวจสอบอีเมลของคุณ')}</h1>
                 <p className="text-ink-2">{tx('We sent a confirmation link to', 'เราส่งลิงก์ยืนยันไปที่')} <strong>{email}</strong>. {tx('Open it on this device to finish creating your account.', 'เปิดลิงก์บนอุปกรณ์นี้เพื่อสร้างบัญชีให้เสร็จ')}</p>
                 <Button variant="secondary" onClick={() => { setCheckEmail(false); setMode('signin') }}>{tx('Back to sign in', 'กลับไปเข้าสู่ระบบ')}</Button>
@@ -122,12 +122,13 @@ export default function AuthPage() {
                       <legend className="mb-1.5 text-sm font-semibold">{tx('I am a', 'ฉันเป็น')}</legend>
                       <div className="flex gap-2">
                         {(['student', 'teacher', 'staff'] as MemberType[]).map((m) => (
-                          <label key={m} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-line bg-paper text-[15px] font-medium has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-violet">
+                          <label key={m} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-line bg-paper text-[15px] font-medium has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-brand-deep">
                             <input type="radio" name="mtype" value={m} checked={memberType === m} onChange={() => setMemberType(m)} className="sr-only" />
                             {t(`member.${m}`)}
                           </label>
                         ))}
                       </div>
+                      {memberType !== 'student' && <p className="mt-1.5 text-[13px] text-ink-3">{tx('Teacher and staff accounts show as unverified until a KBYOU moderator confirms them.', 'บัญชีอาจารย์และบุคลากรจะแสดงว่ายังไม่ยืนยัน จนกว่าผู้ดูแล KBYOU จะยืนยัน')}</p>}
                     </fieldset>
                   </>)}
                   <Field label={tx('Email', 'อีเมล')} htmlFor="email">

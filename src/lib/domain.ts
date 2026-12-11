@@ -25,27 +25,29 @@ export type ActivityBuddy = Fns['activity_buddies']['Returns'][number]
 export type ChatSummary = Fns['my_chats']['Returns'][number]
 
 export type ActivityWithOrganizer = Activity & {
-  organizer: Pick<Profile, 'id' | 'display_name' | 'avatar_path' | 'member_type' | 'is_demo'> & {
+  organizer: Pick<Profile, 'id' | 'display_name' | 'avatar_path' | 'member_type' | 'identity_verified' | 'is_demo'> & {
     organizers: Pick<Organizer, 'verified' | 'title'> | null
   }
   club: { name: string; source_url: string | null } | null
 }
 
 export const ACTIVITY_SELECT =
-  '*, organizer:profiles!activities_organizer_id_fkey(id, display_name, avatar_path, member_type, is_demo, organizers!organizers_user_id_fkey(verified, title)), club:clubs(name, source_url)'
+  '*, organizer:profiles!activities_organizer_id_fkey(id, display_name, avatar_path, member_type, identity_verified, is_demo, organizers!organizers_user_id_fkey(verified, title)), club:clubs(name, source_url)'
 
-/** Category identity: icon + the palette pair used for its generative cover. */
-export const CATEGORIES: { id: Category; icon: LucideIcon; bg: string; fg: string; accent: string }[] = [
-  { id: 'sports', icon: Bike, bg: '#DDF77A', fg: '#191919', accent: '#7047EB' },
-  { id: 'gaming', icon: Gamepad2, bg: '#7047EB', fg: '#FFFEFA', accent: '#DDF77A' },
-  { id: 'music', icon: Music2, bg: '#191919', fg: '#FFFEFA', accent: '#FF7A59' },
-  { id: 'social', icon: PartyPopper, bg: '#FF7A59', fg: '#191919', accent: '#FFFEFA' },
-  { id: 'food', icon: UtensilsCrossed, bg: '#FFE3DA', fg: '#191919', accent: '#FF7A59' },
-  { id: 'education', icon: GraduationCap, bg: '#E0EFFF', fg: '#191919', accent: '#7047EB' },
-  { id: 'language_exchange', icon: Languages, bg: '#8EC5FF', fg: '#191919', accent: '#191919' },
-  { id: 'creative', icon: Palette, bg: '#EBE5FD', fg: '#191919', accent: '#FF7A59' },
-  { id: 'volunteering', icon: HandHeart, bg: '#B9DC3C', fg: '#191919', accent: '#FFFEFA' },
-  { id: 'campus_life', icon: School, bg: '#EFECE2', fg: '#191919', accent: '#7047EB' },
+export type CoverPattern = 'rays' | 'grid' | 'waves' | 'dots' | 'stripes' | 'ruled' | 'halves' | 'arcs'
+
+/** Category identity: icon + orange-family palette + pattern for its generative poster cover. */
+export const CATEGORIES: { id: Category; icon: LucideIcon; bg: string; fg: string; sun: string; pattern: CoverPattern }[] = [
+  { id: 'sports', icon: Bike, bg: '#F45C19', fg: '#181818', sun: '#FFDCC6', pattern: 'rays' },
+  { id: 'gaming', icon: Gamepad2, bg: '#181818', fg: '#FFDCC6', sun: '#F45C19', pattern: 'grid' },
+  { id: 'music', icon: Music2, bg: '#FFDCC6', fg: '#181818', sun: '#F45C19', pattern: 'waves' },
+  { id: 'social', icon: PartyPopper, bg: '#F45C19', fg: '#181818', sun: '#FFF9F2', pattern: 'dots' },
+  { id: 'food', icon: UtensilsCrossed, bg: '#FFF9F2', fg: '#181818', sun: '#F45C19', pattern: 'stripes' },
+  { id: 'education', icon: GraduationCap, bg: '#FFFFFF', fg: '#181818', sun: '#F45C19', pattern: 'ruled' },
+  { id: 'language_exchange', icon: Languages, bg: '#181818', fg: '#FFDCC6', sun: '#F45C19', pattern: 'halves' },
+  { id: 'creative', icon: Palette, bg: '#FFDCC6', fg: '#181818', sun: '#F45C19', pattern: 'dots' },
+  { id: 'volunteering', icon: HandHeart, bg: '#F45C19', fg: '#181818', sun: '#FFDCC6', pattern: 'arcs' },
+  { id: 'campus_life', icon: School, bg: '#FFEDE0', fg: '#181818', sun: '#F45C19', pattern: 'grid' },
 ]
 export const categoryMeta = (c: Category) => CATEGORIES.find((x) => x.id === c) ?? CATEGORIES[0]
 

@@ -65,7 +65,7 @@ export function AboutFields({ d, set, errors = {}, userId }: Props & { userId: s
       <div className="flex items-center gap-4">
         <Avatar path={d.avatar_path} name={d.display_name || '?'} size={80} />
         <div>
-          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-violet">
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-brand-deep">
             <Camera className="size-4" aria-hidden />{uploading ? tx('Uploading…', 'กำลังอัปโหลด…') : d.avatar_path ? tx('Change photo', 'เปลี่ยนรูป') : tx('Add a photo', 'เพิ่มรูป')}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           </label>
@@ -83,6 +83,7 @@ export function AboutFields({ d, set, errors = {}, userId }: Props & { userId: s
             <Chip key={m} selected={d.member_type === m} onClick={() => set({ member_type: m })}>{t(`member.${m}`)}</Chip>
           ))}
         </div>
+        {d.member_type !== 'student' && <p className="mt-1.5 text-[13px] text-ink-3">{tx('Teacher and staff accounts show as unverified until a KBYOU moderator confirms them.', 'บัญชีอาจารย์และบุคลากรจะแสดงว่ายังไม่ยืนยัน จนกว่าผู้ดูแล KBYOU จะยืนยัน')}</p>}
       </fieldset>
       {d.member_type === 'student' && (
         <Field label={tx('Student ID (optional)', 'รหัสนักศึกษา (ไม่บังคับ)')} htmlFor="sid" error={errors.student_id}
@@ -117,10 +118,22 @@ export function AboutFields({ d, set, errors = {}, userId }: Props & { userId: s
 }
 
 /** Big tactile interest tiles; selection animates the tile, not the page. */
+// Limits match the database (privacy: nobody can select everything to read off other people's preferences).
+export const MAX_INTERESTS = 5
+export const MAX_LANGUAGES = 4
+
 export function InterestFields({ d, set }: Props) {
-  const { t } = useI18n()
-  const toggle = (c: Category) => set({ categories: d.categories.includes(c) ? d.categories.filter((x) => x !== c) : [...d.categories, c] })
+  const { t, tx } = useI18n()
+  const full = d.categories.length >= MAX_INTERESTS
+  const toggle = (c: Category) => {
+    if (d.categories.includes(c)) set({ categories: d.categories.filter((x) => x !== c) })
+    else if (!full) set({ categories: [...d.categories, c] })
+  }
   return (
+    <>
+    <p className="mb-3 text-sm font-medium text-ink-2" aria-live="polite">
+      {tx(`${d.categories.length} of ${MAX_INTERESTS} picked`, `เลือกแล้ว ${d.categories.length} จาก ${MAX_INTERESTS}`)}{full && tx(' — remove one to pick another.', ' — เอาออกหนึ่งอย่างเพื่อเลือกใหม่')}
+    </p>
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {CATEGORIES.map((c) => {
         const on = d.categories.includes(c.id)
@@ -144,18 +157,22 @@ export function InterestFields({ d, set }: Props) {
         )
       })}
     </ul>
+    </>
   )
 }
 
 export function ComfortFields({ d, set }: Props) {
   const { t, tx, lang } = useI18n()
-  const toggle = <K extends 'languages' | 'availability'>(k: K, v: string) =>
-    set({ [k]: d[k].includes(v) ? d[k].filter((x) => x !== v) : [...d[k], v] } as Partial<Draft>)
+  const toggle = <K extends 'languages' | 'availability'>(k: K, v: string) => {
+    if (d[k].includes(v)) return set({ [k]: d[k].filter((x) => x !== v) } as Partial<Draft>)
+    if (k === 'languages' && d.languages.length >= MAX_LANGUAGES) return
+    set({ [k]: [...d[k], v] } as Partial<Draft>)
+  }
   return (
     <div className="flex flex-col gap-7">
       <fieldset>
         <legend className="mb-1 font-semibold">{tx("Languages you're comfortable using", 'ภาษาที่คุณใช้ได้สบายใจ')}</legend>
-        <p className="mb-3 text-sm text-ink-2">{tx("We'll point out activities where people speak them.", 'เราจะบอกว่ากิจกรรมไหนใช้ภาษาเหล่านี้')}</p>
+        <p className="mb-3 text-sm text-ink-2">{tx(`We'll point out activities where people speak them. Up to ${MAX_LANGUAGES}.`, `เราจะบอกว่ากิจกรรมไหนใช้ภาษาเหล่านี้ เลือกได้สูงสุด ${MAX_LANGUAGES}`)}</p>
         <div className="flex flex-wrap gap-2">
           {LANGUAGE_CODES.map((c) => <Chip key={c} selected={d.languages.includes(c)} onClick={() => toggle('languages', c)}>{languageName(c, lang)}</Chip>)}
         </div>
@@ -173,7 +190,7 @@ export function ComfortFields({ d, set }: Props) {
         </div>
       </fieldset>
       <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line bg-paper p-4 has-checked:border-ink">
-        <input type="checkbox" checked={d.beginner_friendly_only} onChange={(e) => set({ beginner_friendly_only: e.target.checked })} className="mt-1 size-4 accent-violet" />
+        <input type="checkbox" checked={d.beginner_friendly_only} onChange={(e) => set({ beginner_friendly_only: e.target.checked })} className="mt-1 size-4 accent-brand" />
         <span><span className="font-semibold">{tx('Only recommend beginner-friendly activities', 'แนะนำเฉพาะกิจกรรมที่มือใหม่ร่วมได้')}</span><br /><span className="text-sm text-ink-2">{tx('You can still browse everything.', 'คุณยังดูกิจกรรมทั้งหมดได้ตามปกติ')}</span></span>
       </label>
     </div>
@@ -184,7 +201,7 @@ export function IcebreakerFields({ d, set }: Props) {
   const { tx } = useI18n()
   return (
     <div className="flex flex-col gap-6">
-      <p className="rounded-[10px] bg-sky-soft px-4 py-3 text-sm text-ink">
+      <p className="rounded-[10px] bg-peach-soft px-4 py-3 text-sm text-ink">
         {tx('Just for fun. MBTI and star signs are conversation starters, not science — KBYOU never uses them to rank or match people.', 'แค่สนุกๆ MBTI และราศีเป็นแค่หัวข้อเปิดบทสนทนา ไม่ใช่วิทยาศาสตร์ — KBYOU ไม่เคยใช้ข้อมูลนี้จัดอันดับหรือจับคู่ใคร')}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -194,7 +211,7 @@ export function IcebreakerFields({ d, set }: Props) {
               <option value="">{tx('Skip', 'ข้าม')}</option>{MBTI.map((m) => <option key={m}>{m}</option>)}
             </Select>
           </Field>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={!d.mbti} checked={d.share_mbti} onChange={(e) => set({ share_mbti: e.target.checked })} className="size-4 accent-violet" />{tx('Show on my buddy card', 'แสดงในการ์ดบัดดี้ของฉัน')}</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={!d.mbti} checked={d.share_mbti} onChange={(e) => set({ share_mbti: e.target.checked })} className="size-4 accent-brand" />{tx('Show on my buddy card', 'แสดงในการ์ดบัดดี้ของฉัน')}</label>
         </div>
         <div className="flex flex-col gap-2">
           <Field label={tx('Star sign', 'ราศี')} htmlFor="zod">
@@ -202,11 +219,11 @@ export function IcebreakerFields({ d, set }: Props) {
               <option value="">{tx('Skip', 'ข้าม')}</option>{ZODIAC.map((z) => <option key={z} value={z}>{z[0].toUpperCase() + z.slice(1)}</option>)}
             </Select>
           </Field>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={!d.zodiac} checked={d.share_zodiac} onChange={(e) => set({ share_zodiac: e.target.checked })} className="size-4 accent-violet" />{tx('Show on my buddy card', 'แสดงในการ์ดบัดดี้ของฉัน')}</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={!d.zodiac} checked={d.share_zodiac} onChange={(e) => set({ share_zodiac: e.target.checked })} className="size-4 accent-brand" />{tx('Show on my buddy card', 'แสดงในการ์ดบัดดี้ของฉัน')}</label>
         </div>
       </div>
       <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border-[1.5px] border-line bg-paper p-4 has-checked:border-ink">
-        <input type="checkbox" checked={d.discoverable} onChange={(e) => set({ discoverable: e.target.checked })} className="mt-1 size-4 accent-violet" />
+        <input type="checkbox" checked={d.discoverable} onChange={(e) => set({ discoverable: e.target.checked })} className="mt-1 size-4 accent-brand" />
         <span><span className="font-semibold">{tx('Suggest me as a buddy', 'แนะนำฉันเป็นบัดดี้')}</span><br /><span className="text-sm text-ink-2">{tx('Others with shared interests can find you in Buddies. Turn off anytime; existing connections stay.', 'คนที่สนใจเรื่องเดียวกันจะเห็นคุณในหน้าบัดดี้ ปิดได้ทุกเมื่อ บัดดี้ที่มีอยู่แล้วจะยังอยู่')}</span></span>
       </label>
     </div>

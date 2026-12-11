@@ -233,14 +233,14 @@ isOneToOne: false
                   ]
                 },"comfort_prefs": {
                   Row: {
-                    "availability": (string)[],"beginner_friendly_only": boolean,"categories": (Database["public"]['Enums']["activity_category"])[],"discoverable": boolean,"group_size": Database["public"]['Enums']["group_size_pref"],"languages": (string)[],"mbti": string | null,"share_mbti": boolean,"share_zodiac": boolean,"updated_at": string,"user_id": string,"zodiac": string | null
+                    "availability": (string)[],"beginner_friendly_only": boolean,"categories": (Database["public"]['Enums']["activity_category"])[],"discoverable": boolean,"group_size": Database["public"]['Enums']["group_size_pref"],"languages": (string)[],"mbti": string | null,"pref_changes": number,"pref_window": string,"share_mbti": boolean,"share_zodiac": boolean,"updated_at": string,"user_id": string,"zodiac": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "availability"?: (string)[],"beginner_friendly_only"?: boolean,"categories"?: (Database["public"]['Enums']["activity_category"])[],"discoverable"?: boolean,"group_size"?: Database["public"]['Enums']["group_size_pref"],"languages"?: (string)[],"mbti"?: string | null,"share_mbti"?: boolean,"share_zodiac"?: boolean,"updated_at"?: string,"user_id": string,"zodiac"?: string | null
+                    "availability"?: (string)[],"beginner_friendly_only"?: boolean,"categories"?: (Database["public"]['Enums']["activity_category"])[],"discoverable"?: boolean,"group_size"?: Database["public"]['Enums']["group_size_pref"],"languages"?: (string)[],"mbti"?: string | null,"pref_changes"?: number,"pref_window"?: string,"share_mbti"?: boolean,"share_zodiac"?: boolean,"updated_at"?: string,"user_id": string,"zodiac"?: string | null
                   }
                   Update: {
-                    "availability"?: (string)[],"beginner_friendly_only"?: boolean,"categories"?: (Database["public"]['Enums']["activity_category"])[],"discoverable"?: boolean,"group_size"?: Database["public"]['Enums']["group_size_pref"],"languages"?: (string)[],"mbti"?: string | null,"share_mbti"?: boolean,"share_zodiac"?: boolean,"updated_at"?: string,"user_id"?: string,"zodiac"?: string | null
+                    "availability"?: (string)[],"beginner_friendly_only"?: boolean,"categories"?: (Database["public"]['Enums']["activity_category"])[],"discoverable"?: boolean,"group_size"?: Database["public"]['Enums']["group_size_pref"],"languages"?: (string)[],"mbti"?: string | null,"pref_changes"?: number,"pref_window"?: string,"share_mbti"?: boolean,"share_zodiac"?: boolean,"updated_at"?: string,"user_id"?: string,"zodiac"?: string | null
                   }
                   Relationships: [
                     {
@@ -435,14 +435,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "academic_year": number | null,"avatar_path": string | null,"bio": string | null,"created_at": string,"display_name": string,"faculty": string | null,"id": string,"is_demo": boolean,"major": string | null,"member_type": Database["public"]['Enums']["member_type"],"onboarded": boolean,"ui_language": string,"updated_at": string
+                    "academic_year": number | null,"avatar_path": string | null,"bio": string | null,"created_at": string,"display_name": string,"faculty": string | null,"id": string,"identity_verified": boolean,"is_demo": boolean,"major": string | null,"member_type": Database["public"]['Enums']["member_type"],"onboarded": boolean,"ui_language": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year"?: number | null,"avatar_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name": string,"faculty"?: string | null,"id": string,"is_demo"?: boolean,"major"?: string | null,"member_type"?: Database["public"]['Enums']["member_type"],"onboarded"?: boolean,"ui_language"?: string,"updated_at"?: string
+                    "academic_year"?: number | null,"avatar_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name": string,"faculty"?: string | null,"id": string,"identity_verified"?: boolean,"is_demo"?: boolean,"major"?: string | null,"member_type"?: Database["public"]['Enums']["member_type"],"onboarded"?: boolean,"ui_language"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "academic_year"?: number | null,"avatar_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string,"faculty"?: string | null,"id"?: string,"is_demo"?: boolean,"major"?: string | null,"member_type"?: Database["public"]['Enums']["member_type"],"onboarded"?: boolean,"ui_language"?: string,"updated_at"?: string
+                    "academic_year"?: number | null,"avatar_path"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string,"faculty"?: string | null,"id"?: string,"identity_verified"?: boolean,"is_demo"?: boolean,"major"?: string | null,"member_type"?: Database["public"]['Enums']["member_type"],"onboarded"?: boolean,"ui_language"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -510,7 +510,7 @@ isOneToOne: false
                            },
 "_people_cards":
 { Args: { "p_ids": (string)[] }; Returns: {
-              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"is_demo": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
+              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"identity_verified": boolean,"is_demo": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"rank_key": number,"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
             }[]
                            },
 "_remove_member":
@@ -522,10 +522,16 @@ isOneToOne: false
 "_require_user":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"_shares_buddy_activity":
+{ Args: { "p_activity"?: string,"p_user": string }; Returns: boolean
+                           },
 "activity_buddies":
 { Args: { "p_activity": string }; Returns: {
-              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"is_demo": boolean,"is_going": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
+              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"identity_verified": boolean,"is_demo": boolean,"is_going": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
             }[]
+                           },
+"can_use_club":
+{ Args: { "p_club": string }; Returns: boolean
                            },
 "cancel_activity":
 { Args: { "p_activity": string,"p_reason"?: string }; Returns: undefined
@@ -580,8 +586,11 @@ isOneToOne: false
 "mod_set_activity_hidden":
 { Args: { "p_activity": string,"p_hidden": boolean,"p_reason"?: string }; Returns: undefined
                            },
+"mod_set_identity_verified":
+{ Args: { "p_user": string,"p_verified": boolean }; Returns: undefined
+                           },
 "mod_set_organizer_verified":
-{ Args: { "p_title"?: string,"p_user": string,"p_verified": boolean }; Returns: undefined
+{ Args: { "p_club"?: string,"p_title"?: string,"p_user": string,"p_verified": boolean }; Returns: undefined
                            },
 "mod_set_university_approval":
 { Args: { "p_activity": string,"p_status": Database["public"]['Enums']["university_approval"] }; Returns: undefined
@@ -598,7 +607,7 @@ isOneToOne: false
                            },
 "people_cards":
 { Args: { "p_ids": (string)[] }; Returns: {
-              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"is_demo": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
+              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"identity_verified": boolean,"is_demo": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
             }[]
                            },
 "remove_buddy":
@@ -657,7 +666,7 @@ isOneToOne: false
                            },
 "suggest_buddies":
 { Args: { "p_limit"?: number }; Returns: {
-              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"is_demo": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
+              "academic_year": number,"avatar_path": string,"bio": string,"display_name": string,"faculty": string,"id": string,"identity_verified": boolean,"is_demo": boolean,"major": string,"mbti": string,"member_type": Database["public"]['Enums']["member_type"],"same_faculty": boolean,"same_group_size": boolean,"score": number,"shared_activities": number,"shared_availability": (string)[],"shared_categories": (Database["public"]['Enums']["activity_category"])[],"shared_languages": (string)[],"zodiac": string
             }[]
                            },
 "try_uuid":

@@ -42,7 +42,7 @@ test('no horizontal overflow or clipped controls at 1440/1280/768/390/360/320 (m
       await page.goto(s)
       await settle(page)
       problems.push(...await layoutProblems(page, `${s} @${w}px`))
-      if (w === 768 || w === 360 || w === 320) await page.screenshot({ path: `docs/screenshots/w${w}${s.replace(/\W+/g, '-').slice(0, 30)}.png` })
+      if (w === 768 || w === 360 || w === 320) await page.screenshot({ path: `test-results/responsive/w${w}${s.replace(/\W+/g, '-').slice(0, 30)}.png` })
     }
   }
   // Signed out: landing, sign-in, sign-up — English and Thai.
@@ -67,7 +67,7 @@ test('no horizontal overflow or clipped controls at 1440/1280/768/390/360/320 (m
         await mp.goto(s); await settle(mp)
         problems.push(...await layoutProblems(mp, `mod ${s} [${lang}] @${w}px`))
       }
-      if (lang === 'en' && (w === 768 || w === 320)) await mp.screenshot({ path: `docs/screenshots/w${w}-moderation.png` })
+      if (lang === 'en' && (w === 768 || w === 320)) await mp.screenshot({ path: `test-results/responsive/w${w}-moderation.png` })
     }
     await ctx.close()
   }

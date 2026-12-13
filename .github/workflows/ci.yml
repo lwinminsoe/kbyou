@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, creative-final, post-hackathon]
+    branches: [main]
   pull_request:
 
 permissions:

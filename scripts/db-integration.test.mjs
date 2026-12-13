@@ -243,6 +243,25 @@ await test('privacy: people_cards does not reveal overlaps with a non-discoverab
   assert.equal(data.length, 0)
 })
 
+await test('live moderation: hiding stamps the chat group for members only; hidden text never reaches them', async () => {
+  const mod = await signInDemo('mod@demo.kbyou.app')
+  const sent = await org.c.from('messages').insert({ group_id: groupId, sender_id: org.id, body: `hide me ${run}` }).select('id').single()
+  assert.ifError(sent.error)
+  const before = (await stayingPerson.c.from('chat_groups').select('moderated_at').eq('id', groupId).single()).data.moderated_at
+  assert.ifError((await mod.rpc('mod_hide_message', { p_message: sent.data.id, p_hidden: true })).error)
+  const g = await stayingPerson.c.from('chat_groups').select('moderated_at').eq('id', groupId).single()
+  assert.ifError(g.error)
+  assert.ok(g.data.moderated_at && g.data.moderated_at !== before, 'members see that the chat was moderated')
+  assert.equal((await stayingPerson.c.from('messages').select('id').eq('id', sent.data.id)).data.length, 0, 'hidden message not readable')
+  assert.equal(((await outsider.c.from('chat_groups').select('id').eq('id', groupId)).data ?? []).length, 0, 'outsiders cannot read the group')
+  const write = await org.c.from('chat_groups').update({ moderated_at: null }).eq('id', groupId).select('id')
+  assert.equal((write.data ?? []).length, 0, 'members cannot write the stamp')
+  assert.ifError((await mod.rpc('mod_hide_message', { p_message: sent.data.id, p_hidden: false })).error)
+  assert.equal((await stayingPerson.c.from('messages').select('id').eq('id', sent.data.id)).data.length, 1, 'restored message readable again')
+  const notMod = await org.c.rpc('mod_hide_message', { p_message: sent.data.id, p_hidden: true })
+  assert.ok(notMod.error, 'only moderators can hide')
+})
+
 await test('identity: sign-up metadata cannot mark an account as demo', async () => {
   const c = createClient(URL_, KEY, { auth: { persistSession: false } })
   const { data, error } = await c.auth.signUp({ email: `test-${run}-fake-demo@kbyou.test`, password: 'test-password-123', options: { data: { display_name: 'Fake', is_demo: true } } })

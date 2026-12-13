@@ -64,11 +64,21 @@ export default function ChatRoom() {
 
   const people = useMemo(() => new Map((meta.data?.members ?? []).map((m) => [m.user_id, m.person])), [meta.data])
 
+  // Reloads can overlap (moderation, reconnect, polling). Only the latest one is applied, and messages that
+  // arrived while it was in flight are kept: ids only grow, so anything newer than the request is a new message.
+  const loadSeq = useRef(0)
+  const newestId = useRef(0)
+  useEffect(() => { newestId.current = messages.at(-1)?.id ?? 0 }, [messages])
   const loadMessages = useCallback(async () => {
+    const seq = ++loadSeq.current
+    const floor = newestId.current
     const { data, error } = await supabase.from('messages').select('*, message_attachments(*)').eq('group_id', groupId)
       .order('created_at', { ascending: false }).limit(150)
-    if (!error && data) setMessages((data as Msg[]).reverse())
-    return error
+    if (error || !data || seq !== loadSeq.current) return error
+    const snapshot = (data as Msg[]).reverse()
+    const keepAfter = Math.max(floor, snapshot.at(-1)?.id ?? 0)
+    setMessages((xs) => [...snapshot, ...xs.filter((x) => x.id > keepAfter)])
+    return null
   }, [groupId])
 
   useEffect(() => { loadMessages(); supabase.rpc('mark_chat_read', { p_group: groupId }) }, [groupId, loadMessages])
@@ -76,6 +86,8 @@ export default function ChatRoom() {
   // Realtime with a polling fallback if the socket cannot subscribe.
   useEffect(() => {
     let poll: ReturnType<typeof setInterval> | null = null
+    let subscribedBefore = false
+    let disposed = false // removeChannel reports CLOSED after cleanup; don't start polling for a chat we left
     const ch = supabase.channel(`chat-${groupId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `group_id=eq.${groupId}` }, async (payload) => {
         const m = payload.new as Msg
@@ -86,20 +98,30 @@ export default function ChatRoom() {
         setMessages((xs) => (xs.some((x) => x.id === m.id) ? xs : [...xs, m]))
         supabase.rpc('mark_chat_read', { p_group: groupId })
       })
+      // A moderator hid or restored a message (mod_hide_message stamps the group). Reload: RLS decides what is still visible.
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_groups', filter: `id=eq.${groupId}` }, () => { loadMessages() })
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') { setLive('live'); if (poll) { clearInterval(poll); poll = null } }
+        if (disposed) return
+        if (status === 'SUBSCRIBED') {
+          setLive('live')
+          if (poll) { clearInterval(poll); poll = null }
+          // Back after a dropped connection: catch up on anything missed, including moderation.
+          if (subscribedBefore) loadMessages()
+          subscribedBefore = true
+        }
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           setLive('polling')
           if (!poll) poll = setInterval(loadMessages, 5000)
         }
       })
-    return () => { supabase.removeChannel(ch); if (poll) clearInterval(poll) }
+    return () => { disposed = true; supabase.removeChannel(ch); if (poll) clearInterval(poll) }
   }, [groupId, loadMessages])
 
+  const lastId = messages.at(-1)?.id
   useLayoutEffect(() => {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [messages.length, pending.length])
+  }, [lastId, pending.length]) // a new last message, not a hidden one further up
 
   async function sendText(body: string, tempId: string = crypto.randomUUID()) {
     setPending((p) => [...p.filter((x) => x.tempId !== tempId), { tempId, body, state: 'sending' }])
@@ -146,7 +168,6 @@ export default function ChatRoom() {
 
   const { group, members } = meta.data
   const readOnly = group.activity.status === 'cancelled'
-  let lastDay = ''
 
   return (
     <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-5.75rem)] flex-col md:mx-0 md:-mt-10 md:h-[calc(100dvh-4rem)] md:py-6">
@@ -182,8 +203,7 @@ export default function ChatRoom() {
                   const mine = m.sender_id === me
                   const sender = people.get(m.sender_id)
                   const day = longDate(m.created_at, lang)
-                  const showDay = day !== lastDay
-                  lastDay = day
+                  const showDay = i === 0 || day !== longDate(messages[i - 1].created_at, lang)
                   const grouped = i > 0 && messages[i - 1].sender_id === m.sender_id && !showDay
                   return (
                     <motion.li key={m.id} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>

@@ -13,5 +13,5 @@ Release notes are in [CHANGELOG.md](../CHANGELOG.md) and known limitations in [S
 
 Folders: `achievements/` (winner certificate and award photo), `brand/` (README header, social preview, demo GIF, Projector X logo), `diagrams/`,
 `demo/` (video thumbnail), `presentation/` (title slide of the hackathon deck), `screenshots/` (made by the browser tests; `readme/` holds
-web-sized crops for the README), `team/` (initials tiles), `history/` (records from the hackathon: the backend review and
+web-sized crops for the README), `team/` (team photo and initials tiles), `history/` (records from the hackathon: the backend review and
 before-and-after screenshots).

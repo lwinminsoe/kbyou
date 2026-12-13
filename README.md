@@ -188,6 +188,11 @@ sender so confirmation can be switched back on for KBU addresses only, then a pi
   <img src="docs/brand/projector-x-logo.webp" alt="Projector X hackathon team logo" width="140">
 </p>
 
+<p align="center">
+  <img src="docs/team/projector-x-team.webp" alt="The six members of Team Projector X standing together at the KBU Hackathon 2026 venue" width="80%">
+  <br><sub>Team Projector X at the KBU Hackathon 2026. Photo from the <a href="https://hackathon.kbu.ac.th/">official hackathon website</a>.</sub>
+</p>
+
 <table width="100%">
   <tr>
     <td align="center" width="33%">

@@ -47,6 +47,7 @@ Checked visually before use (contact sheet in the isolated test browser); reject
 | `docs/brand/social-preview.png` | 1280×640 GitHub social preview | The banner on an ivory canvas, screenshotted with Playwright |
 | `docs/brand/demo-walkthrough.gif` | Six-step walkthrough | `scripts/brand/demo_gif.py` + ffmpeg, from the real screenshots in `docs/screenshots` |
 | `docs/achievements/team-award.jpg` | Photo of the team receiving First Prize at the awards ceremony, supplied by the team | Unchanged |
+| `docs/team/projector-x-team.webp` | Team photo of all six members | From the Projector X entry on the official results page, hackathon.kbu.ac.th. Unchanged |
 | `docs/brand/projector-x-logo.webp` | The Projector X team logo, supplied by the team | Unchanged |
 | `docs/demo/thumbnail.jpg` | Thumbnail for the demo video | A frame at 0:35 of the team's demo video, resized to 1280 px, with a play button added |
 | Demo video (release download `kbyou-demo-video.mp4`) | The team's 73-second demo video | Unchanged original (H.264, 1080p) |

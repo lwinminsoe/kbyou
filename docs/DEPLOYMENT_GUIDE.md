@@ -1,12 +1,15 @@
 # Deployment guide: Supabase + Vercel (free tier)
 
-## Current production (13 Dec 2026)
+## Current production (verified 13 Dec 2026)
 | Part | Value |
 |---|---|
-| App | https://kbyou.vercel.app (Vercel project `kbyou`), built from `479098e` (tag `final-candidate-2`) |
-| Database | Supabase project `sxwkwyhdwbcvcopxjkud`, 7 migrations + seed + `supabase/hosted-api-grants.sql` |
-| Auth | Email + password. Sign-up **open**, email confirmation **off** since 12 Dec (the free mailer hit its rate limit). See audit P2-1. |
+| App | https://kbyou.vercel.app (Vercel project `kbyou`), deployed from the CLI on 11 Dec 2026 from commit `479098e`. That commit has the same app code as the `v1.0.0-hackathon` tag (only README files differ). The live bundle has no v1.1.0 code. |
+| Database | Supabase project `sxwkwyhdwbcvcopxjkud`: migrations 1 to 6 applied, migration 7 (`20261213000001_live_moderation`) **not** applied. Plus seed and `supabase/hosted-api-grants.sql`. |
+| Auth | Email + password. Sign-up **open**, email confirmation **off** since 12 Dec (`mailer_autoconfirm: true`; the free mailer hit its rate limit). Plan to restore it: [EMAIL_CONFIRMATION_PLAN.md](EMAIL_CONFIRMATION_PLAN.md). |
 | Check | `node scripts/hosted-verify.mjs sxwkwyhdwbcvcopxjkud`: 6/6 PASS on 11 Dec |
+
+How this was checked: the deployment's `gitCommitSha` from the Vercel API, `npx supabase migration list` against the
+project (read-only), and the public `/auth/v1/settings` endpoint.
 
 To redeploy the app: Vercel dashboard → Deployments → Redeploy, or `npx vercel deploy --prod` from a clean checkout
 of the commit you want. Database changes: add a migration, test it locally, then `npx supabase db push`.
@@ -61,4 +64,4 @@ anon reads nothing, wrong password refused, demo sign-in, seeded data visible, m
 sessions (restored afterwards). Then sign in through the protected Vercel URL in a browser.
 
 ## Rollback
-Each deploy is immutable in Vercel (promote a previous one). Database: migrations are additive; `git` tag `phase02-stable` marks the reviewed state.
+Each deploy is immutable in Vercel (promote a previous one). Database: migrations are additive. The judged build is tagged `v1.0.0-hackathon`.

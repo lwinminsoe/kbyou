@@ -167,14 +167,15 @@ audited student ID lookup. The browser only ever holds the public anon key.
 
 | Where | What |
 |---|---|
-| **Live** at [kbyou.vercel.app](https://kbyou.vercel.app) | The build judged at the hackathon ([v1.0.0-hackathon](https://github.com/lwinminsoe/kbyou/releases/tag/v1.0.0-hackathon)). A hidden message disappears for people who open or reload the chat. |
-| **In `main`, not deployed yet** ([v1.1.0](https://github.com/lwinminsoe/kbyou/releases/tag/v1.1.0)) | Password reset, clear messages for expired email links, and hidden messages leaving chats that are already open. Going live needs database migration 7 and a redeploy. |
+| **Live** at [kbyou.vercel.app](https://kbyou.vercel.app) | The build judged at the hackathon: commit `479098e`, the same app code as [v1.0.0-hackathon](https://github.com/lwinminsoe/kbyou/releases/tag/v1.0.0-hackathon), with database migrations 1 to 6. A hidden message disappears for people who open or reload the chat. |
+| **In `main`, not deployed yet** ([v1.1.0](https://github.com/lwinminsoe/kbyou/releases/tag/v1.1.0)) | Password reset, clear messages for expired email links, and hidden messages leaving chats that are already open. Going live needs database migration 7 and a redeploy. Checked 13 December 2026. |
 
 ### Known limitations
 
 - **Email confirmation is off on the live site.** The free email sender hit its hourly limit on judging day, so we
   switched confirmation off. Until a custom sender is set up, an account can be created with an email address the
   person doesn't own. Each account still sees only what Row Level Security allows.
+  [Plan to turn it back on](docs/EMAIL_CONFIRMATION_PLAN.md).
 - No account deletion, push notifications or KBU single sign-on yet.
 - Profile photos and activity covers are in public storage.
 

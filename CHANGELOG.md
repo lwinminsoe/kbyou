@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `npm run release:check` now records a failed database reset, always prints the full summary, and saves it with
+  the tested commit to `test-results/release-check.txt`.
+- Browser tests save screenshots to `test-results/screenshots`; `docs/screenshots` changes only when run with
+  `UPDATE_DOCS_SCREENSHOTS=1`.
+- `package.json` version follows the releases (now 1.1.0).
+- Deployment guide states what production runs, as verified on 13 December 2026, and links a plan for turning
+  email confirmation back on.
+
 ## v1.1.0 (13 December 2026)
 
 Improvements after the hackathon. Released in `main`; the live site gets them with the next deploy.

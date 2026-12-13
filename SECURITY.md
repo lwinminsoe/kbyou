@@ -24,8 +24,8 @@ functions in `supabase/migrations/`, file access in Storage, and anything that c
 ## Known limitations
 
 - Email confirmation is off on the live site, so an account can be created with an address the person doesn't own.
-  It goes back on once a custom email sender is set up. Data access is unaffected: each account still sees only what
-  Row Level Security allows.
+  It goes back on once a custom email sender is set up ([plan](docs/EMAIL_CONFIRMATION_PLAN.md)). Data access is
+  unaffected: each account still sees only what Row Level Security allows.
 - Profile photos and activity covers are in public storage buckets: anyone with a file's address can open it. Chat
   files are private and served through links that expire after 5 minutes.
 - No account deletion yet.

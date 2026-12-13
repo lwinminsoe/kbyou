@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
-import { signIn, settle } from './helpers'
+import { SHOT_DIR, signIn, settle } from './helpers'
 
 const JAM = '22222222-2222-4222-8222-000000000003'
 const BADMINTON = '22222222-2222-4222-8222-000000000001'
@@ -195,7 +195,7 @@ test.describe('reduced motion', () => {
     // With reduced motion the circles start in place: no horizontal travel.
     const t = await moment.locator('[data-half="me"]').evaluate((el) => getComputedStyle(el).transform)
     expect(t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)').toBeTruthy()
-    await page.screenshot({ path: 'docs/screenshots/desktop-18-buddy-moment-reduced-motion.png' })
+    await page.screenshot({ path: `${SHOT_DIR}/desktop-18-buddy-moment-reduced-motion.png` })
     await page.keyboard.press('Escape')
     await expect(moment).toBeHidden()
   })

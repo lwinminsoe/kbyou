@@ -181,18 +181,55 @@ docs/                 decisions, test report, deployment guide, team, case study
   The original photo is in <a href="docs/achievements/certificate-original.webp">docs/achievements</a>.</sub>
 </p>
 
-## Projector X: The Team
+## Meet Projector X
 
-| Member | Role |
-|---|---|
-| **Lwin Min Soe** | Team leader |
-| **Thet Naing Oo** | Developer |
-| **Saw Aung Pyae Sone** | Designer |
-| **Suman** | Presenter |
-| **Nang Nu Ra** | Designer |
-| **Kaung Kyaw Thant** | Tester |
+The six members of Team Projector X, Kasem Bundit University. Photos come from each member's GitHub profile;
+members without one are shown with their initials.
 
-More about the team and how credit appears in the git history: [docs/TEAM.md](docs/TEAM.md).
+<table width="100%">
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/lwinminsoe"><img src="https://avatars.githubusercontent.com/u/228358789?v=4&s=200" width="96" height="96" alt="Lwin Min Soe"></a><br>
+      <b>Lwin Min Soe</b><br>
+      Team Leader<br>
+      <sub><a href="https://github.com/lwinminsoe">@lwinminsoe</a></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/ThetNaingOo2004"><img src="https://avatars.githubusercontent.com/u/124357461?v=4&s=200" width="96" height="96" alt="Thet Naing Oo"></a><br>
+      <b>Thet Naing Oo</b><br>
+      Developer<br>
+      <sub><a href="https://github.com/ThetNaingOo2004">@ThetNaingOo2004</a></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/Aung-Pyae-Sone8"><img src="https://avatars.githubusercontent.com/u/98427661?v=4&s=200" width="96" height="96" alt="Saw Aung Pyae Sone"></a><br>
+      <b>Saw Aung Pyae Sone</b><br>
+      Designer<br>
+      <sub><a href="https://github.com/Aung-Pyae-Sone8">@Aung-Pyae-Sone8</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/sumanadk123"><img src="docs/team/sumanadk123.svg" width="96" height="96" alt="Suman"></a><br>
+      <b>Suman</b><br>
+      Presenter<br>
+      <sub><a href="https://github.com/sumanadk123">@sumanadk123</a></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/ikiiikii2003-gif"><img src="docs/team/ikiiikii2003-gif.svg" width="96" height="96" alt="Nang Nu Ra"></a><br>
+      <b>Nang Nu Ra</b><br>
+      Designer<br>
+      <sub><a href="https://github.com/ikiiikii2003-gif">@ikiiikii2003-gif</a></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/Louis-360"><img src="docs/team/Louis-360.svg" width="96" height="96" alt="Kaung Kyaw Thant"></a><br>
+      <b>Kaung Kyaw Thant</b><br>
+      Tester<br>
+      <sub><a href="https://github.com/Louis-360">@Louis-360</a></sub>
+    </td>
+  </tr>
+</table>
+
+How credit appears in the git history: [docs/TEAM.md](docs/TEAM.md).
 
 ## Engineering decisions
 

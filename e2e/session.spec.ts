@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { signIn } from './helpers'
 
-test.beforeEach(async ({}, info) => test.skip(info.project.name !== 'desktop', 'desktop only'))
+test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'desktop only'))
 
 test('profile loads for a demo user, including after a hard refresh', async ({ page }) => {
   await signIn(page, 'kenji@demo.kbyou.app')

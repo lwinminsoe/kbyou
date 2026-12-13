@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { signIn } from './helpers'
 
-test.beforeEach(async ({}, info) => test.skip(info.project.name !== 'mobile', 'mobile only'))
+test.beforeEach(() => test.skip(test.info().project.name !== 'mobile', 'mobile only'))
 
 test('mobile chat: Group info is a named modal dialog — focus moves in, stays trapped, Esc closes and restores focus', async ({ page }) => {
   await signIn(page, 'mali@demo.kbyou.app')

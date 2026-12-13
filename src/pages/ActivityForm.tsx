@@ -13,6 +13,11 @@ import { errorMessage, supabase } from '../lib/supabase'
 
 type Errors = Partial<Record<'title' | 'category' | 'start' | 'end' | 'location' | 'description' | 'capacity' | 'languages' | 'cover', string>>
 
+function defaultStart() {
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(17, 0, 0, 0)
+  return d
+}
+
 export default function ActivityForm() {
   const { id } = useParams()
   const editing = Boolean(id)
@@ -21,11 +26,11 @@ export default function ActivityForm() {
   const toast = useToast()
   const navigate = useNavigate()
 
-  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(17, 0, 0, 0)
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<Category | null>(null)
-  const [start, setStart] = useState(toLocalInput(tomorrow))
-  const [end, setEnd] = useState(toLocalInput(new Date(tomorrow.getTime() + 2 * 3600e3)))
+  // Default slot: tomorrow 17:00 to 19:00. Computed once (lazy initial state), not on every render.
+  const [start, setStart] = useState(() => toLocalInput(defaultStart()))
+  const [end, setEnd] = useState(() => toLocalInput(new Date(defaultStart().getTime() + 2 * 3600e3)))
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [capacity, setCapacity] = useState('10')

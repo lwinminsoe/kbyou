@@ -5,7 +5,7 @@ import { signIn, settle } from './helpers'
 const WIDTHS = [1440, 1280, 768, 390, 360, 320]
 const SCREENS = ['/app', '/app/activity/22222222-2222-4222-8222-000000000001', '/app/activity/22222222-2222-4222-8222-000000000003', '/app/buddies', '/app/chats', '/app/plans', '/app/create', '/app/profile', '/app/notifications']
 
-test.beforeEach(async ({}, info) => test.skip(info.project.name !== 'desktop', 'runs its own viewports'))
+test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'runs its own viewports'))
 
 /** Page-level sideways scroll, plus any visible control that ends outside the viewport without being in a scroller. */
 async function layoutProblems(page: Page, label: string) {

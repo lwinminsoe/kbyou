@@ -9,7 +9,7 @@ const env = Object.fromEntries(readFileSync(new URL('../.env.local', import.meta
   .split(/\r?\n/).filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]))
 
 // Behaviour checks run once, on desktop; layouts are covered by screens.spec.ts on both sizes.
-test.beforeEach(async ({}, info) => test.skip(info.project.name !== 'desktop', 'desktop only'))
+test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'desktop only'))
 
 test.describe.configure({ mode: 'serial' })
 

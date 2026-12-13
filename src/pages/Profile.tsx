@@ -7,6 +7,7 @@ import { Avatar, Badge, Button, ErrorNote, Field, Input, PageHeader, Spinner } f
 import { useAuth } from '../lib/auth'
 import { must, useAsync } from '../lib/hooks'
 import { useI18n, type Lang } from '../lib/i18n'
+import { rovingKeyDown } from '../lib/a11y'
 import { errorMessage, supabase } from '../lib/supabase'
 
 export default function Profile() {
@@ -106,9 +107,9 @@ export default function Profile() {
         {error && <ErrorNote message={error} />}
 
         <Section id="language" title={tx('Language', 'ภาษา')}>
-          <div role="radiogroup" aria-label={tx('Interface language', 'ภาษาของแอป')} className="flex gap-2">
+          <div role="radiogroup" aria-label={tx('Interface language', 'ภาษาของแอป')} onKeyDown={rovingKeyDown} className="flex gap-2">
             {([['en', 'English'], ['th', 'ภาษาไทย']] as const).map(([code, label]) => (
-              <button key={code} role="radio" aria-checked={lang === code} onClick={() => changeLang(code)}
+              <button key={code} type="button" role="radio" aria-checked={lang === code} tabIndex={lang === code ? 0 : -1} onClick={() => changeLang(code)}
                 className={`min-h-11 rounded-full border-[1.5px] px-5 font-semibold ${lang === code ? 'border-ink bg-ink text-paper' : 'border-line bg-paper text-ink-2 hover:border-ink-3'}`}>{label}</button>
             ))}
           </div>

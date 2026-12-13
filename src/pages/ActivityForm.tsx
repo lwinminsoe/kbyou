@@ -13,6 +13,11 @@ import { errorMessage, supabase } from '../lib/supabase'
 
 type Errors = Partial<Record<'title' | 'category' | 'start' | 'end' | 'location' | 'description' | 'capacity' | 'languages' | 'cover', string>>
 
+function defaultStart() {
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(17, 0, 0, 0)
+  return d
+}
+
 export default function ActivityForm() {
   const { id } = useParams()
   const editing = Boolean(id)
@@ -21,11 +26,11 @@ export default function ActivityForm() {
   const toast = useToast()
   const navigate = useNavigate()
 
-  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(17, 0, 0, 0)
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<Category | null>(null)
-  const [start, setStart] = useState(toLocalInput(tomorrow))
-  const [end, setEnd] = useState(toLocalInput(new Date(tomorrow.getTime() + 2 * 3600e3)))
+  // Default slot: tomorrow 17:00 to 19:00. Computed once (lazy initial state), not on every render.
+  const [start, setStart] = useState(() => toLocalInput(defaultStart()))
+  const [end, setEnd] = useState(() => toLocalInput(new Date(defaultStart().getTime() + 2 * 3600e3)))
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [capacity, setCapacity] = useState('10')
@@ -123,7 +128,7 @@ export default function ActivityForm() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title={editing ? tx('Edit activity', 'แก้ไขกิจกรรม') : tx('Start something', 'เริ่มกิจกรรมใหม่')} sub={editing ? undefined : tx('Anyone at KBU can host. People ask to join, and you choose who comes.', 'ทุกคนใน ม.เกษมบัณฑิตเป็นผู้จัดได้ คนอื่นขอเข้าร่วม แล้วคุณเลือกเองว่าใครได้มา')} />
-      <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[1fr_320px]">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
           <Field label={tx('Activity name', 'ชื่อกิจกรรม')} htmlFor="title" error={errors.title}>
             <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} aria-invalid={!!errors.title} placeholder={tx('e.g. Sunday morning futsal', 'เช่น ฟุตซอลเช้าวันอาทิตย์')} />
@@ -139,7 +144,7 @@ export default function ActivityForm() {
             {errors.category && <p role="alert" className="mt-1.5 text-[13px] font-medium text-danger">{errors.category}</p>}
           </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={tx('Starts', 'เริ่ม')} htmlFor="start" error={errors.start}>
               <Input id="start" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} aria-invalid={!!errors.start} />
             </Field>
@@ -156,7 +161,7 @@ export default function ActivityForm() {
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={6} aria-invalid={!!errors.description} />
           </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={tx('Participant limit', 'จำนวนผู้เข้าร่วมสูงสุด')} htmlFor="capacity" error={errors.capacity} hint={tx('Not counting you.', 'ไม่นับตัวคุณ')}>
               <Input id="capacity" type="number" inputMode="numeric" min={2} max={500} value={capacity} onChange={(e) => setCapacity(e.target.value)} aria-invalid={!!errors.capacity} />
             </Field>
@@ -201,10 +206,10 @@ export default function ActivityForm() {
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
           <p className="text-sm font-semibold">{tx('Cover', 'ภาพปก')}</p>
           <div className="aspect-[16/10] overflow-hidden rounded-card">
-            {category ? <Cover id={id ?? title + category} category={category} coverPath={coverPath} /> :
+            {category ? <Cover id={id ?? category} category={category} title={title} coverPath={coverPath} sizes="320px" /> :
               <div className="flex h-full items-center justify-center bg-sand p-6 text-center text-sm text-ink-3">{tx('Pick a category to see your cover', 'เลือกหมวดหมู่เพื่อดูภาพปก')}</div>}
           </div>
-          <p className="text-[13px] text-ink-3">{tx('Each category gets original cover art. Upload your own photo if you have rights to use it.', 'แต่ละหมวดหมู่มีภาพปกออกแบบเฉพาะ อัปโหลดรูปของคุณเองได้หากมีสิทธิ์ใช้งาน')}</p>
+          <p className="text-[13px] text-ink-3">{tx('We pick a photo that fits your activity. Upload your own if you have the rights to use it.', 'เราเลือกรูปที่เข้ากับกิจกรรมของคุณ หรืออัปโหลดรูปของคุณเองได้หากมีสิทธิ์ใช้งาน')}</p>
           <div className="flex gap-2">
             <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-brand-deep">
               <ImagePlus className="size-4" aria-hidden />{uploading ? tx('Uploading…', 'กำลังอัปโหลด…') : tx('Upload photo', 'อัปโหลดรูป')}

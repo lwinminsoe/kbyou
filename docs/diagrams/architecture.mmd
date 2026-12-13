@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph Client["Browser: phone or desktop"]
+        UI["React app<br/>Thai and English"]
+    end
+    subgraph Vercel["Vercel"]
+        Site["Static site"]
+    end
+    subgraph Supabase["Supabase"]
+        Auth["Auth<br/>email and password"]
+        DB[("PostgreSQL<br/>Row Level Security")]
+        RPC["Protected functions<br/>join, approve, buddies, moderation"]
+        RT["Realtime<br/>live chat"]
+        ST["Storage<br/>private chat files"]
+    end
+    Site --> UI
+    UI --> Auth
+    UI -->|reads, limited by RLS| DB
+    UI -->|sensitive actions| RPC
+    RPC --> DB
+    DB --> RT
+    RT --> UI
+    UI -->|signed links, 5 min| ST

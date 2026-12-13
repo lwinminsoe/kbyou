@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { rovingKeyDown } from '../lib/a11y'
 import { motion } from 'motion/react'
 import { clsx } from 'clsx'
 import { AlertCircle, Loader2 } from 'lucide-react'
@@ -175,9 +176,9 @@ export function Wordmark({ className, onBrand = false }: { className?: string; o
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang } = useI18n()
   return (
-    <div role="radiogroup" aria-label="Language / ภาษา" className={clsx('flex rounded-full border-[1.5px] border-line bg-paper p-0.5 text-[13px] font-semibold', className)}>
+    <div role="radiogroup" aria-label="Language / ภาษา" onKeyDown={rovingKeyDown} className={clsx('flex rounded-full border-[1.5px] border-line bg-paper p-0.5 text-[13px] font-semibold', className)}>
       {(['en', 'th'] as const).map((l) => (
-        <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)} lang={l}
+        <button key={l} type="button" role="radio" aria-checked={lang === l} tabIndex={lang === l ? 0 : -1} onClick={() => setLang(l)} lang={l}
           className={clsx('min-h-9 min-w-11 rounded-full px-2.5', lang === l ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
           {l === 'en' ? 'EN' : 'ไทย'}
         </button>

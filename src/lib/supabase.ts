@@ -6,6 +6,21 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export const supabaseConfigured = Boolean(url && anonKey)
 
+/** What an emailed auth link put in the URL (`type=recovery`, or an error such as an expired link).
+ *  Read before supabase-js consumes the URL, so pages can explain what happened. A page that shows
+ *  `error` clears it, so the message appears once. */
+export const authLink = (() => {
+  if (typeof window === 'undefined') return { type: null as string | null, error: null as string | null }
+  const hash = new URLSearchParams(window.location.hash.slice(1))
+  const query = new URLSearchParams(window.location.search)
+  const get = (k: string) => hash.get(k) ?? query.get(k)
+  return { type: get('type'), error: get('error_code') ?? get('error_description') ?? get('error') }
+})()
+
+/** Set while this tab holds a session that came from a password reset link, so a reload keeps the form. */
+export const RECOVERY_KEY = 'kbyou.recovery'
+if (typeof window !== 'undefined' && authLink.type === 'recovery' && !authLink.error) sessionStorage.setItem(RECOVERY_KEY, '1')
+
 export const supabase = createClient<Database>(url ?? 'http://127.0.0.1:54421', anonKey ?? 'missing-anon-key', {
   auth: { persistSession: true, autoRefreshToken: true },
 })
@@ -19,6 +34,9 @@ export function publicFileUrl(bucket: 'avatars' | 'covers', path: string | null 
 
 // Thai versions of the database's user-facing messages (matched by prefix).
 const TH_ERRORS: [string, string][] = [
+  ['Too many emails were sent', 'มีการส่งอีเมลมากเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง'],
+  ['Confirm your email first', 'กรุณายืนยันอีเมลก่อน ตรวจสอบกล่องจดหมายของคุณ'],
+  ['Choose a password that is different', 'เลือกรหัสผ่านที่ต่างจากรหัสผ่านเดิม'],
   ['Sign in required', 'กรุณาเข้าสู่ระบบ'],
   ['Activity not found', 'ไม่พบกิจกรรม'],
   ['You are organizing this activity', 'คุณเป็นผู้จัดกิจกรรมนี้'],
@@ -44,6 +62,7 @@ const TH_ERRORS: [string, string][] = [
   ['You are sending messages too quickly', 'คุณส่งข้อความเร็วเกินไป รอสักครู่'],
   ['This activity was cancelled', 'กิจกรรมนี้ถูกยกเลิก แชทอ่านได้อย่างเดียว'],
   ['Report limit reached', 'ส่งรายงานครบจำนวนสำหรับวันนี้แล้ว'],
+  ['You can only report messages in your own chats', 'รายงานได้เฉพาะข้อความในแชทของคุณ'],
   ['Moderator access required', 'ต้องเป็นผู้ดูแลเท่านั้น'],
   ['Give a reason', 'กรุณาระบุเหตุผล (อย่างน้อย 5 ตัวอักษร) การเข้าถึงจะถูกบันทึก'],
   ['That student ID is already registered', 'รหัสนักศึกษานี้ถูกใช้กับบัญชีอื่นแล้ว'],
@@ -67,6 +86,10 @@ export function errorMessage(err: unknown): string {
 function englishMessage(err: unknown): string {
   if (!err) return 'Something went wrong. Please try again.'
   const e = err as { message?: string; code?: string }
+  // Supabase Auth error codes (https://supabase.com/docs/guides/auth/debugging/error-codes)
+  if (e.code === 'over_email_send_rate_limit' || e.message?.includes('email rate limit exceeded')) return 'Too many emails were sent. Please wait a few minutes and try again.'
+  if (e.code === 'email_not_confirmed') return 'Confirm your email first. Check your inbox for the link we sent.'
+  if (e.code === 'same_password') return 'Choose a password that is different from your current one.'
   if (e.code === '23505' && !e.message?.startsWith('You')) return 'That already exists.'
   if (e.code === '42501' && e.message?.includes('row-level security')) return 'You do not have permission to do that.'
   if (e.message?.includes('Failed to fetch') || e.message?.includes('NetworkError')) return 'Cannot reach the server. Check your connection and try again.'

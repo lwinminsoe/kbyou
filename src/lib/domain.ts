@@ -11,18 +11,14 @@ type Fns = Database['public']['Functions']
 export type Profile = Tables['profiles']['Row']
 export type ComfortPrefs = Tables['comfort_prefs']['Row']
 export type Activity = Tables['activities']['Row']
-export type JoinRequest = Tables['activity_join_requests']['Row']
 export type Organizer = Tables['organizers']['Row']
 export type Message = Tables['messages']['Row']
-export type Notification = Tables['notifications']['Row']
-export type BuddyRequest = Tables['buddy_requests']['Row']
 export type Report = Tables['reports']['Row']
 export type Category = Enums['activity_category']
 export type MemberType = Enums['member_type']
 export type GroupSize = Enums['group_size_pref']
 export type PersonCard = Fns['suggest_buddies']['Returns'][number]
 export type ActivityBuddy = Fns['activity_buddies']['Returns'][number]
-export type ChatSummary = Fns['my_chats']['Returns'][number]
 
 export type ActivityWithOrganizer = Activity & {
   organizer: Pick<Profile, 'id' | 'display_name' | 'avatar_path' | 'member_type' | 'identity_verified' | 'is_demo'> & {

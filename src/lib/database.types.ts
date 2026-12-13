@@ -173,14 +173,14 @@ isOneToOne: false
                   ]
                 },"chat_groups": {
                   Row: {
-                    "activity_id": string,"created_at": string,"id": string
+                    "activity_id": string,"created_at": string,"id": string,"moderated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_id": string,"created_at"?: string,"id"?: string
+                    "activity_id": string,"created_at"?: string,"id"?: string,"moderated_at"?: string | null
                   }
                   Update: {
-                    "activity_id"?: string,"created_at"?: string,"id"?: string
+                    "activity_id"?: string,"created_at"?: string,"id"?: string,"moderated_at"?: string | null
                   }
                   Relationships: [
                     {

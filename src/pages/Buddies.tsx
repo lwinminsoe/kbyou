@@ -4,8 +4,10 @@ import { Check, X, Clock, UserMinus, Flag, Ban, Sparkles, MoreHorizontal } from 
 import { BondMoment } from '../components/BondMoment'
 import { ReportDialog } from '../components/ReportDialog'
 import { useToast } from '../components/toast'
-import { Avatar, Badge, Button, Empty, ErrorNote, PageHeader, Spinner } from '../components/ui'
+import { Avatar, Badge, Button, Empty, ErrorNote, Spinner } from '../components/ui'
 import { useAuth } from '../lib/auth'
+import { PHOTOS } from '../lib/photos'
+import { PhotoImg } from '../components/Cover'
 import type { PersonCard } from '../lib/domain'
 import { must, useAsync } from '../lib/hooks'
 import { languageName, memberLabel, useI18n } from '../lib/i18n'
@@ -62,7 +64,14 @@ export default function Buddies() {
 
   return (
     <div>
-      <PageHeader title={t('nav.buddies')} sub={tx('People who like what you like. Connect first, then pick an activity to go to together.', 'คนที่ชอบอะไรเหมือนคุณ เป็นบัดดี้กันก่อน แล้วค่อยเลือกกิจกรรมไปด้วยกัน')} />
+      <header className="relative isolate mb-12 overflow-hidden rounded-[20px] bg-ink text-paper">
+        <PhotoImg photo={PHOTOS.jam} sizes="100vw" className="absolute inset-0 bg-ink" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(100deg,rgb(24_24_24/0.88)_0%,rgb(24_24_24/0.55)_55%,rgb(24_24_24/0.1)_100%)]" />
+        <div className="relative max-w-2xl p-7 sm:p-10 lg:p-14">
+          <h1 className="text-[clamp(2.75rem,7vw,5rem)] leading-[0.9] font-extrabold">{t('nav.buddies')}</h1>
+          <p className="mt-4 text-[18px] text-paper/90">{tx('People who like what you like. Connect first, then pick an activity to go to together.', 'คนที่ชอบอะไรเหมือนคุณ เป็นบัดดี้กันก่อน แล้วค่อยเลือกกิจกรรมไปด้วยกัน')}</p>
+        </div>
+      </header>
       {loading && !data && <Spinner />}
       {error && <ErrorNote message={error} onRetry={reload} />}
       {data && (
@@ -70,7 +79,7 @@ export default function Buddies() {
           {data.incoming.length > 0 && (
             <section aria-labelledby="incoming">
               <h2 id="incoming" className="mb-4 text-2xl font-bold">{tx('Want to connect with you', 'อยากเป็นบัดดี้กับคุณ')} <span className="text-ink-3 tabular">({data.incoming.length})</span></h2>
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <AnimatePresence initial={false}>
                   {data.incoming.map(({ req, card }) => (
                     <PersonTile key={req.id} c={card!} note={[req.activity ? tx(`Go together: ${req.activity.title}`, `ไปด้วยกัน: ${req.activity.title}`) : tx('General buddy request', 'คำขอเป็นบัดดี้ทั่วไป'), req.message ? `“${req.message}”` : ''].filter(Boolean).join(' — ')}
@@ -94,7 +103,7 @@ export default function Buddies() {
             {data.suggestions.length === 0 ? (
               <Empty title={tx('No suggestions yet', 'ยังไม่มีคำแนะนำ')} body={tx('Add more interests and languages in your profile, or join an activity — people you meet there show up here.', 'เพิ่มความสนใจและภาษาในโปรไฟล์ หรือเข้าร่วมกิจกรรม — คนที่คุณเจอจะแสดงที่นี่')} />
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <AnimatePresence initial={false}>
                   {data.suggestions.map((c) => (
                     <PersonTile key={c.id} c={c} onReport={() => setReport(c)} onBlock={() => block(c)}>
@@ -111,7 +120,7 @@ export default function Buddies() {
             {data.buddies.length === 0 ? (
               <Empty title={tx('No buddies yet', 'ยังไม่มีบัดดี้')} body={tx("When someone accepts your request — or you both ask each other — you'll see them here.", 'เมื่อมีคนตอบรับคำขอของคุณ หรือต่างฝ่ายต่างขอกัน จะแสดงที่นี่')} />
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {data.buddies.map(({ match, card }) => (
                   <PersonTile key={card!.id} c={card!} note={match.activity ? tx(`Connected through ${match.activity.title}`, `เชื่อมต่อผ่าน ${match.activity.title}`) : tx('General buddy', 'บัดดี้ทั่วไป')}
                     onReport={() => setReport(card!)} onBlock={() => block(card!)}>
@@ -148,6 +157,7 @@ export default function Buddies() {
 
 function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; note?: string; children: React.ReactNode; onReport: () => void; onBlock: () => void }) {
   const { t, tx, lang } = useI18n()
+  const { profile } = useAuth()
   const [menu, setMenu] = useState(false)
   const reasons: string[] = [
     ...c.shared_categories.map((x) => t(`cat.${x}` as never)),
@@ -158,11 +168,15 @@ function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; n
   ]
   return (
     <motion.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}
-      className="relative flex flex-col gap-4 rounded-card bg-paper ring-1 ring-line p-5">
-      <div className="flex items-start gap-3">
-        <Avatar path={c.avatar_path} name={c.display_name} size={52} />
+      className="relative flex flex-col gap-4 rounded-[18px] bg-paper p-6 shadow-[0_1px_2px_rgb(24_24_24/0.04),0_16px_40px_-28px_rgb(120_50_10/0.35)]">
+      <div className="flex items-start gap-3.5">
+        {/* you + them: two halves meeting */}
+        <span className="relative flex shrink-0 items-center" aria-hidden>
+          <Avatar path={profile?.avatar_path} name={profile?.display_name ?? '?'} size={40} className="ring-[3px] ring-paper" />
+          <Avatar path={c.avatar_path} name={c.display_name} size={56} className="-ml-3 ring-[3px] ring-paper" />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-lg leading-tight font-bold">{c.display_name}</p>
+          <p className="font-poster text-[24px] leading-[1.02] font-extrabold">{c.display_name}</p>
           <p className="text-[13px] text-ink-3">
             {memberLabel(c.member_type, c.identity_verified, lang)}{c.faculty ? ` · ${c.faculty}` : ''}{c.academic_year ? tx(` · Year ${c.academic_year}`, ` · ปี ${c.academic_year}`) : ''}
           </p>
@@ -183,7 +197,7 @@ function PersonTile({ c, note, children, onReport, onBlock }: { c: PersonCard; n
       {note && <p className="text-[15px] text-ink">{note}</p>}
       {reasons.length > 0 && (
         <div>
-          <p className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-brand-deep"><Sparkles className="size-3.5" aria-hidden />{tx('In common', 'สิ่งที่เหมือนกัน')}</p>
+          <p className="mb-2 flex items-center gap-1 text-[13px] font-semibold text-brand-deep"><Sparkles className="size-3.5" aria-hidden />{tx('You both', 'คุณทั้งคู่')}</p>
           <ul className="flex flex-wrap gap-1.5">
             {reasons.slice(0, 6).map((r) => <li key={r}><Badge tone="brand">{r}</Badge></li>)}
           </ul>

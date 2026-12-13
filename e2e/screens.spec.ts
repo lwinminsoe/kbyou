@@ -6,6 +6,12 @@ const BADMINTON = '22222222-2222-4222-8222-000000000001' // Mali can request + "
 
 async function shot(page: Page, name: string, project: string) {
   await settle(page)
+  // Scroll through once so scroll-revealed sections and lazy photos are in their final state.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)) }
+    window.scrollTo(0, 0)
+  })
+  await settle(page)
   await page.screenshot({ path: `docs/screenshots/${project}-${name}.png`, fullPage: true })
 }
 

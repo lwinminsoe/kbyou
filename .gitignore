@@ -35,3 +35,7 @@ test-results
 # Private demo credentials and hosted setup SQL (never commit)
 *.local.md
 *.local.sql
+
+# Local working notes for development tools (archived outside the repo)
+CLAUDE.md
+.claude/

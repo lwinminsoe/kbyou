@@ -18,7 +18,8 @@ team's work. The commit history is kept exactly as it was made:
 
 - Early commits use a shared team name, "Team Projector X", which is not linked to a GitHub account. Later commits
   are by Lwin Min Soe.
-- Most earlier commits carry a `Co-authored-by` line for Claude, a coding assistant used during development. GitHub
-  turns that line into a co-author avatar. Newer commits don't add it.
+- Most commits up to v1.1.0 carry a `Co-authored-by` line for Claude, a coding assistant used during development.
+  GitHub counts those lines, which is why Claude appears in the repository's Contributors list. Newer commits don't
+  add it, and the history is not rewritten.
 
 Team members who commit from their own GitHub accounts are credited on GitHub automatically.

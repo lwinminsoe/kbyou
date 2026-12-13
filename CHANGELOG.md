@@ -1,8 +1,8 @@
 # Changelog
 
-## v1.1.0 (unreleased, 13 December 2026)
+## v1.1.0 (13 December 2026)
 
-Improvements after the hackathon. The live site gets these with the next deploy.
+Improvements after the hackathon. Released in `main`; the live site gets them with the next deploy.
 
 **New**
 - Password reset. "Forgot password?" emails a link that opens a page to choose a new password. The reply is the same

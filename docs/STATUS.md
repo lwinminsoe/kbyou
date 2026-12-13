@@ -39,4 +39,4 @@
   with a nav-click probe on a production build (4/8 blank -> 0/8); smoke desktop 5/5, mobile 5/5, flows 9/9.
 
 ## Known limitations
-See POST_HACKATHON_AUDIT.md section 4, BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".
+See POST_HACKATHON_AUDIT.md section 4, history/BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".

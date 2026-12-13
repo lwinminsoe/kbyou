@@ -4,7 +4,7 @@
 | Part | Value |
 |---|---|
 | App | https://kbyou.vercel.app (Vercel project `kbyou`), built from `479098e` (tag `final-candidate-2`) |
-| Database | Supabase project `sxwkwyhdwbcvcopxjkud`, 6 migrations + seed + `supabase/hosted-api-grants.sql` |
+| Database | Supabase project `sxwkwyhdwbcvcopxjkud`, 7 migrations + seed + `supabase/hosted-api-grants.sql` |
 | Auth | Email + password. Sign-up **open**, email confirmation **off** since 12 Dec (the free mailer hit its rate limit). See audit P2-1. |
 | Check | `node scripts/hosted-verify.mjs sxwkwyhdwbcvcopxjkud`: 6/6 PASS on 11 Dec |
 
@@ -30,7 +30,8 @@ projects give `authenticated`/`service_role` no table access by default (the loc
 users get "permission denied".
 Before linking, confirm the project ref shown in the dashboard URL matches the project you intend to use, 
 `.env.hosted.local` and earlier notes may still name an older project. `supabase migration list` after linking must
-show 6 migrations, local and remote identical (latest `20261211000006_attachment_moderation_scope`).
+show 7 migrations, local and remote identical (latest `20261213000001_live_moderation`, which adds `chat_groups` to
+Realtime so hidden messages leave open chats). Production runs 6 until migration 7 is pushed with the team lead's approval.
 
 ## 3. Load demo data (dashboard → SQL Editor)
 1. Paste and run `supabase/seed.sql`.
@@ -39,7 +40,8 @@ show 6 migrations, local and remote identical (latest `20261211000006_attachment
    separate from local ones, so local `db reset` never changes what teammates use online.
 
 ## 4. Auth settings (dashboard → Authentication)
-- URL Configuration → Site URL: the Vercel URL; Redirect URLs: Vercel URL + `http://localhost:5173`.
+- URL Configuration → Site URL: the Vercel URL; Redirect URLs: `https://<vercel-url>/**` and `http://localhost:5173/**`.
+  The `/**` matters: password reset links return to `/auth/reset` and confirmation links to `/auth`.
 - Sign In / Providers → Email: **Confirm email** should be on for a real launch. The free built-in sender allows only a
   few emails per hour, so set up custom SMTP first (Authentication → Emails → SMTP settings). Production has it off for now.
 - For a closed team test: turn **Allow new users to sign up** off; then only demo accounts (and users you invite) can sign in.

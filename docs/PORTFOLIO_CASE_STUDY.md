@@ -57,9 +57,9 @@ with a slow-network click test (4 of 8 blank), found the cause in the page trans
 
 ## How we worked
 
-Six members. AI coding tools (Claude Code, reviewed by Codex) wrote most of the code from the team's requirements and
-design direction. The team made the product and design decisions, approved every change to the live system and
-tested the app. See [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md) for who did what.
+Six members. The team researched the problem, defined the product and its rules, made the design decisions, and
+directed and reviewed the build. AI coding assistants (Claude Code and Codex) were used as development tools for parts
+of the implementation, testing and review. Every change was reviewed and tested before it reached the live app. See [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md) for who did what.
 
 ## What we learned
 
@@ -73,8 +73,8 @@ tested the app. See [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md) for who did w
 
 ## What's next
 
-Custom email sender with confirmation back on and KBU email only, password reset, instant removal of hidden
-messages, and a small pilot with one student group. Full list:
+Custom email sender with confirmation back on and KBU email only, and a small pilot with one student group.
+(Password reset and instant removal of hidden messages were added after the hackathon.) Full list:
 [POST_HACKATHON_AUDIT.md](POST_HACKATHON_AUDIT.md).
 
 ## Short descriptions

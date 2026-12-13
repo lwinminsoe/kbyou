@@ -21,4 +21,4 @@ Please include what you found, the steps to reproduce it, and what someone could
 The app at https://kbyou.vercel.app and the code in this repository, especially Row Level Security, the database
 functions in `supabase/migrations/`, file access in Storage, and anything that could expose student IDs or private chats.
 
-Known limitations are listed in `docs/POST_HACKATHON_AUDIT.md` and `docs/BACKEND_REVIEW.md`.
+Known limitations are listed in `docs/POST_HACKATHON_AUDIT.md` and `docs/history/BACKEND_REVIEW.md`.

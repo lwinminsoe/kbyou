@@ -1,14 +1,31 @@
 # Test report
 
-## 13 Dec 2026, branch `post-hackathon` (no application code changed)
+## 13 Dec 2026, branch `post-hackathon` (phase 2)
+
+`npm run release:check` on the local, disposable database, fresh reset before each phase.
 
 | Gate | Result |
 |---|---|
-| `npm run build` (type-check + production build) | **pass** (main chunk 650 kB / 200 kB gzip) |
-| `npm test` | **7/7** |
-| `npm run lint` | **0 errors**, 18 warnings (POST_HACKATHON_AUDIT.md P3-1) |
+| Type-check + production build | **pass** (main chunk 650 kB / 200 kB gzip) |
+| Dev-only auth hook absent from bundle | **pass** |
+| Unit | **7/7** |
+| DB integration + RLS | **36/36** (new: live moderation) |
+| Browser, desktop suites | **28/28** (new: 6 password reset and auth-link tests, 2 live moderation tests) |
+| Smoke journeys, desktop / mobile | **5/5**, **5/5** |
+| Browser, mobile suites | **8/8** |
+| Lint | **0 errors**, 11 warnings (POST_HACKATHON_AUDIT.md 5.3) |
 | `npm audit` | **0 vulnerabilities** |
-| `npm run test:db`, Playwright suites | **not run**: Docker Desktop would not start, so no local Supabase. Re-run `npm run release:check` once Docker works. |
+
+Baseline before the changes (same machine, same day, winning code): build pass, 7/7, 35/35, desktop 20/20, smoke 5/5 + 5/5,
+mobile 8/8. The live-moderation browser test was run once against the old `ChatRoom.tsx` and failed as expected
+(hidden message still on screen), then passed with the fix.
+
+New tests:
+
+| Finding | Test |
+|---|---|
+| P2-3 hidden message stays in open chats | `test:db` live moderation; `moderation-live.spec.ts` (live removal with exactly one reload request, reload, API, real disconnect and reconnect) |
+| P2-2 no password reset | `auth.spec.ts`: no account enumeration, full reset from the emailed link in the local inbox (validation, reload, old password refused), used link, no link, expired confirmation link, resend confirmation (server reply simulated) |
 
 ## 11 Dec 2026, final-candidate-1
 

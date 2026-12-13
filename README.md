@@ -5,21 +5,44 @@
 <p align="center">
   <a href="https://kbyou.vercel.app"><b>Live app</b></a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#our-process">Our process</a> ·
   <a href="#run-it-locally">Run it locally</a> ·
   <a href="docs/PORTFOLIO_CASE_STUDY.md">Case study</a>
 </p>
 
 KBYOU is a campus app for Kasem Bundit University students, teachers and staff. You find an activity, ask to join,
 and once the organizer says yes you're in a private group chat with the people who are going. It also suggests
-buddies with the reasons you might get along, so nobody has to turn up alone.
+buddies and shows why you might get along, so nobody has to turn up alone.
 
-Built by **Team Projector X** during the two-day KBU Hackathon 2026, where it won **first prize**.
+Team **Projector X** designed and built KBYOU during the two-day KBU Hackathon 2026 (theme: Life at KBU), where it
+won **first prize**.
 
 ## The problem
 
 Most students stay inside their own faculty, year and friend group. Activity news is spread across many chats and
 pages. For a lot of people, and especially international students, going to something alone is enough of a reason
 to stay home. The activities already exist. Going alone is the hard part.
+
+## Our process
+
+We worked through the hackathon in five steps.
+
+| Step | What we did |
+|---|---|
+| **Understand** | Started from what we saw on campus: students who don't know what's on, and who won't go alone. International and first-year students feel it most. |
+| **Define** | Narrowed it to one question: how might a student join a campus activity without going alone, and feel safe doing it? |
+| **Ideate** | Shaped the answer as Discover, Connect, Join. Chose organizer approval before anyone can read a group chat, and matching that always shows its reasons. |
+| **Prototype** | Built the full flow as a working web app in Thai and English, for phones and desktops, with the security rules inside the database. |
+| **Test** | Checked every flow on desktop and mobile with automated browser tests, database permission tests and accessibility scans, then demoed it live to the judges. |
+
+The decisions that shaped the product:
+
+- **Approval before chat.** Everyone in a group chose to be there, and strangers can't read it.
+- **Reasons, not scores.** Suggestions say why ("Matches your interests", "Your buddy is going"). Matching uses plain
+  rules you can read in [`src/lib/recommend.ts`](src/lib/recommend.ts).
+- **Personality is for fun.** MBTI and star signs are conversation starters only and never rank anyone.
+- **Privacy by default.** Student IDs never appear in the app. A moderator can look one up only with a written reason,
+  and every lookup is logged.
 
 ## How it works
 
@@ -33,7 +56,7 @@ to stay home. The activities already exist. Going alone is the hard part.
 
 <p align="center">
   <img src="docs/brand/demo-walkthrough.gif" alt="Six steps in the real app: Explore, ask to join, organizer approves, group chats, buddy suggestions, moderation" width="80%">
-  <br><sub>Real screens from the app (demo data). Six steps, three seconds each.</sub>
+  <br><sub>Real screens from the app with demo data. Six steps, three seconds each.</sub>
 </p>
 
 <p>
@@ -43,28 +66,24 @@ to stay home. The activities already exist. Going alone is the hard part.
 
 ## Features
 
-What the app does today:
-
-| For | Feature |
+| For | What they can do |
 |---|---|
-| Everyone | Sign up and sign in with email and password. Onboarding for interests, languages, free time and group size. Thai and English. Works on phones and desktops. |
-| Students | Explore with filters and explained matches. Ask to join, with an optional "match me with someone to go with". My plans. Buddy suggestions and requests. Group chat with photos and files. Notifications. Block and report. |
-| Organizers | Create, edit and cancel activities. Approve or decline requests. Remove a participant. Generated covers or your own photo. Verified organizer badge (given by a moderator). |
-| Moderators | Report queue, hide messages and activities, verify organizers and teacher or staff accounts, university approval, an audited student ID lookup and an audit log. |
+| Everyone | Sign up and sign in with email, reset a forgotten password, set interests, languages, free time and group size. Thai and English. Phones and desktops. |
+| Students | Explore with filters and explained matches. Ask to join, optionally "match me with someone to go with". My plans. Buddy suggestions and requests. Group chat with photos and files. Notifications. Block and report. |
+| Organizers | Create, edit and cancel activities. Approve or decline requests. Remove a participant. Generated covers or your own photo. Verified organizer badge, given by a moderator. |
+| Moderators | Report queue, hide messages and activities (hidden messages leave open chats at once), verify organizers and teacher or staff accounts, university approval, an audited student ID lookup and an audit log. |
 
-Not built yet: password reset, email verification on the live site (switched off on 12 Dec, see
-[the audit](docs/POST_HACKATHON_AUDIT.md)), account deletion, push notifications and KBU single sign-on.
+Password reset and instant removal of hidden messages were added after the hackathon; they reach the live site
+with the next deploy. Not built yet: account deletion, push notifications and KBU single sign-on. Email confirmation is switched off on
+the live site for now, because the free email sender hit its hourly limit on judging day.
 
 ## Safety and privacy
 
-- Student IDs are never shown on profiles, search, chat or buddy matching. A moderator can look one up only with a
-  written reason, and every lookup is logged.
 - Only approved members can read a group chat or open its files.
 - Chat files are private. They open through links that expire after 5 minutes, and moderators can open a file only
   after someone reports that message.
 - Anyone can block or report. Reports are reviewed by people, not algorithms.
 - Teacher and staff accounts show as unverified until a moderator confirms them.
-- MBTI and star signs are only conversation starters. They are never used to rank or match people.
 
 The database enforces these rules itself, so they hold even if someone bypasses the app.
 
@@ -74,7 +93,7 @@ The database enforces these rules itself, so they hold even if someone bypasses 
 
 The browser talks to Supabase directly. Reads are filtered by Row Level Security. Sensitive actions such as joining,
 approving, buddy requests and moderation never write to tables directly: they call database functions that check
-permissions first. New chat messages and notifications arrive through Supabase Realtime.
+permissions first. New messages, notifications and moderation changes arrive through Supabase Realtime.
 
 ## Tech stack
 
@@ -83,7 +102,7 @@ permissions first. New chat messages and notifications arrive through Supabase R
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 8, Motion, Lucide icons |
 | Backend | Supabase: PostgreSQL with Row Level Security, Auth, Realtime, Storage |
 | Hosting | Vercel (app) and Supabase (database), both on free plans |
-| Testing | Vitest, Playwright on desktop and mobile, axe-core for accessibility, database security tests, Oxlint |
+| Testing | Vitest, Playwright on desktop and mobile, axe-core for accessibility, database permission tests, Oxlint, GitHub Actions |
 
 ## Try the demo
 
@@ -113,38 +132,38 @@ npm run demo:credentials        # sets demo passwords in a git-ignored file
 npm run dev                     # http://localhost:5173
 ```
 
-The local database uses ports 544xx so it doesn't clash with other Supabase projects.
-`npm run build` makes the production build. Hosting it yourself: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
+The local database uses ports 544xx so it doesn't clash with other Supabase projects. Emails such as password resets
+go to the local inbox at http://127.0.0.1:54424. `npm run build` makes the production build. Hosting it yourself:
+[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
 
 ## Tests
 
 ```bash
 npm test                 # unit tests
-npm run test:db          # database tests: privacy rules, permissions, capacity race, chat access
+npm run test:db          # database tests: permissions, privacy, capacity race, chat access, moderation
 npx playwright test      # browser tests on desktop and mobile
 npm run release:check    # all of the above, each on a fresh database, plus the production build
 ```
 
-Last full run, 11 Dec 2026 (the version that was judged):
+Last full run, 13 December 2026, on the local database:
 
-| Check | Result |
+| Suite | Result |
 |---|---|
-| Production build | Pass |
-| Unit tests | 7 of 7 |
-| Database and security tests | 35 of 35 |
-| Desktop browser tests | 20 of 20 |
-| Mobile browser tests | 8 of 8 |
-| Full user journeys (sign in, join and approve, live chat, report and moderate, buddies) | 5 of 5 on desktop, 5 of 5 on mobile |
+| Unit tests | 7 of 7 pass |
+| Database: permissions, privacy, capacity race, chat access, moderation | 36 of 36 pass |
+| Browser, desktop: screens, keyboard, accessibility, live chat, moderation, password reset, responsive | 28 of 28 pass |
+| Browser, mobile: screens, accessibility (WCAG 2.2 AA), group info dialog | 8 of 8 pass |
+| Smoke journeys, desktop and mobile | 5 of 5 each |
+| Lint | 0 errors (11 warnings reviewed and documented) |
 
-On 13 Dec the build, unit tests, lint and dependency audit were run again. The database and browser suites were not,
-because Docker wouldn't start on that machine. Details: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+Details: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Project layout
 
 ```
-src/pages/            Landing, Auth, Onboarding, Explore, Activity, My plans, Buddies, Chats, Profile, Moderation
+src/pages/            Landing, Auth, Reset password, Onboarding, Explore, Activity, My plans, Buddies, Chats, Profile, Moderation
 src/components/       UI parts, activity cards, generated covers, dialogs
-src/lib/              Supabase client, auth, Thai and English text, recommendation logic
+src/lib/              Supabase client, auth, Thai and English text, recommendation rules
 supabase/migrations/  schema, security rules, protected functions, storage rules, realtime
 supabase/seed.sql     demo data
 e2e/                  browser tests
@@ -158,30 +177,39 @@ docs/                 audit, decisions, test report, deployment guide, image sou
 
 <p align="center">
   <img src="docs/achievements/certificate-preview.jpg" alt="Certificate of Achievement: Winner of the KBU Hackathon 2026, presented to Projector X for the project KBYOU, Keep Bonding With You" width="70%">
-  <br><sub>A cleaned digital copy of the printed certificate (cropped and evenly lit, nothing redrawn).
+  <br><sub>Digital copy of the printed certificate, cropped and evenly lit, nothing redrawn.
   The original photo is in <a href="docs/achievements/certificate-original.webp">docs/achievements</a>.</sub>
 </p>
 
-## Team
+## Projector X: The Team
 
-Team Projector X has six members. Project lead: **Lwin Min Soe**.
-Names, roles and links for the whole team are in [docs/TEAM_CONTRIBUTIONS.md](docs/TEAM_CONTRIBUTIONS.md).
+| Member | Role | Contribution |
+|---|---|---|
+| **Lwin Min Soe** | Project lead | To be written by Lwin |
 
-## How we built it
+Projector X has six members. The other five names, roles and contributions will be added here as each member
+confirms them ([how](docs/TEAM_CONTRIBUTIONS.md)).
 
-AI coding tools were part of our team. Claude Code wrote most of the code, tests and database rules from our
-requirements and design direction. Codex reviewed the work independently, and every issue it found was fixed and
-covered by a test. We made the product and design decisions, approved every change to the live system and tested the
-app ourselves. `CLAUDE.md` contains the rules we gave the AI, for example never weaken security to make a test pass.
+## Engineering decisions
 
-The app itself doesn't use AI. Recommendations are plain rules in `src/lib/recommend.ts`, and every suggestion
-explains why it was made.
+- **Security lives in the database.** Row Level Security decides who can read what. Joining, approving, buddy requests
+  and moderation run as database functions that check permissions first, so the rules hold even if someone skips the app.
+- **Nothing looks done before it is.** The app shows success only after the database confirms the change.
+- **Matching you can read.** Recommendations are plain rules in [`src/lib/recommend.ts`](src/lib/recommend.ts), not a
+  model, so every suggestion can explain itself.
+- **Small, boring stack.** One React app and one Supabase project, both on free plans, with no server of our own to run.
+- **Tested on a fresh database.** `npm run release:check` resets the local database before every phase, so the tests
+  never depend on leftovers from an earlier run.
+
+The project rules for everyone working on the code are in [`CLAUDE.md`](CLAUDE.md). We used AI coding assistants
+(Claude Code and Codex) as development tools for parts of the implementation, testing and review. The team set the
+requirements and reviewed and tested every change.
 
 ## Roadmap
 
 | Done | Known limits | Next |
 |---|---|---|
-| Discover, join with approval, group chat, buddies, notifications, moderation, Thai and English | No password reset. Email confirmation off on the live site. A hidden message stays on screen for people already viewing the chat until they reload. | Custom email sender and confirmation back on, KBU email only. Password reset. Instant removal of hidden messages. A pilot with one student group. |
+| Discover, join with approval, group chat, buddies, notifications, moderation, password reset, Thai and English | Email confirmation off on the live site. No account deletion. | A custom email sender so confirmation can be switched back on, KBU email only. A pilot with one student group. |
 
 The full list with priorities is in [docs/POST_HACKATHON_AUDIT.md](docs/POST_HACKATHON_AUDIT.md).
 

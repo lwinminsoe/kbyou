@@ -46,5 +46,7 @@ Checked visually before use (contact sheet in the isolated test browser); reject
 | `docs/brand/banner.svg` | Animated README header. Still when the viewer prefers reduced motion. | `scripts/brand/banner.py`: the app's own fonts (Bricolage Grotesque, Anuphan, SIL OFL) subset and embedded |
 | `docs/brand/social-preview.png` | 1280×640 GitHub social preview | The banner on an ivory canvas, screenshotted with Playwright |
 | `docs/brand/demo-walkthrough.gif` | Six-step walkthrough | `scripts/brand/demo_gif.py` + ffmpeg, from the real screenshots in `docs/screenshots` |
+| `docs/presentation/cover.jpg` | Title slide of the team's hackathon presentation | Captured from the published Canva deck, cropped to the slide. Not redrawn. |
+| `docs/screenshots/readme/*.jpg` | README screenshots | Crops of the browser-test screenshots in `docs/screenshots`, resized to 1200 px (desktop) and 600 px (mobile) |
 | `docs/achievements/certificate-original.webp` | Photo of the printed winner certificate, as supplied by the team | Unchanged |
 | `docs/achievements/certificate-restored.png`, `certificate-preview.jpg` | Cleaned digital copy (archival PNG, 1200 px JPG for the README) | `scripts/brand/certificate.py`: crop, even lighting, mild contrast, light sharpening. Nothing redrawn. |

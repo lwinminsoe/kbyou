@@ -26,8 +26,7 @@ def width(font, text, size):
 
 POSTER = 'KBYOU'
 TAG = 'Keep Bonding With You'
-BODY1 = 'Find campus activities, ask to join,'
-BODY2 = 'and meet the people who are going.'
+BODY1 = 'More than classmates.'
 CHIP1 = 'First Prize, KBU Hackathon 2026'
 CHIP2 = 'Team Projector X  ·  Kasem Bundit University'
 
@@ -35,7 +34,7 @@ poster_b64, poster = make_font(NM + '/bricolage-grotesque/files/bricolage-grotes
                                {'wght': 800, 'wdth': 75, 'opsz': 96}, POSTER + TAG)
 tag_b64, tagf = make_font(NM + '/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2',
                           {'wght': 700, 'wdth': 86, 'opsz': 48}, TAG)
-body_b64, body = make_font(NM + '/anuphan/files/anuphan-latin-wght-normal.woff2', {'wght': 500}, BODY1 + BODY2 + CHIP1 + CHIP2)
+body_b64, body = make_font(NM + '/anuphan/files/anuphan-latin-wght-normal.woff2', {'wght': 500}, BODY1 + CHIP1 + CHIP2)
 bodyb_b64, bodyb = make_font(NM + '/anuphan/files/anuphan-latin-wght-normal.woff2', {'wght': 650}, CHIP1 + CHIP2)
 
 W, H = 1280, 440
@@ -72,7 +71,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 @font-face{{font-family:BB;src:url(data:font/woff2;base64,{bodyb_b64}) format("woff2")}}
 .poster{{font-family:P,sans-serif;font-size:150px;fill:#181818;letter-spacing:-2px}}
 .tag{{font-family:T,sans-serif;font-size:34px;fill:#181818}}
-.body{{font-family:B,sans-serif;font-size:21px;fill:#4A3F38}}
+.body{{font-family:B,sans-serif;font-size:24px;fill:#4A3F38}}
 .chip{{font-family:BB,sans-serif;font-size:17px;fill:#181818}}
 .meta{{font-family:B,sans-serif;font-size:16px;fill:#64574E}}
 .edge{{stroke:#181818;stroke-opacity:.22;stroke-width:1.6;stroke-linecap:round;animation:draw 1.1s cubic-bezier(.16,1,.3,1) both}}
@@ -98,11 +97,10 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <text class="poster rise" x="168" y="166" style="animation-delay:.35s">{POSTER}</text>
 <text class="tag rise" x="74" y="228" style="animation-delay:.5s">{TAG}</text>
 <text class="body rise" x="74" y="270" style="animation-delay:.62s">{BODY1}</text>
-<text class="body rise" x="74" y="298" style="animation-delay:.62s">{BODY2}</text>
 <g class="rise" style="animation-delay:.8s">
-  <rect x="74" y="330" width="{chip1_w:.0f}" height="38" rx="19" fill="#F45C19"/>
-  <text class="chip" x="96" y="355">{CHIP1}</text>
-  <text class="meta" x="74" y="398">{CHIP2}</text>
+  <rect x="74" y="304" width="{chip1_w:.0f}" height="38" rx="19" fill="#F45C19"/>
+  <text class="chip" x="96" y="329">{CHIP1}</text>
+  <text class="meta" x="74" y="378">{CHIP2}</text>
 </g>
 <g>{''.join(lines)}</g>
 <g>{''.join(dots)}{pulses}</g>

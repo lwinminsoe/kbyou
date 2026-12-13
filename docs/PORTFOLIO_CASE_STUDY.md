@@ -3,73 +3,63 @@
 **First prize, KBU Hackathon 2026.** Team Projector X, Kasem Bundit University, 11 to 12 December 2026.
 Live: https://kbyou.vercel.app · Code: https://github.com/lwinminsoe/kbyou
 
-## In one line
+## Problem
 
-A campus app where students find activities, ask to join, and get a private group chat with the people going, so
-nobody has to show up alone.
+Students mostly stay within their own faculty, year and friend group, and activity news is scattered across many
+chats. For many students, especially international ones, having nobody to go with is enough to stay home. KBU already
+runs clubs and events; the gap is a safe way to find people to go with.
 
-## The problem
+## What we built in two days
 
-Students tend to stay in their own faculty, year and friend group. Activity news is scattered across group chats and
-pages. For many students, and especially international students, going alone is reason enough to stay home. KBU
-already has clubs and events. What's missing is an easy, safe way to go with someone.
+A web app in Thai and English, for phones and desktops, built around **Discover → Connect → Join**:
 
-## What we built
+- **Discover:** activities ranked by the student's interests, languages, free time and group size, each with its
+  reason ("Matches your interests", "Your buddy is going").
+- **Connect:** buddy suggestions that show what two people have in common. Both must agree to connect.
+- **Join:** the organizer approves each request. Only approved members can open the group chat.
 
-The flow is **Discover → Connect → Join**:
+Plus notifications, generated activity covers, and a moderator area with reports, hiding, verification and an
+audited student ID lookup.
 
-- **Discover:** Explore lists activities matched to each student's interests, languages, free time and preferred
-  group size, and says why each one was picked ("Matches your interests", "Your buddy is going").
-- **Connect:** buddy suggestions show what two people have in common. A connection needs both to say yes.
-- **Join:** students ask to join, and the organizer approves. Only then does the private group chat open.
-
-Around that: notifications, Thai and English, generated activity covers, a moderator area (reports, hiding,
-verification, audited student ID lookup) and a mobile layout for every screen.
-
-## Decisions that mattered
+## Key decisions
 
 | Decision | Why |
 |---|---|
-| Organizer approval before chat | Everyone in a group chose to be there, and strangers can't read a chat. |
-| Rules, not AI, for matching | Students can see why something was suggested. MBTI and star signs are icebreakers only, never used to rank. |
-| Security inside the database | Sensitive writes go through database functions and Row Level Security, so the rules hold even if someone bypasses the app. |
-| Student IDs kept separate | Only the owner can see their own ID. A moderator lookup needs a written reason and is logged. |
-| Orange as a fill, not text colour | White on orange failed contrast checks, so orange fills carry dark text and orange text uses a deeper shade. |
+| Organizer approval before chat | Strangers can't read a group; everyone in it chose to be there. |
+| Plain matching rules | Every suggestion can say why. MBTI and star signs are icebreakers only, never used to rank. |
+| Security in the database | Row Level Security and permission-checked database functions hold even if someone bypasses the app. |
+| Student IDs stored separately | Only the owner sees their ID. A moderator lookup needs a written reason and is logged. |
+| Orange as a fill, not text | White on orange failed contrast checks, so orange fills carry dark text. |
 
-## Architecture
+## Stack
 
-React 19 + TypeScript app (Vite, Tailwind CSS, Motion) on Vercel. Supabase provides Postgres with Row Level Security,
-email and password auth, Storage for photos and private chat files, and Realtime for live chat and notifications.
-Diagram: [architecture.png](diagrams/architecture.png).
+React 19 and TypeScript (Vite, Tailwind CSS, Motion) on Vercel; Supabase for Postgres, auth, file storage and
+realtime chat. Diagram: [architecture.png](diagrams/architecture.png).
 
-## Quality
+## Testing
 
-Before judging, the full suite passed on a fresh database: 35 database and security tests (including a race test
-with 5 people approved at once for 2 places), 28 browser tests on desktop and mobile, 10 full user journeys,
-and accessibility scans (WCAG 2.1 AA on desktop, 2.2 AA on mobile) with no serious issues. Details:
-[TEST_REPORT.md](TEST_REPORT.md).
+Before judging, the full suite passed on a fresh database: 35 database and permission tests (including 5 people
+approved at once for 2 places), 28 browser tests on desktop and mobile, 10 end-to-end journeys, and accessibility
+scans with no serious issues.
 
-After deployment, a production-only bug appeared: some pages went blank after clicking the menu. We reproduced it
-with a slow-network click test (4 of 8 blank), found the cause in the page transition, and fixed it (0 of 8).
+After deployment, some pages went blank after menu clicks. We reproduced it with a slow-network click test (4 of 8
+blank), traced it to the page transition and fixed it (0 of 8).
 
-## How we worked
+## Team
 
-Six members: Lwin Min Soe (team leader), Thet Naing Oo (developer), Saw Aung Pyae Sone and Nang Nu Ra (design),
-Suman (presenter) and Kaung Kyaw Thant (testing). The team researched the problem, defined the product and its rules,
-made the design decisions, and directed and reviewed the build. AI coding assistants (Claude Code and Codex) were used
-as development tools for parts of the implementation, testing and review. Every change was reviewed and tested before
-it reached the live app. More in [TEAM.md](TEAM.md).
+Lwin Min Soe (team leader), Thet Naing Oo (developer), Saw Aung Pyae Sone and Nang Nu Ra (designers), Suman
+(presenter) and Kaung Kyaw Thant (tester). AI coding assistants were used as development tools for parts of the code,
+tests and review; the team set the requirements and reviewed and tested every change. See [TEAM.md](TEAM.md).
 
 ## What we learned
 
-- Test the way people use the app. Our blank-page bug only showed up when clicking through the menu, not when
-  opening pages directly.
-- Free services have limits that matter on demo day. The free email sender hit its rate limit during judging,
-  so we turned email confirmation off. That fix needs undoing properly later.
-- Starting from privacy (approval before chat, private IDs) made the judges' safety questions easy to answer.
+- Test the way people actually use the app: the blank-page bug only appeared when clicking through the menu.
+- Free tiers have limits that matter on demo day. The email sender's hourly limit forced us to switch email
+  confirmation off, which is still open.
+- Designing for privacy first (approval before chat, private IDs) made the judges' safety questions easy to answer.
 
-## What's next
+## After the hackathon
 
-Custom email sender with confirmation back on and KBU email only, and a small pilot with one student group.
-(Password reset and instant removal of hidden messages were added after the hackathon; see
-[CHANGELOG.md](../CHANGELOG.md).)
+Version 1.1.0 adds password reset and makes hidden messages leave open chats at once, with 36 database and 36 browser
+tests passing. It is in `main` but not deployed yet. Next: a custom email sender so confirmation can be switched back
+on for KBU addresses only, then a pilot with one student group. See [CHANGELOG.md](../CHANGELOG.md).

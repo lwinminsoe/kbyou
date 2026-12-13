@@ -9,6 +9,7 @@ import { AppShell } from './components/AppShell'
 import { Button, Spinner } from './components/ui'
 const Landing = lazy(() => import('./pages/Landing'))
 const AuthPage = lazy(() => import('./pages/Auth'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 import Explore from './pages/Explore'
 const ActivityDetail = lazy(() => import('./pages/ActivityDetail'))
@@ -73,6 +74,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/auth" element={<AuthPage />} />
+                <Route path="/auth/reset" element={<ResetPassword />} />
                 <Route path="/onboarding" element={<RequireAuth onboarding><Onboarding /></RequireAuth>} />
                 <Route path="/app" element={<RequireAuth><AppShell /></RequireAuth>}>
                   <Route index element={<Explore />} />

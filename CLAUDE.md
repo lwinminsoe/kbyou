@@ -42,4 +42,5 @@ The orange is our own design, not an official KBU colour code. No eyebrow labels
 emoji-as-icons or fake stats. Motion uses CSS/Motion; `MotionConfig reducedMotion="user"`.
 
 ## Docs
-`docs/DECISIONS.md`, `docs/STATUS.md`, `docs/TEST_REPORT.md`, `docs/ASSETS.md`: keep current and concise.
+`docs/POST_HACKATHON_AUDIT.md` (findings + progress log), `docs/DECISIONS.md`, `docs/STATUS.md`, `docs/TEST_REPORT.md`,
+`docs/ASSETS.md`, `docs/DEPLOYMENT_GUIDE.md`: keep current and concise. The judged version is tag `kbu-hackathon-2026-winner`; never move it.

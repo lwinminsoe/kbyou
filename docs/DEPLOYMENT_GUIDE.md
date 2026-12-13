@@ -1,4 +1,15 @@
-# Hosted Supabase + Vercel setup (free tier)
+# Deployment guide: Supabase + Vercel (free tier)
+
+## Current production (13 Dec 2026)
+| Part | Value |
+|---|---|
+| App | https://kbyou.vercel.app (Vercel project `kbyou`), built from `479098e` (tag `final-candidate-2`) |
+| Database | Supabase project `sxwkwyhdwbcvcopxjkud`, 6 migrations + seed + `supabase/hosted-api-grants.sql` |
+| Auth | Email + password. Sign-up **open**, email confirmation **off** since 12 Dec (the free mailer hit its rate limit). See audit P2-1. |
+| Check | `node scripts/hosted-verify.mjs sxwkwyhdwbcvcopxjkud`: 6/6 PASS on 11 Dec |
+
+To redeploy the app: Vercel dashboard → Deployments → Redeploy, or `npx vercel deploy --prod` from a clean checkout
+of the commit you want. Database changes: add a migration, test it locally, then `npx supabase db push`.
 
 Privileged secrets (database password, `service_role` / secret key, access tokens) are typed **by the team lead only**,
 into the Supabase dashboard or a CLI prompt, never into chat, the repo, Vercel env vars or `VITE_*` variables.
@@ -29,9 +40,9 @@ show 6 migrations, local and remote identical (latest `20261211000006_attachment
 
 ## 4. Auth settings (dashboard → Authentication)
 - URL Configuration → Site URL: the Vercel URL; Redirect URLs: Vercel URL + `http://localhost:5173`.
-- Sign In / Providers → Email: keep **Confirm email** on.
+- Sign In / Providers → Email: **Confirm email** should be on for a real launch. The free built-in sender allows only a
+  few emails per hour, so set up custom SMTP first (Authentication → Emails → SMTP settings). Production has it off for now.
 - For a closed team test: turn **Allow new users to sign up** off; then only demo accounts (and users you invite) can sign in.
-  The free built-in email sender is rate-limited, so closed sign-up also avoids lost confirmation emails.
 
 ## 5. Vercel
 Project env vars (Preview + Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.

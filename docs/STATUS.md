@@ -1,4 +1,12 @@
-# Status: final-candidate-1 (2026-12-11)
+# Status
+
+## 13 Dec 2026: after the hackathon
+- **First prize, KBU Hackathon 2026.** Judged version tagged `kbu-hackathon-2026-winner` (`904c204`, the submitted `creative-final`).
+- Work continues on branch `post-hackathon`. Audit, findings and the progress log: [POST_HACKATHON_AUDIT.md](POST_HACKATHON_AUDIT.md).
+- Production auth changed on 12 Dec: sign-up **open**, email confirmation **off** (free mailer rate limit). Open item P2-1.
+- No application code has changed since `final-candidate-2`.
+
+## 11 Dec 2026: final-candidate-1
 
 ## Done
 - Orange Hour identity across all screens, desktop + mobile, Thai and English; real photography (docs/ASSETS.md).
@@ -21,7 +29,8 @@
 ## Deployment (done 2026-12-11, team lead chose "Deploy now")
 - Supabase `sxwkwyhdwbcvcopxjkud` (the only project the team lead's CLI account owns; was empty): 6 migrations + seed,
   hosted demo passwords, `supabase/hosted-api-grants.sql` (new hosted projects grant API roles no table access by
-  default; RLS still governs rows, anon still gets nothing), sign-ups disabled, site URL `https://kbyou.vercel.app`.
+  default; RLS still governs rows, anon still gets nothing), sign-ups disabled at first (opened with confirmation, then
+  confirmation off on 12 Dec, see above), site URL `https://kbyou.vercel.app`.
 - Vercel `kbyou`: env vars point at that project; tagged commit `77caafe5` deployed to production
   (`https://kbyou.vercel.app`). Generated deployment URLs are protected; the production domain is public (data needs sign-in).
 - `node scripts/hosted-verify.mjs sxwkwyhdwbcvcopxjkud`: 6/6 PASS.
@@ -30,4 +39,4 @@
   with a nav-click probe on a production build (4/8 blank -> 0/8); smoke desktop 5/5, mobile 5/5, flows 9/9.
 
 ## Known limitations
-See BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".
+See POST_HACKATHON_AUDIT.md section 4, BACKEND_REVIEW.md "Known limitations" and TEST_REPORT.md "Not verified".

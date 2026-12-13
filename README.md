@@ -12,8 +12,14 @@
 
 ## Achievement
 
-**First Prize, KBU Hackathon 2026.** KBYOU (Keep Bonding With You) by Team Projector X, Kasem Bundit University,
-11 to 12 December 2026. The results are listed on the [official hackathon website](https://hackathon.kbu.ac.th/).
+**First Prize, KBU Hackathon 2026** (theme: Life at KBU). KBYOU (Keep Bonding With You) by Team Projector X,
+Kasem Bundit University, 11 to 12 December 2026. The results are listed on the
+[official hackathon website](https://hackathon.kbu.ac.th/).
+
+<p align="center">
+  <img src="docs/achievements/team-award.jpg" alt="Team Projector X on stage receiving the winner's certificate, with the results screen reading Projector X, KBYOU, Keep Bonding With You, Winner" width="80%">
+  <br><sub>Projector X receiving First Prize at the awards ceremony.</sub>
+</p>
 
 <p align="center">
   <img src="docs/achievements/certificate-preview.jpg" alt="Certificate of Achievement: Winner of the KBU Hackathon 2026, presented to Projector X for the project KBYOU, Keep Bonding With You" width="70%">
@@ -30,8 +36,13 @@ would rather not turn up alone, including international and first-year students.
 
 ## Product demonstration
 
-The team's 73-second demo video opens our hackathon presentation:
-[watch it on page 1 of the deck](https://canva.link/hpnj51d0ug00j6d).
+<p align="center">
+  <a href="https://canva.link/hpnj51d0ug00j6d"><img src="docs/demo/thumbnail.jpg" alt="Play the KBYOU demo video: the Discover scene, activities ranked with the reason for each" width="80%"></a>
+  <br><sub>Our 73-second demo video, shown at the start of the presentation.
+  <a href="https://canva.link/hpnj51d0ug00j6d">Watch it on Canva</a> or <a href="https://github.com/lwinminsoe/kbyou/releases/download/v1.0.0-hackathon/kbyou-demo-video.mp4">download the MP4</a> (7.6 MB).</sub>
+</p>
+
+The video explains the idea; the walkthrough below uses screens from the working app.
 
 <p align="center">
   <img src="docs/brand/demo-walkthrough.gif" alt="Six steps in the real app: Explore, ask to join, organizer approves, group chats, buddy suggestions, moderation" width="80%">
@@ -172,6 +183,10 @@ sender so confirmation can be switched back on for KBU addresses only, then a pi
 [SECURITY.md](SECURITY.md#known-limitations) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Meet Projector X
+
+<p align="center">
+  <img src="docs/brand/projector-x-logo.webp" alt="Projector X hackathon team logo" width="140">
+</p>
 
 <table width="100%">
   <tr>

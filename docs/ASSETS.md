@@ -38,3 +38,13 @@ User-uploaded avatars/covers are the uploader's responsibility (upload UI says "
 | crowd | jason hu | https://unsplash.com/photos/JSdDBJQlFNg | A large group of students gathered outdoors |
 
 Checked visually before use (contact sheet in the isolated test browser); rejected one blurry image and near-duplicates.
+
+## Brand and GitHub assets (13 Dec 2026)
+
+| File | What it is | Made with |
+|---|---|---|
+| `docs/brand/banner.svg` | Animated README header. Still when the viewer prefers reduced motion. | `scripts/brand/banner.py`: the app's own fonts (Bricolage Grotesque, Anuphan, SIL OFL) subset and embedded |
+| `docs/brand/social-preview.png` | 1280×640 GitHub social preview | The banner on an ivory canvas, screenshotted with Playwright |
+| `docs/brand/demo-walkthrough.gif` | Six-step walkthrough | `scripts/brand/demo_gif.py` + ffmpeg, from the real screenshots in `docs/screenshots` |
+| `docs/achievements/certificate-original.webp` | Photo of the printed winner certificate, as supplied by the team | Unchanged |
+| `docs/achievements/certificate-restored.png`, `certificate-preview.jpg` | Cleaned digital copy (archival PNG, 1200 px JPG for the README) | `scripts/brand/certificate.py`: crop, even lighting, mild contrast, light sharpening. Nothing redrawn. |

@@ -24,3 +24,7 @@ export async function settle(page: Page) {
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(900) // let entrance motion finish before capturing
 }
+
+// Test screenshots go to test-results/ so a normal run never changes tracked files.
+// To refresh the committed copies in docs/screenshots, run with UPDATE_DOCS_SCREENSHOTS=1.
+export const SHOT_DIR = process.env.UPDATE_DOCS_SCREENSHOTS === '1' ? 'docs/screenshots' : 'test-results/screenshots'

@@ -17,6 +17,15 @@ an issue first.
    Supabase (see the README). Say in the pull request which checks you ran. Don't tick a box for a check you didn't run.
 4. Open a pull request and fill in the template. The project lead reviews and merges.
 
+Browser tests save screenshots to `test-results/screenshots`. To refresh the copies in `docs/screenshots`, run them
+with `UPDATE_DOCS_SCREENSHOTS=1` and commit only the screenshots you meant to change.
+
+## Releases
+
+Releases are tagged on `main` as `vMAJOR.MINOR.PATCH`, with a GitHub release and a CHANGELOG entry. Before tagging,
+set `version` in `package.json` to match (`npm version <x.y.z> --no-git-tag-version`) and move the "Unreleased" notes
+under the new version. The judged hackathon build is `v1.0.0-hackathon` and never moves.
+
 ## Good first contributions
 
 - **Docs:** fix unclear steps in the README or the deployment guide.

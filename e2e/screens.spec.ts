@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { settle, signIn } from './helpers'
+import { SHOT_DIR, settle, signIn } from './helpers'
 
 const JAM = '22222222-2222-4222-8222-000000000003'       // Mali organizes (pending requests)
 const BADMINTON = '22222222-2222-4222-8222-000000000001' // Mali can request + "Go together"
@@ -12,7 +12,7 @@ async function shot(page: Page, name: string, project: string) {
     window.scrollTo(0, 0)
   })
   await settle(page)
-  await page.screenshot({ path: `docs/screenshots/${project}-${name}.png`, fullPage: true })
+  await page.screenshot({ path: `${SHOT_DIR}/${project}-${name}.png`, fullPage: true })
 }
 
 test('signed-out screens', async ({ page }, info) => {
@@ -60,7 +60,7 @@ test('member screens (Mali)', async ({ page }, info) => {
   await page.getByRole('link', { name: /coffee exchange/i }).click()
   await expect(page.getByText(/Live|Refreshing/)).toBeVisible()
   await settle(page)
-  await page.screenshot({ path: `docs/screenshots/${p}-12-chat-room.png` })
+  await page.screenshot({ path: `${SHOT_DIR}/${p}-12-chat-room.png` })
   await page.goto('/app/notifications')
   await shot(page, '13-notifications', p)
   await page.goto('/app/profile')

@@ -14,9 +14,6 @@ Students tend to stay in their own faculty, year and friend group. Activity news
 pages. For many students, and especially international students, going alone is reason enough to stay home. KBU
 already has clubs and events. What's missing is an easy, safe way to go with someone.
 
-> Team note: add how you checked this (conversations with classmates, your own experience as international
-> students, anything you observed). Only include what really happened.
-
 ## What we built
 
 The flow is **Discover → Connect → Join**:
@@ -57,9 +54,11 @@ with a slow-network click test (4 of 8 blank), found the cause in the page trans
 
 ## How we worked
 
-Six members. The team researched the problem, defined the product and its rules, made the design decisions, and
-directed and reviewed the build. AI coding assistants (Claude Code and Codex) were used as development tools for parts
-of the implementation, testing and review. Every change was reviewed and tested before it reached the live app. See [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md) for who did what.
+Six members: Lwin Min Soe (team leader), Thet Naing Oo (developer), Saw Aung Pyae Sone and Nang Nu Ra (design),
+Suman (presenter) and Kaung Kyaw Thant (testing). The team researched the problem, defined the product and its rules,
+made the design decisions, and directed and reviewed the build. AI coding assistants (Claude Code and Codex) were used
+as development tools for parts of the implementation, testing and review. Every change was reviewed and tested before
+it reached the live app. More in [TEAM.md](TEAM.md).
 
 ## What we learned
 
@@ -69,23 +68,8 @@ of the implementation, testing and review. Every change was reviewed and tested 
   so we turned email confirmation off. That fix needs undoing properly later.
 - Starting from privacy (approval before chat, private IDs) made the judges' safety questions easy to answer.
 
-> Team note: add your own lessons here.
-
 ## What's next
 
 Custom email sender with confirmation back on and KBU email only, and a small pilot with one student group.
-(Password reset and instant removal of hidden messages were added after the hackathon.) Full list:
-[POST_HACKATHON_AUDIT.md](POST_HACKATHON_AUDIT.md).
-
-## Short descriptions
-
-**GitHub / CV (one line):**
-KBYOU, campus activity app (React, TypeScript, Supabase). First prize, KBU Hackathon 2026, Team Projector X.
-
-**LinkedIn / portfolio (short paragraph):**
-KBYOU helps Kasem Bundit University students find activities and people to go with. Students discover matched
-activities, ask to join, and get a private group chat once the organizer approves. Built with React, TypeScript and
-Supabase, with security rules enforced in the database, Thai and English, and tested on desktop and mobile. Won first
-prize at KBU Hackathon 2026 with Team Projector X. My role: (write your own).
-
-**Internship applications:** use the paragraph above, then one or two sentences on the part you personally did.
+(Password reset and instant removal of hidden messages were added after the hackathon; see
+[CHANGELOG.md](../CHANGELOG.md).)

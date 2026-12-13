@@ -168,7 +168,7 @@ supabase/migrations/  schema, security rules, protected functions, storage rules
 supabase/seed.sql     demo data
 e2e/                  browser tests
 scripts/              database tests, demo passwords, release check, brand asset scripts
-docs/                 audit, decisions, test report, deployment guide, image sources, achievements
+docs/                 decisions, test report, deployment guide, team, case study, image sources, achievements
 ```
 
 ## Achievement
@@ -183,12 +183,16 @@ docs/                 audit, decisions, test report, deployment guide, image sou
 
 ## Projector X: The Team
 
-| Member | Role | Contribution |
-|---|---|---|
-| **Lwin Min Soe** | Project lead | To be written by Lwin |
+| Member | Role |
+|---|---|
+| **Lwin Min Soe** | Team leader |
+| **Thet Naing Oo** | Developer |
+| **Saw Aung Pyae Sone** | Designer |
+| **Suman** | Presenter |
+| **Nang Nu Ra** | Designer |
+| **Kaung Kyaw Thant** | Tester |
 
-Projector X has six members. The other five names, roles and contributions will be added here as each member
-confirms them ([how](docs/TEAM_CONTRIBUTIONS.md)).
+More about the team and how credit appears in the git history: [docs/TEAM.md](docs/TEAM.md).
 
 ## Engineering decisions
 
@@ -201,7 +205,7 @@ confirms them ([how](docs/TEAM_CONTRIBUTIONS.md)).
 - **Tested on a fresh database.** `npm run release:check` resets the local database before every phase, so the tests
   never depend on leftovers from an earlier run.
 
-The project rules for everyone working on the code are in [`CLAUDE.md`](CLAUDE.md). We used AI coding assistants
+The rules for everyone working on the code are in [CONTRIBUTING.md](CONTRIBUTING.md). We used AI coding assistants
 (Claude Code and Codex) as development tools for parts of the implementation, testing and review. The team set the
 requirements and reviewed and tested every change.
 
@@ -211,7 +215,7 @@ requirements and reviewed and tested every change.
 |---|---|---|
 | Discover, join with approval, group chat, buddies, notifications, moderation, password reset, Thai and English | Email confirmation off on the live site. No account deletion. | A custom email sender so confirmation can be switched back on, KBU email only. A pilot with one student group. |
 
-The full list with priorities is in [docs/POST_HACKATHON_AUDIT.md](docs/POST_HACKATHON_AUDIT.md).
+What changed in each release: [CHANGELOG.md](CHANGELOG.md). Known limitations: [SECURITY.md](SECURITY.md#known-limitations).
 
 ## Contributing
 

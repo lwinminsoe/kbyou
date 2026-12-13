@@ -1,7 +1,7 @@
 """Builds docs/brand/banner.svg (animated header for the README).
 
 Usage: python scripts/brand/banner.py .   (needs fontTools and brotli: pip install fonttools brotli)
-social-preview.png is this banner centred on a 1280x640 ivory canvas, screenshotted with Playwright.
+social-preview.png is this banner at 1160 px wide, centred on a 1280x640 ivory canvas, screenshotted with Playwright once the animation has finished.
 Fonts: the app's own Bricolage Grotesque + Anuphan (OFL, from node_modules), instanced and subset, embedded as WOFF2."""
 import base64, io, sys
 from fontTools.ttLib import TTFont

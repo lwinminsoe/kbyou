@@ -1,6 +1,6 @@
 # Test report
 
-## 13 Dec 2026, branch `post-hackathon` (phase 2)
+## 13 Dec 2026, v1.1.0
 
 `npm run release:check` on the local, disposable database, fresh reset before each phase.
 
@@ -13,7 +13,7 @@
 | Browser, desktop suites | **28/28** (new: 6 password reset and auth-link tests, 2 live moderation tests) |
 | Smoke journeys, desktop / mobile | **5/5**, **5/5** |
 | Browser, mobile suites | **8/8** |
-| Lint | **0 errors**, 11 warnings (POST_HACKATHON_AUDIT.md 5.3) |
+| Lint | **0 errors**, 11 warnings: 7 fast-refresh hints on provider modules, 2 form fills from loaded data, 1 `Date.now` in a memo, 1 intentional dependency pass-through in `useAsync` |
 | `npm audit` | **0 vulnerabilities** |
 
 Baseline before the changes (same machine, same day, winning code): build pass, 7/7, 35/35, desktop 20/20, smoke 5/5 + 5/5,
@@ -30,7 +30,7 @@ New tests:
 ## 11 Dec 2026, final-candidate-1
 
 The judged code is this plus the blank-page fix (`final-candidate-2`), which was checked with smoke 5/5 desktop,
-5/5 mobile and flows 9/9 (STATUS.md).
+5/5 mobile and flows 9/9.
 
 Produced by `npm run release:check` on the committed code: every browser phase starts from a fresh
 `npx supabase db reset` + `npm run demo:credentials` on the **local, disposable** database (the script refuses to run if
@@ -74,5 +74,5 @@ Earlier findings (P0-1…P0-7, release #10-#12) keep their regression tests in `
 
 ### Not verified
 - Real phones, Safari/iOS, screen readers (NVDA/VoiceOver).
-- Hosted Supabase + Vercel: verified separately after deployment (`scripts/hosted-verify.mjs`, see STATUS.md).
+- Hosted Supabase + Vercel: verified separately after deployment (`scripts/hosted-verify.mjs`).
 - Performance on low-end devices (bundle measured only: main chunk ≈ 650 kB / 200 kB gzip).

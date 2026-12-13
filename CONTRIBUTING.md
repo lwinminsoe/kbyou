@@ -5,7 +5,7 @@ an issue first.
 
 ## Workflow
 
-1. Make a branch from `post-hackathon` (or `main` once it's updated): `git switch -c <your-name>/<short-topic>`.
+1. Make a branch from `main`: `git switch -c <your-name>/<short-topic>`.
 2. Keep each pull request to one change. Small is easier to review.
 3. Before you push:
    ```bash
@@ -20,15 +20,15 @@ an issue first.
 ## Good first contributions
 
 - **Docs:** fix unclear steps in the README or the deployment guide.
-- **Bug fixes:** start with the open items in `docs/POST_HACKATHON_AUDIT.md`.
+- **Bug fixes:** start with the known limitations in [SECURITY.md](SECURITY.md) and the open issues.
 - **Tests:** a Vitest case in `src/lib/*.test.ts`, or a Playwright check in `e2e/`.
-- **Design:** keep to the Orange Hour rules in `CLAUDE.md` (orange is a fill with dark text, no gradient text, no emoji icons).
+- **Design:** keep to the Orange Hour rules below.
 - **Accessibility:** keyboard use, screen reader labels, contrast. The axe scans in `e2e/` show what's covered.
 - **Thai text:** improve translations in `src/lib/i18n.tsx`.
 
 ## Rules that protect users
 
-These come from `CLAUDE.md` and apply to every change:
+These apply to every change:
 
 - Sensitive writes go through SECURITY DEFINER database functions. Don't add insert or update RLS policies on
   `participations`, `activity_join_requests`, `buddy_*`, `notifications`, `user_roles` or `chat_members`.
@@ -37,6 +37,15 @@ These come from `CLAUDE.md` and apply to every change:
 - Never show success in the UI before the database confirms it.
 - Never commit secrets. `.env.local` and `*.local.md` are git-ignored for a reason. Only the public anon key goes in `VITE_*`.
 - Demo people and activities stay synthetic and labelled "(Demo)".
+- MBTI and star signs are icebreakers only and never used for ranking.
+
+## Orange Hour design rules
+
+- Ivory and ink base. KBYOU orange `#F45C19` is a fill with dark text (white on orange fails contrast); orange text
+  uses `brand-deep`. Tokens live in `src/index.css`.
+- Bricolage Grotesque for poster headlines, Anuphan for the interface (Thai and Latin).
+- Activity covers are generated per category in `src/components/Cover.tsx`.
+- No gradient text, glassmorphism, emoji used as icons or invented numbers. Motion respects reduced-motion settings.
 
 ## Commits
 

@@ -20,12 +20,6 @@ Concise record: what we chose, why, and what would change it. Historical context
 | D14 | Pages lazy-loaded; Explore eager | Smaller first load for the most-used screen | n/a |
 | D15 | i18n: EN complete, TH for navigation, categories, statuses, notifications, key actions | P1 scope; user content is shown as written (no automatic translation, future only) | Time allows full TH coverage |
 
-## Skills / references used
-Verified installed and used: none of the named Studio skills are installed as Claude skills on this machine.
-Their read-only adapted notes in the AI Product Studio knowledge folder (frontend-design, impeccable, ui-ux-pro-max,
-ponytail, ai-slop-cleaner, gsap, OPERATING_PLAYBOOK, CREATIVE_MOTION) were read and applied as principles.
-No Studio code was copied and Studio was not modified or launched.
-
 ## Phase 02
 | # | Decision | Why | Revisit if |
 |---|---|---|---|
@@ -45,7 +39,7 @@ No Studio code was copied and Studio was not modified or launched.
 | D25 | Preference privacy via caps + daily edit limit + minimal cards (not removing explanations) | Keeps explainable matching while blocking full reconstruction | Residual inference (≤2 interests/day) judged too high |
 | D26 | Teacher/staff shown "(unverified)" until moderator verifies | Review P0-4 without blocking sign-up | KBU SSO provides verified roles |
 
-## Final creative pass (branch `creative-final`)
+## Final creative pass (hackathon submission)
 | # | Decision | Why | Revisit if |
 |---|---|---|---|
 | D27 | Direction: editorial campus-lifestyle structure (A) + expressive social moments (B) only in Buddies/connection | Think Twice: A scores higher on credibility, usability and Thai readability; B adds warmth where people meet | n/a |

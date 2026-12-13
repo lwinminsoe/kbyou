@@ -46,6 +46,10 @@ Checked visually before use (contact sheet in the isolated test browser); reject
 | `docs/brand/banner.svg` | Animated README header. Still when the viewer prefers reduced motion. | `scripts/brand/banner.py`: the app's own fonts (Bricolage Grotesque, Anuphan, SIL OFL) subset and embedded |
 | `docs/brand/social-preview.png` | 1280×640 GitHub social preview | The banner on an ivory canvas, screenshotted with Playwright |
 | `docs/brand/demo-walkthrough.gif` | Six-step walkthrough | `scripts/brand/demo_gif.py` + ffmpeg, from the real screenshots in `docs/screenshots` |
+| `docs/achievements/team-award.jpg` | Photo of the team receiving First Prize at the awards ceremony, supplied by the team | Unchanged |
+| `docs/brand/projector-x-logo.webp` | The Projector X team logo, supplied by the team | Unchanged |
+| `docs/demo/thumbnail.jpg` | Thumbnail for the demo video | A frame at 0:35 of the team's demo video, resized to 1280 px, with a play button added |
+| Demo video (release download `kbyou-demo-video.mp4`) | The team's 73-second demo video | Unchanged original (H.264, 1080p) |
 | `docs/presentation/cover.jpg` | Title slide of the team's hackathon presentation | Captured from the published Canva deck, cropped to the slide. Not redrawn. |
 | `docs/screenshots/readme/*.jpg` | README screenshots | Crops of the browser-test screenshots in `docs/screenshots`, resized to 1200 px (desktop) and 600 px (mobile) |
 | `docs/achievements/certificate-original.webp` | Photo of the printed winner certificate, as supplied by the team | Unchanged |
